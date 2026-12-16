@@ -280,13 +280,14 @@ function discoverySummary(visible) {
   const count=visible.filter(p=>p.discoveredAt).length
   const stale=staleDiscovery()
   const {x,at}=discovery
+  const partial=discovery.checked<discovery.total || (x && x.checked<x.total)
   const stamp=stale?'Last known scan':'Checked '+scanTime.format(new Date(at))+' UTC'
   return `<div class="discovery">
     <span class="coverage" title="${timestamp(at)}">${icon('clock')}${esc(discovery.checked)}/${esc(discovery.total)} feeds
       ${x?`<span title="Public X profiles checked for visible posts">· ${esc(x.checked)}/${esc(x.total)} X profiles</span>`:stale?' · Last known':''}
     </span>
     ${x?`<small class="${stale?'delayed':''}" title="${timestamp(at)}">${stamp}</small>`:''}
-    ${count?button('detected',count+' auto-detected','link'):'<small>None detected</small>'}
+    ${count?button('detected',count+' auto-detected','link'):partial?'<small class="delayed">Partial scan</small>':'<small>None detected</small>'}
   </div>`
 }
 
@@ -296,12 +297,12 @@ function xProfiles(project) {
   // A quiet account can have an old post even when the profile check is fresh.
   const stale=staleDiscovery()
   return `<section class="x-profiles" aria-label="Public X profiles"><strong>X</strong><ul>
-    ${profiles.map(({handle,checked,latest,postedAt})=>{
+    ${profiles.map(({handle,checked,latest,postedAt,checkedAt})=>{
       const issue=!checked?'Check unavailable':stale?'Last known scan':''
       const when=Number.isFinite(Date.parse(postedAt))
         ? `<time datetime="${esc(postedAt)}" title="${timestamp(postedAt)}">${date(postedAt)} UTC</time>`:''
       return `<li>${link('https://x.com/'+handle,'@'+handle)}
-        ${issue?`<span class="delayed">${issue}</span>`:''}
+        ${issue?`<span class="delayed">${issue}${checkedAt?' · Last checked '+timestamp(checkedAt):''}</span>`:''}
         ${latest?`${link(latest,issue?'Last known post':'Latest visible post')}${when}`:!issue?'<span>No post visible</span>':''}
       </li>`
     }).join('')}

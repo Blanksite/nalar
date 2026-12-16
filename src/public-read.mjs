@@ -5,7 +5,7 @@ export async function read(url, fetchImpl, limit, timeout, accept='*/*') {
   })
   if (response.status !== 200 || response.redirected || !response.body || Number(response.headers.get('content-length')) > limit) {
     await response.body?.cancel()
-    throw new Error('Source unavailable')
+    throw Object.assign(new Error('Source unavailable'),{status:response.status})
   }
   let size = 0
   const parts = []

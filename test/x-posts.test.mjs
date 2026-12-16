@@ -39,7 +39,7 @@ async function scan(stamp,previous,html,options={}) {
       return new Response('<rss><channel><item><title>Update</title><link>https://blog.orca.so/new/</link>'+
         '<description>'+options.article+'</description></item></channel></rss>')
     }
-    return new Response('',{status:429})
+    return new Response('',{status:503})
   }})
   for (const {url,init} of requests) {
     assert.equal(init.redirect,'error')
@@ -103,6 +103,20 @@ test('initial scan skips the archive, then a new X commitment and blog copy beco
   assert.deepEqual(failed.items,view.items)
   assert.deepEqual(outage.state.x,carried.state.x)
   assert.match(outage.errors.join(' '),/X profiles unavailable/)
+  assert.match(renderDiscovery(outage.state,later),/2026-12-16 04:00 UTC/)
+})
+
+test('a rate limit stops the remaining X requests and keeps every previous profile',async()=>{
+  const baseline=await scan(start,null,page([post(old,'Already available.')]))
+  let requests=0
+  const limited=await discoverPromises({now:new Date(hour),previous:baseline.state,fetchImpl:async url=>{
+    if (url.startsWith('https://x.com/')) requests++
+    return new Response('Do not include the response body in reports',{status:429})
+  }})
+  assert.ok(requests>=1 && requests<=2)
+  assert.deepEqual(limited.state.x,baseline.state.x)
+  assert.match(limited.errors.join(' '),/all accounts \(rate limit\)/)
+  assert.doesNotMatch(limited.errors.join(' '),/response body/)
 })
 
 test('X can start after the original feeds and recover independently from an outage or a stale response',async()=>{

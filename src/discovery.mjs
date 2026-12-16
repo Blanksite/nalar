@@ -138,14 +138,18 @@ async function inspect(slug, previous, stamp, fetchImpl) {
 
 // Each account starts independently. A missing, rate-limited or unrecognized
 // public timeline must never replace a good baseline with an empty one.
-async function inspectProfile(profile, previous, stamp, fetchImpl) {
+async function inspectProfile(profile, previous, stamp, fetchImpl, batch) {
   const {slug,handle,url,author}=profile
   const key=digest(url+'|'+author)
   const prior=priorFeed(previous,key,stamp)
   const last=xSource(slug,previous?.latest)
   if (prior && last?.handle===handle && last.postedAt<=prior.checkedAt) prior.latest=previous.latest
+  const unavailable=reason=>({state:prior,entries:[],reason})
+  if (batch.paused) return unavailable('rate limit')
+  let received=false
   try {
     const html=decode(await read(url,fetchImpl,1600000,15000,'text/html'))
+    received=true
     const posts=parseProfile(html,profile).filter(p=>p.postedAt<=stamp)
     if (!posts.length) throw new Error('No dated posts')
     const entries=[], seen=new Set()
@@ -163,8 +167,14 @@ async function inspectProfile(profile, previous, stamp, fetchImpl) {
     const latest=prior?.latest && last.postedAt>posts[0].postedAt ? prior.latest : posts[0].url
     return {state:{key,since:prior?.since ?? stamp,checkedAt:stamp,latest,
       seen:[...new Set([...seen,...(prior?.seen ?? [])])].slice(0,160)},entries}
-  } catch {
-    return {state:prior,entries:[],partial:true}
+  } catch (error) {
+    if (error?.status===429) {
+      batch.paused=true
+      return unavailable('rate limit')
+    }
+    if (Number.isInteger(error?.status) && error.status>=300 && error.status<=599) return unavailable('HTTP '+error.status)
+    if (error?.name==='TimeoutError') return unavailable('timeout')
+    return unavailable(received?'no verifiable public posts':'request failed')
   }
 }
 
@@ -188,21 +198,28 @@ export async function discoverPromises({now=new Date(),previous,fetchImpl=fetch}
   if (previous?.version===1 && Array.isArray(previous.entries)) previous.entries.forEach(remember)
   const slugs=Object.keys(projects)
   const accounts=Object.values(profiles)
+  const batch={paused:false}
   const [results,social]=await Promise.all([
     poll(slugs,4,slug=>inspect(slug,previous?.feeds?.[slug],stamp,fetchImpl)),
-    poll(accounts,2,p=>inspectProfile(p,previous?.x?.[p.handle],stamp,fetchImpl)),
+    poll(accounts,2,p=>inspectProfile(p,previous?.x?.[p.handle],stamp,fetchImpl,batch)),
   ])
   const errors=[]
-  const states={}, x={}, missing=[]
+  const states={}, x={}, missing=new Map()
   // Prefer a direct post over a copy in an announcement channel in this scan.
   // Entries already recorded on a previous scan keep their original source.
   for (const [i,{handle}] of accounts.entries()) {
     const result=social[i]
     if (result.state) x[handle]=result.state
     result.entries.forEach(remember)
-    if (result.partial) missing.push(handle)
+    if (result.reason) {
+      if (!missing.has(result.reason)) missing.set(result.reason,[])
+      missing.get(result.reason).push(handle)
+    }
   }
-  if (missing.length) errors.push('X profiles unavailable for '+missing.join(', ')+'. Nalar will retry.')
+  for (const [reason,handles] of missing) {
+    const names=handles.length===accounts.length?'all accounts':handles.join(', ')
+    errors.push('X profiles unavailable for '+names+' ('+reason+'). Nalar will retry.')
+  }
   for (const [i,slug] of slugs.entries()) {
     const result=results[i]
     if (result.state) states[slug]=result.state
@@ -218,12 +235,15 @@ export function renderDiscovery(data, stamp) {
   const recent = item => Date.parse(stamp)-Date.parse(item.discoveredAt)<86400000
   const fresh=view.items.filter(recent).length
   const coverage=view.x ? view.x.checked+'/'+view.x.total+' public X profiles checked · ' : ''
+  const lastChecks=view.x?.profiles.filter(p=>!p.checked && p.checkedAt).map(p=>p.checkedAt).sort()
+  const previous=lastChecks?.length ? ['Last successful check for '+lastChecks.length+' unavailable X '+
+    (lastChecks.length===1?'profile':'profiles')+' was at or after '+lastChecks[0].slice(0,16).replace('T',' ')+' UTC.',''] : []
   const intro=view.checked+'/'+view.total+' announcement sources checked · '+coverage+fresh+' new in the last 24 hours · '+view.items.length+' detected in total.'
   const lines=view.items.map(item=>{
     const title=item.title.replace(/([_*~])/g,'\\$1')
     const timing=item.due ? ' · '+(item.due<stamp.slice(0,10)?'Past deadline ':'Due ')+item.due : ''
     return '- '+(recent(item)?'**New** · ':'')+item.project+' · ['+title+']('+item.source+') · First seen '+item.discoveredAt.slice(0,10)+timing
   })
-  return ['### Automatically detected promises','',intro,'',...lines,
+  return ['### Automatically detected promises','',intro,'',...previous,...lines,
     ...(lines.length ? ['', 'These announcements are leads. Detection does not establish delivery.'] : [])].join('\n')
 }

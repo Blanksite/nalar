@@ -70,7 +70,7 @@ Drift's account now uses the Velocity name. The marginfi app points to Project 0
 
 Each account has its own starting time, independent of the existing feeds. Older pins stay out of the tracker. The same normalized promise on X and a project feed produces one entry. For simultaneous detections the X link takes priority. An earlier entry keeps its original source.
 
-Profiles can show a short, cached selection of posts. High posting volume, image-only text, truncation, profile changes or access limits can hide announcements. An unreadable profile is marked unavailable and retried on the next run. Its last known link and previous detections remain available. The separate X coverage count measures readable profiles, without guaranteeing every post was seen.
+Profiles can show a short, cached selection of posts. High posting volume, image-only text, truncation, profile changes or access limits can hide announcements. An unreadable profile is marked unavailable and retried on the next run. Nalar keeps the last successful check time, post link and previous detections. An HTTP 429 rate limit pauses the remaining X requests for that run. The separate X coverage count measures readable profiles, without guaranteeing every post was seen.
 
 ## Official source checks
 

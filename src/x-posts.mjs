@@ -94,9 +94,11 @@ export function xView(data,stamp) {
   const list=Object.values(profiles).map(({slug,handle})=>{
     const feed=data[handle]
     const link=xSource(slug,feed?.latest)
-    const known=link?.handle===handle && link.postedAt<=stamp
+    const known=link?.handle===handle && typeof feed.checkedAt==='string' &&
+      Number.isFinite(Date.parse(feed.checkedAt)) && new Date(feed.checkedAt).toISOString()===feed.checkedAt &&
+      link.postedAt<=feed.checkedAt && feed.checkedAt<=stamp
     return {project:projects[slug],handle,checked:known && feed.checkedAt===stamp,
-      latest:known ? feed.latest : '',postedAt:known ? link.postedAt : ''}
+      latest:known ? feed.latest : '',postedAt:known ? link.postedAt : '',checkedAt:known ? feed.checkedAt : ''}
   })
   return {checked:list.filter(p=>p.checked).length,total:list.length,profiles:list}
 }

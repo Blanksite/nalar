@@ -1,0 +1,143 @@
+import { createHash } from 'node:crypto'
+
+const DAY = 86_400
+const LIMIT = 500
+const MAX_BYTES = 8 * 1024 * 1024
+const protocols = ['Hylo', 'Raydium', 'Orca']
+const settlements = 'https://api.agenc.ag/api/settlements?limit=' + LIMIT
+
+class SourceError extends Error {}
+
+async function readJSON(url, fetchImpl) {
+  const response = await fetchImpl(url, {
+    headers: { Accept: 'application/json' },
+    redirect: 'error',
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!response.ok || !response.body) {
+    await response.body?.cancel()
+    throw new SourceError('respons HTTP ' + response.status + ' gagal atau kosong')
+  }
+  // Count decoded bytes too. Content-Length may refer to a compressed response.
+  const chunks = []
+  let size = 0
+  for await (const bytes of response.body) {
+    size += bytes.byteLength
+    if (size > MAX_BYTES) throw new SourceError('ukuran respons melebihi 8 MiB')
+    chunks.push(bytes)
+  }
+  try {
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, size)))
+  } catch {
+    throw new SourceError('respons bukan JSON yang valid')
+  }
+}
+
+const dateOf = seconds => new Date(seconds * 1000).toISOString().slice(0, 10)
+const byDate = (a, b) => a.date.localeCompare(b.date)
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+
+function dayOf(seconds) {
+  if (!Number.isSafeInteger(seconds) || seconds < 0 || seconds > 9_999_999_999) {
+    throw new SourceError('waktu pencatatan harus berupa detik Unix')
+  }
+  return Math.floor(seconds / DAY) * DAY
+}
+
+function feesFor(data, name, { start, end }) {
+  if (data?.name !== name || !Array.isArray(data.totalDataChartBreakdown)) {
+    throw new SourceError('nama protokol atau format rincian biaya tidak sesuai')
+  }
+  const daily = new Map()
+  for (const entry of data.totalDataChartBreakdown) {
+    if (!Array.isArray(entry)) throw new SourceError('baris biaya tidak valid')
+    const [timestamp, chains] = entry
+    const day = dayOf(timestamp)
+    if (day < start || day >= end || chains?.Solana == null) continue
+    if (!isRecord(chains.Solana)) throw new SourceError('format biaya Solana tidak valid')
+    const components = Object.values(chains.Solana)
+    if (!components.length) continue
+    const date = dateOf(day)
+    if (components.some(n => !Number.isFinite(n) || n < 0)) {
+      throw new SourceError('nilai biaya Solana tidak valid pada ' + date)
+    }
+    const usd = components.reduce((sum, n) => sum + n, 0)
+    if (!Number.isFinite(usd)) throw new SourceError('total biaya terlalu besar pada ' + date)
+    if (daily.has(date) && daily.get(date) !== usd) throw new SourceError('total biaya berbeda pada ' + date)
+    daily.set(date, usd)
+  }
+  // A date with no Solana breakdown is unknown, not a zero-fee day.
+  if (!daily.size) throw new SourceError('tidak ada rincian biaya Solana dalam 90 hari penuh terakhir')
+  return [...daily].map(([date, usd]) => ({ date, usd })).sort(byDate)
+}
+
+const isIdentifier = value => typeof value === 'string' && value.length <= 128 && /^\S+$/.test(value)
+
+function settlementsFor(data, { start, end }) {
+  if (data?.source !== 'indexed' || !Array.isArray(data.items)) {
+    throw new SourceError('daftar penyelesaian terindeks tidak tersedia')
+  }
+  const days = data.items.map(item => dayOf(item?.settledAtUnix))
+  // The newest LIMIT records can cut through the oldest UTC day. Determine
+  // coverage on the raw page (including non-SOL items) before filtering.
+  if (days.length >= LIMIT) {
+    const oldest = days.reduce((a, b) => Math.min(a, b))
+    start = Math.max(start, Math.min(end, oldest + DAY))
+  }
+  const rows = []
+  const byTask = new Map()
+  const bySignature = new Map()
+  for (const [index, item] of data.items.entries()) {
+    const day = days[index]
+    if (day < start || day >= end) continue
+    const { pda, creator, settleSignature, lamports, rewardMint } = item
+    if (isIdentifier(rewardMint)) continue
+    if (rewardMint !== null || ![pda, creator, settleSignature].every(isIdentifier) ||
+        typeof lamports !== 'string' || !/^(0|[1-9]\d{0,19})$/.test(lamports) ||
+        BigInt(lamports) > 18_446_744_073_709_551_615n) {
+      throw new SourceError('data penyelesaian SOL tidak valid pada ' + dateOf(day))
+    }
+    const previous = byTask.get(pda) ?? bySignature.get(settleSignature)
+    if (previous) {
+      if (previous.pda !== pda || previous.settleSignature !== settleSignature ||
+          previous.creator !== creator || previous.lamports !== lamports || previous.settledAtUnix !== item.settledAtUnix) {
+        throw new SourceError('catatan penyelesaian ganda memiliki data berbeda')
+      }
+      continue
+    }
+    byTask.set(pda, item)
+    bySignature.set(settleSignature, item)
+    const pseudonym = createHash('sha256').update(creator).digest('hex').slice(0, 16)
+    rows.push({ date: dateOf(day), creator: pseudonym, lamports })
+  }
+  return { from: dateOf(start), rows: rows.sort(byDate) }
+}
+
+export async function collect({ fetchImpl = fetch, now = new Date() } = {}) {
+  const observedAt = now.toISOString()
+  const end = Math.floor(now.getTime() / (DAY * 1000)) * DAY
+  const window = { start: end - 90 * DAY, end }
+  const requests = protocols.map(async name => {
+    const slug = name.toLowerCase()
+    const data = await readJSON('https://api.llama.fi/summary/fees/' + slug + '?dataType=dailyFees', fetchImpl)
+    return feesFor(data, name, window)
+  })
+  requests.push(readJSON(settlements, fetchImpl).then(data => settlementsFor(data, window)))
+  const result = { observedAt, fees: {}, agenc: null, errors: [] }
+  const responses = await Promise.allSettled(requests)
+  for (const [i, response] of responses.entries()) {
+    const name = protocols[i] ?? 'AgenC'
+    if (response.status === 'rejected') {
+      const error = response.reason
+      let reason = 'koneksi gagal'
+      if (error instanceof SourceError) reason = error.message
+      if (error?.name === 'TimeoutError') reason = 'batas waktu 15 detik terlampaui'
+      result.errors.push(name + ' — ' + reason + '.')
+    } else if (name === 'AgenC') {
+      result.agenc = response.value
+    } else {
+      result.fees[name.toLowerCase()] = response.value
+    }
+  }
+  return result
+}

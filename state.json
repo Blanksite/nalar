@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scannedAt": "2026-12-16T10:17:27.756Z",
+  "scannedAt": "2026-12-16T10:34:24.819Z",
   "lastBrief": "2026-12-16",
   "scans": [
     {
@@ -17,6 +17,10 @@
     },
     {
       "at": "2026-12-16T10:17:27.756Z",
+      "partial": false
+    },
+    {
+      "at": "2026-12-16T10:34:24.819Z",
       "partial": false
     }
   ],
@@ -757,7 +761,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "09fcecb357543069"
+      "review": "09fcecb357543069",
+      "official": {
+        "key": "ee680504131df5c8",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-hylo": {
       "status": "Evidence recorded",
@@ -765,7 +775,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "9eddc49289d6b601"
+      "review": "9eddc49289d6b601",
+      "official": {
+        "key": "181ced85fe5f6bf7",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-orca": {
       "status": "Evidence recorded",
@@ -773,7 +789,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "7535e645908c19ce"
+      "review": "7535e645908c19ce",
+      "official": {
+        "key": "5a7036512b0791b3",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-raydium": {
       "status": "Evidence recorded",
@@ -781,7 +803,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "8b2ba699d52b0bcb"
+      "review": "8b2ba699d52b0bcb",
+      "official": {
+        "key": "07856b9261bb66a6",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-meteora-damm-v2": {
       "status": "Evidence recorded",
@@ -841,7 +869,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "df1791e2ff1261c0"
+      "review": "df1791e2ff1261c0",
+      "official": {
+        "key": "a0cdefe109764bef",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-marinade-liquid-staking": {
       "status": "Evidence recorded",
@@ -849,7 +883,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "88790156abc3f8e9"
+      "review": "88790156abc3f8e9",
+      "official": {
+        "key": "e68dc8edf68c48f2",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-drift-staked-sol": {
       "status": "Evidence recorded",
@@ -857,7 +897,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "5d55a76f54a410bb"
+      "review": "5d55a76f54a410bb",
+      "official": {
+        "key": "bca45543cacf59e5",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-save": {
       "status": "Monitoring",
@@ -865,7 +911,12 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "4f53cda18c2baa0c"
+      "review": "4f53cda18c2baa0c",
+      "official": {
+        "key": "caec89f51d4ba7a2",
+        "index": 0,
+        "result": "pending"
+      }
     },
     "watch-marginfi-lending": {
       "status": "Evidence recorded",
@@ -889,7 +940,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "80c569cbe8266456"
+      "review": "80c569cbe8266456",
+      "official": {
+        "key": "cb19a30d2fd10090",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-phantom-wallet": {
       "status": "Monitoring",
@@ -897,7 +954,12 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "4f53cda18c2baa0c"
+      "review": "4f53cda18c2baa0c",
+      "official": {
+        "key": "35507352e4e5de53",
+        "index": 0,
+        "result": "pending"
+      }
     },
     "watch-debridge": {
       "status": "Evidence recorded",
@@ -918,7 +980,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "ac131fc499b58e24"
+      "review": "ac131fc499b58e24",
+      "official": {
+        "key": "8194283903f958c4",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-ondo-yield-assets": {
       "status": "Evidence recorded",
@@ -926,7 +994,13 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "ee3f0e60c3ff6737"
+      "review": "ee3f0e60c3ff6737",
+      "official": {
+        "key": "d8bc9bf0b8d68f55",
+        "result": "matched",
+        "firstSeen": "2026-12-16T10:34:24.819Z",
+        "index": 0
+      }
     },
     "watch-solana-name-service": {
       "status": "Monitoring",
@@ -934,7 +1008,12 @@
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
-      "review": "4f53cda18c2baa0c"
+      "review": "4f53cda18c2baa0c",
+      "official": {
+        "key": "e26ac2bf4efc5ae6",
+        "index": 0,
+        "result": "pending"
+      }
     }
   }
 }

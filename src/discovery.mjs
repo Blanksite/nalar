@@ -5,6 +5,7 @@ import { marketFeeds } from './feeds-market.mjs'
 import { stakingFeeds } from './feeds-staking.mjs'
 import { productFeeds } from './feeds-products.mjs'
 import { parseProfile, profiles, xSource, xView } from './x-posts.mjs'
+import { searchX } from './x-api.mjs'
 
 export const feeds = { ...marketFeeds, ...stakingFeeds, ...productFeeds }
 const validDay = s => typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
@@ -148,10 +149,14 @@ async function inspectProfile(profile, previous, stamp, fetchImpl, batch) {
   if (batch.paused) return unavailable('rate limit')
   let received=false
   try {
-    const html=decode(await read(url,fetchImpl,1600000,15000,'text/html'))
-    received=true
-    const posts=parseProfile(html,profile).filter(p=>p.postedAt<=stamp)
-    if (!posts.length) throw new Error('No dated posts')
+    if (batch.error) throw batch.error
+    let posts=batch.posts?.[handle]
+    if (!posts) {
+      const html=decode(await read(url,fetchImpl,1600000,15000,'text/html'))
+      received=true
+      posts=parseProfile(html,profile).filter(p=>p.postedAt<=stamp)
+      if (!posts.length) throw new Error('No dated posts')
+    }
     const entries=[], seen=new Set()
     for (const post of posts) {
       const id=digest(post.url)
@@ -164,8 +169,9 @@ async function inspectProfile(profile, previous, stamp, fetchImpl, batch) {
         entries.push({slug,title:candidate.title,source:post.url,published:post.date,at:stamp})
       }
     }
-    const latest=prior?.latest && last.postedAt>posts[0].postedAt ? prior.latest : posts[0].url
+    const latest=prior?.latest && (!posts.length || last.postedAt>posts[0].postedAt) ? prior.latest : posts[0]?.url ?? ''
     return {state:{key,since:prior?.since ?? stamp,checkedAt:stamp,latest,
+      ...(batch.posts ? {api:true} : {}),
       seen:[...new Set([...seen,...(prior?.seen ?? [])])].slice(0,160)},entries}
   } catch (error) {
     if (error?.status===429) {
@@ -186,7 +192,42 @@ async function poll(sources, concurrency, inspectOne) {
   return results
 }
 
-export async function discoverPromises({now=new Date(),previous,fetchImpl=fetch}={}) {
+// A dashboard's own public reads stay on that machine. Never mark them as
+// successful cloud checks or send local records to the report branch.
+export function localProfiles() {
+  const cache=new Map(), detections=new Map()
+  return async function supplement(view, baseline, fetchImpl, now=new Date()) {
+    if (!view?.x) return view
+    const stamp=now.toISOString()
+    const batch={paused:false}
+    const timeout=AbortSignal.timeout(18000)
+    const request=(url,init)=>fetchImpl(url,{...init,signal:AbortSignal.any([timeout,init.signal])})
+    const list=await poll(view.x.profiles,2,async p=>{
+      if (p.checked) return p
+      const previous=cache.get(p.handle)
+      if (previous && now.getTime()-previous.time<3600000) return previous.profile.checkedAt>p.checkedAt ? previous.profile : p
+      const prior=previous?.state?.checkedAt>p.checkedAt ? previous.state : baseline?.[p.handle]
+      const result=await inspectProfile(profiles[p.handle],prior,stamp,request,batch)
+      let profile=p
+      if (!result.reason) {
+        const {latest}=result.state
+        const {postedAt}=xSource(profiles[p.handle].slug,latest)
+        profile={...p,latest,postedAt,localAt:stamp,checkedAt:stamp}
+        for (const entry of result.entries) {
+          const item=record(entry,stamp)
+          if (item && !detections.has(item.id)) detections.set(item.id,{...item,localDetection:true})
+        }
+      }
+      cache.set(p.handle,{time:now.getTime(),state:result.state,profile})
+      return profile
+    })
+    for (const item of view.items) detections.delete(item.id)
+    return {...view,items:[...view.items,...detections.values()],
+      x:{...view.x,profiles:list,local:list.filter(p=>p.localAt).length}}
+  }
+}
+
+export async function discoverPromises({now=new Date(),previous,fetchImpl=fetch,xToken}={}) {
   const stamp=now.toISOString()
   const items=new Map()
   const remember=entry=>{
@@ -199,6 +240,13 @@ export async function discoverPromises({now=new Date(),previous,fetchImpl=fetch}
   const slugs=Object.keys(projects)
   const accounts=Object.values(profiles)
   const batch={paused:false}
+  if (xToken) {
+    try {
+      batch.posts=await searchX({token:xToken,now,previous:previous?.x,fetchImpl})
+    } catch (error) {
+      batch.error=error
+    }
+  }
   const [results,social]=await Promise.all([
     poll(slugs,4,slug=>inspect(slug,previous?.feeds?.[slug],stamp,fetchImpl)),
     poll(accounts,2,p=>inspectProfile(p,previous?.x?.[p.handle],stamp,fetchImpl,batch)),

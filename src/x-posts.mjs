@@ -60,6 +60,13 @@ function timeline(html) {
   throw new Error('Public X timeline unavailable')
 }
 
+// Drop only trailing media links. A URL in the middle of a sentence still
+// triggers the normal reject rule. Never follow shortened links.
+export function postText(body) {
+  return body.replace(/(?:[ \t]+https:\/\/t\.co\/[a-zA-Z0-9]+)+[ \t]*$/gm,'')
+    .replace(/(^|\s)@([a-zA-Z0-9_]{1,15})\b/g,'$1$2').trim()
+}
+
 export function parseProfile(html, profile) {
   const posts=new Map()
   for (const instruction of timeline(html)) {
@@ -78,10 +85,7 @@ export function parseProfile(html, profile) {
         Math.abs(Date.parse(postedAt)-post.details.created_at_ms)>2000 || typeof body!=='string' ||
         !body.trim() || /^\s*RT\s+@/i.test(body)) continue
       const url=profile.url+'/status/'+post.rest_id
-      // Drop only trailing media links. A URL in the middle of a sentence
-      // still triggers the normal reject rule. Never follow shortened links.
-      const text=body.replace(/(?:[ \t]+https:\/\/t\.co\/[a-zA-Z0-9]+)+[ \t]*$/gm,'')
-        .replace(/(^|\s)@([a-zA-Z0-9_]{1,15})\b/g,'$1$2').trim()
+      const text=postText(body)
       posts.set(url,{url,text,date:postedAt.slice(0,10),postedAt})
     }
   }
@@ -97,7 +101,8 @@ export function xView(data,stamp) {
     const known=link?.handle===handle && typeof feed.checkedAt==='string' &&
       Number.isFinite(Date.parse(feed.checkedAt)) && new Date(feed.checkedAt).toISOString()===feed.checkedAt &&
       link.postedAt<=feed.checkedAt && feed.checkedAt<=stamp
-    return {project:projects[slug],handle,checked:known && feed.checkedAt===stamp,
+    const emptySearch=feed?.api===true && feed.latest==='' && feed.checkedAt===stamp
+    return {project:projects[slug],handle,checked:emptySearch || (known && feed.checkedAt===stamp),
       latest:known ? feed.latest : '',postedAt:known ? link.postedAt : '',checkedAt:known ? feed.checkedAt : ''}
   })
   return {checked:list.filter(p=>p.checked).length,total:list.length,profiles:list}

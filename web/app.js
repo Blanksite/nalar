@@ -285,6 +285,7 @@ function discoverySummary(visible) {
   return `<div class="discovery">
     <span class="coverage" title="${timestamp(at)}">${icon('clock')}${esc(discovery.checked)}/${esc(discovery.total)} feeds
       ${x?`<span title="Public X profiles checked for visible posts">· ${esc(x.checked)}/${esc(x.total)} X profiles</span>`:stale?' · Last known':''}
+      ${x?.local?`<span title="These additional checks run on this device while the tracker is open">+ ${esc(x.local)} local</span>`:''}
     </span>
     ${x?`<small class="${stale?'delayed':''}" title="${timestamp(at)}">${stamp}</small>`:''}
     ${count?button('detected',count+' auto-detected','link'):partial?'<small class="delayed">Partial scan</small>':'<small>None detected</small>'}
@@ -297,11 +298,13 @@ function xProfiles(project) {
   // A quiet account can have an old post even when the profile check is fresh.
   const stale=staleDiscovery()
   return `<section class="x-profiles" aria-label="Public X profiles"><strong>X</strong><ul>
-    ${profiles.map(({handle,checked,latest,postedAt,checkedAt})=>{
-      const issue=!checked?'Check unavailable':stale?'Last known scan':''
+    ${profiles.map(({handle,checked,latest,postedAt,checkedAt,localAt})=>{
+      const issue=localAt ? (Date.now()-Date.parse(localAt)>3*60*60_000?'Last local scan':'') :
+        !checked?'Check unavailable':stale?'Last known scan':''
       const when=Number.isFinite(Date.parse(postedAt))
         ? `<time datetime="${esc(postedAt)}" title="${timestamp(postedAt)}">${date(postedAt)} UTC</time>`:''
       return `<li>${link('https://x.com/'+handle,'@'+handle)}
+        ${localAt && !issue?`<span title="${timestamp(localAt)}">Local check · ${scanTime.format(new Date(localAt))} UTC</span>`:''}
         ${issue?`<span class="delayed">${issue}${checkedAt?' · Last checked '+timestamp(checkedAt):''}</span>`:''}
         ${latest?`${link(latest,issue?'Last known post':'Latest visible post')}${when}`:!issue?'<span>No post visible</span>':''}
       </li>`
@@ -337,7 +340,7 @@ function drawTracker() {
     <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.discoveredAt?'Auto-detected':p.sample?'Public watchlist':'Local record'}${fromX(p)?' on X':''}</div>
     <div class="row title-row"><h2>${esc(p.title)}</h2><span class="tag ${p.supported?'holds':p.late?'fragile':'flat'}">${esc(p.status)}</span></div>
     <div class="row meta"><span><small>${p.undated?'First seen':p.sample?'Source date':'Announced'}</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
-    ${p.discoveredAt?`<p class="info">Detected ${timestamp(p.discoveredAt)}. Nalar inferred the target from the announcement. ${link(p.source,fromX(p)?'Read the X post':'Read the source')}</p>`:''}
+    ${p.discoveredAt?`<p class="info">Detected${p.localDetection?' locally':''} ${timestamp(p.discoveredAt)}. Nalar inferred the target from the announcement. ${link(p.source,fromX(p)?'Read the X post':'Read the source')}</p>`:''}
     ${officialStatus(p)}
     ${xProfiles(p.project)}
     ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Related source'):''}</p>`:''}

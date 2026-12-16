@@ -47,6 +47,8 @@ GitHub Actions checks [project announcements](MONITOR.md#promise-discovery) and 
 
 Open a project milestone to see the X handle and the latest post Nalar could verify. Its publication date can be older than the scan time. **Check unavailable** means the profile could not be verified on the last scan. If Nalar kept a link from an earlier scan, it says **Last known post**. For **Auto-detected on X** entries, **Read the X post** opens the original statement even if a different post is now the latest.
 
+When the hosted scan misses a profile, the open dashboard can check it from your computer. **+ 3 local** means three additional profiles were readable locally. The X fraction still shows coverage on GitHub. A **Local check** or a promise detected locally stays on this device until the hosted monitor independently sees the post. The local scan runs only while Promise Tracker is in use.
+
 Use **Read the source** to check the wording. **First seen** replaces the source date when the publisher provides no date. Nalar infers a target stage and leaves the deadline blank for phrases such as “next quarter.” **Archive** keeps a false positive out of your list after the next sync. The morning brief and latest scan list detections separately from the reviewed watchlist.
 
 ### Automatic checks

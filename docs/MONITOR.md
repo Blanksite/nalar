@@ -72,6 +72,19 @@ Each account has its own starting time, independent of the existing feeds. Older
 
 Profiles can show a short, cached selection of posts. High posting volume, image-only text, truncation, profile changes or access limits can hide announcements. An unreadable profile is marked unavailable and retried on the next run. Nalar keeps the last successful check time, post link and previous detections. An HTTP 429 rate limit pauses the remaining X requests for that run. The separate X coverage count measures readable profiles, without guaranteeing every post was seen.
 
+### Local coverage during outages
+
+If the GitHub scan misses a profile, the local dashboard checks its public page while Promise Tracker is open. The server limits local requests to one per missing profile per hour per running instance. It never sends private records, credentials or cookies. The dashboard shows the extra local count separately. Local detections are kept in server memory for the session. A hosted detection of the same promise takes priority. The public reports only include what GitHub Actions observed.
+
+### Optional X API access
+
+The default public profile reader requires no credentials. GitHub runners can receive HTTP 403 or limited previews from X. A repository owner who wants to use the [official recent search API](https://docs.x.com/x-api/posts/search-recent-posts) can opt in. [X bills API usage](https://docs.x.com/x-api/getting-started/pricing). Check the developer account's access and spending limit first.
+
+1. Add a repository **Actions secret** named `NALAR_X_BEARER_TOKEN` for the app's bearer token. Keep the token out of chat, source files and workflow logs.
+2. Set a separate **Actions variable** named `NALAR_X_USE_API` to `true` to authorize API usage. With both configured, the hosted monitor uses one recent-search request per run in place of public profile reads. Remove the variable to switch back.
+
+The query groups all handles and excludes replies and reposts. Nalar checks the numeric author IDs and searches from the previous scan with a short overlap, looking back at most 24 hours. A response with more pages or incomplete results is marked unavailable. The reader caps each run at 100 posts and never paginates automatically. The local dashboard always uses public pages for its own checks.
+
 ## Official source checks
 
 The monitor runs [13 project-specific checks](../src/official-checks.mjs) each hour, including when the dashboard is closed. These rules use fixed public URLs. Entering a link in a private tracker record never adds it to the public scan.

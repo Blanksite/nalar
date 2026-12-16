@@ -33,14 +33,14 @@ function validate(state, now) {
 }
 
 // Only the public watchlist is read. A local Promise Tracker database is never an input.
-export async function runScan({ now = new Date(), previous = null, gather = collect, watch = scanPromises, discover = discoverPromises } = {}) {
+export async function runScan({ now = new Date(), previous = null, gather = collect, watch = scanPromises, discover = discoverPromises, xToken } = {}) {
   validate(previous, now)
   const at = now.toISOString()
   const [date, time] = jakarta.format(now).split(' ')
   const [data, promises, discovery] = await Promise.all([
     gather({ now }),
     watch({ now, previous: previous?.promises ?? {} }),
-    discover({ now, previous: previous?.discovery }),
+    discover({ now, previous: previous?.discovery, xToken }),
   ])
   const reality = scanReality({ data, previous: previous?.reality ?? {} })
   const issues = [...reality.errors, ...promises.errors, ...discovery.errors]
@@ -107,6 +107,7 @@ export async function monitor(folder = directory, options = {}) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const run = await monitor(process.env.NALAR_REPORT_DIR || directory)
+  const xToken = process.env.NALAR_X_BEARER_TOKEN
+  const run = await monitor(process.env.NALAR_REPORT_DIR || directory,{xToken})
   process.stdout.write(run.brief ?? run.latest)
 }

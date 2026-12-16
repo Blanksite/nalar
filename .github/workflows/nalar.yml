@@ -44,6 +44,8 @@ jobs:
             git show HEAD:state.json > state.json
           fi
       - name: Check live data and prepare the brief
+        env:
+          NALAR_X_BEARER_TOKEN: ${{ vars.NALAR_X_USE_API == 'true' && secrets.NALAR_X_BEARER_TOKEN || '' }}
         run: |
           node src/monitor.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the public scan and any new daily report

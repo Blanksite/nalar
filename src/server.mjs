@@ -7,6 +7,7 @@ import { collect } from './sources.mjs'
 import { day, projects } from './checks.mjs'
 import { reality, renderReality } from './reality.mjs'
 import { readPublicSnapshot } from './official-checks.mjs'
+import { localProfiles } from './discovery.mjs'
 import { tracker } from './tracker.mjs'
 import demo from '../examples/watchlist.json' with { type:'json' }
 
@@ -46,13 +47,14 @@ async function jsonBody(req) {
 
 export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect, now, fetchImpl=fetch}={}) {
   const store = tracker(folder,{inspect,now,fetchImpl})
+  const supplement=localProfiles()
   let refresh, sync, discovery, nextSync = 0
   async function syncPublicChecks() {
     if (Date.now() < nextSync) return true
-    sync ??= readPublicSnapshot({fetchImpl,now}).then(results=>{
+    sync ??= readPublicSnapshot({fetchImpl,now}).then(async results=>{
       const { checks } = results
       if (results.discovery) {
-        const {items, checked, total, at, x} = results.discovery
+        const {items, checked, total, at, x} = await supplement(results.discovery,results.xBaseline,fetchImpl,now)
         discovery = { checked, total, at, count:items.length, x }
         store.sync(checks, items)
       } else store.sync(checks)

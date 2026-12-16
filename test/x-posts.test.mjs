@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { discoverPromises, discoveryView, renderDiscovery, feeds } from '../src/discovery.mjs'
+import { discoverPromises, discoveryView, renderDiscovery, feeds, localProfiles } from '../src/discovery.mjs'
 import { projects } from '../src/projects.mjs'
 import { parseProfile, profiles, xSource } from '../src/x-posts.mjs'
 
@@ -139,6 +139,62 @@ test('Project 0 only supplies explicit marginfi commitments',async()=>{
   const body='We will deploy new vaults. We will enable marginfi migrations next month.'
   const next=await scan(hour,baseline.state,page([post(fresh,body,account)]),{account})
   assert.deepEqual(next.state.entries.map(x=>x.title),['We will enable marginfi migrations next month'])
+})
+
+test('opt-in recent search replaces profile reads and never sends credentials to project feeds',async()=>{
+  const baseline=await scan(start,null,page([post(old,'Earlier announcement.')]))
+  const requests=[]
+  const result=await discoverPromises({now:new Date(hour),previous:baseline.state,xToken:'offline-test-only',
+    fetchImpl:async (url,init)=>{
+      requests.push({url,auth:init.headers.Authorization})
+      if (new URL(url).hostname!=='api.x.com') return new Response('',{status:503})
+      return Response.json({meta:{result_count:1},data:[{
+        id:postId(fresh),text:promise,created_at:fresh,author_id:profile.author,
+      }]})
+    }})
+  assert.equal(requests.filter(r=>r.auth).length,1)
+  assert.ok(requests.every(r=>!r.auth || new URL(r.url).hostname==='api.x.com'))
+  assert.ok(!requests.some(r=>new URL(r.url).hostname==='x.com'))
+  const view=discoveryView(result.state,hour)
+  assert.equal(view.x.checked,20)
+  assert.equal(view.items.length,1)
+  assert.equal(view.items[0].source,profile.url+'/status/'+postId(fresh))
+  assert.doesNotMatch(JSON.stringify(result),/offline-test-only/)
+})
+
+test('a local read fills a gap once per hour without changing the hosted report or duplicating later entries',async()=>{
+  const supplement=localProfiles()
+  const first=await scan(start,null,page([post(old,'Existing announcement.')]))
+  const view=discoveryView(first.state,hour)
+  const baseline=structuredClone(first.state.x)
+  const other=view.x.profiles.filter(p=>p.handle!==profile.handle)
+  for (const p of other) p.checked=true
+  view.x.checked=19
+  let requests=0
+  const fetchImpl=async (url,init)=>{
+    requests++
+    assert.equal(url,profile.url)
+    assert.equal(init.credentials,'omit')
+    return new Response(page([post(fresh,promise)]))
+  }
+  const local=await supplement(view,baseline,fetchImpl,new Date(hour))
+  assert.equal(local.x.checked,19)
+  assert.equal(local.x.local,1)
+  assert.equal(local.items[0].localDetection,true)
+  assert.equal(local.items[0].source,profile.url+'/status/'+postId(fresh))
+  assert.deepEqual(baseline,first.state.x)
+  assert.equal(view.items.length,0)
+  const again=await supplement(view,baseline,fetchImpl,new Date('2026-12-16T04:05:00Z'))
+  assert.deepEqual(again,local)
+  assert.equal(requests,1)
+  const hosted=await scan(later,first.state,page([post(fresh,promise)]))
+  const cloud=discoveryView(hosted.state,later)
+  cloud.x.profiles.forEach(p=>{p.checked=true})
+  const merged=await supplement(cloud,hosted.state.x,fetchImpl,new Date(later))
+  assert.equal(merged.x.local,0)
+  assert.equal(merged.items.length,1)
+  assert.equal(merged.items[0].localDetection,undefined)
+  assert.equal(requests,1)
 })
 
 test('untrusted report links cannot substitute another handle, a future post, or a spoofed URL',()=>{

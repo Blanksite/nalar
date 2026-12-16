@@ -87,7 +87,7 @@ function parseCheckpoint(raw, now) {
     if (entry) results.set(id, { ...entry, at:data.scannedAt })
   }
   if (!results.size) throw new Error('Missing checks')
-  return { checks:results, discovery:discoveryView(data.discovery, data.scannedAt) }
+  return { checks:results, discovery:discoveryView(data.discovery, data.scannedAt), xBaseline:data.discovery?.x }
 }
 
 // The Contents API has a shorter cache lifetime. Use GitHub's raw host if

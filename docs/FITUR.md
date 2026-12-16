@@ -43,7 +43,9 @@ The dashboard adds new public entries when it opens. It keeps your existing loca
 
 ### Newly detected promises
 
-GitHub Actions checks [one announcement source per project](MONITOR.md#promise-discovery) hourly, even when your computer is off. The tracker syncs when opened and every five minutes while visible. The feed count shows how many sources the latest scan could read. Select the **auto-detected** count to see those entries, newest first. Clear the search to return to the full list.
+GitHub Actions checks [project announcements](MONITOR.md#promise-discovery) and [public X profiles](MONITOR.md#public-x-profiles) hourly, even when your computer is off. The tracker syncs when opened and every five minutes while visible. The two counts show how many feeds and X profiles the latest scan could read. Select the **auto-detected** count to see new entries first. Clear the search to return to the full list.
+
+Open a project milestone to see the X handle and the latest post Nalar could verify. Its publication date can be older than the scan time. **Check unavailable** means the profile could not be verified on the last scan. If Nalar kept a link from an earlier scan, it says **Last known post**. For **Auto-detected on X** entries, **Read the X post** opens the original statement even if a different post is now the latest.
 
 Use **Read the source** to check the wording. **First seen** replaces the source date when the publisher provides no date. Nalar infers a target stage and leaves the deadline blank for phrases such as “next quarter.” **Archive** keeps a false positive out of your list after the next sync. The morning brief and latest scan list detections separately from the reviewed watchlist.
 

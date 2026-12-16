@@ -40,6 +40,38 @@ The [English rules](../src/intent.mjs) look for explicit future actions and road
 
 Each source has a fixed address. For six blogs with index pages, Nalar also reads up to three new articles per project per scan, retrying the rest later. It constructs each address from an approved HTTPS prefix and a single validated article slug. It follows no redirects or links inside articles.
 
+## Public X profiles
+
+The [profile reader](../src/x-posts.mjs) checks 20 public profiles for the same 19 projects. It reads the original posts that X makes visible on the public profile page without a login, API token or paid requests. It checks both the handle and numeric author ID. It ignores quoted content, reposts and links embedded in posts. It keeps a link to the latest verified post for each account. Links in a detection point to the specific post that matched.
+
+| Project and source for the account | Public profile |
+| --- | --- |
+| [AgenC](https://agenc.ag/about) | [@a_g_e_n_c](https://x.com/a_g_e_n_c) |
+| [Hylo](https://docs.hylo.so/introduction) | [@hylo_so](https://x.com/hylo_so) |
+| [Orca](https://www.orca.so/) | [@orca_so](https://x.com/orca_so) |
+| [Raydium](https://docs.raydium.io/) | [@Raydium](https://x.com/Raydium) |
+| [Meteora DAMM V2](https://docs.meteora.ag/get-started) | [@MeteoraAG](https://x.com/MeteoraAG) |
+| [Jupiter Perps](https://jup.ag/) | [@JupiterExchange](https://x.com/JupiterExchange) |
+| [pump.fun](https://pump.fun/pump-token) | [@Pumpfun](https://x.com/Pumpfun) |
+| [Jito](https://www.jito.network/) | [@jito](https://x.com/jito) |
+| [Sanctum](https://sanctum.so/) | [@sanctumso](https://x.com/sanctumso) |
+| [Marinade](https://docs.marinade.finance/official-links/) | [@MarinadeFinance](https://x.com/MarinadeFinance) |
+| [Drift](https://docs.drift.trade/) / [Velocity](https://velocity.exchange/) | [@VelocityDEX](https://x.com/VelocityDEX) |
+| [Save](https://save.finance/) | [@save_finance](https://x.com/save_finance) |
+| [marginfi](https://app.marginfi.com/) and [Project 0](https://www.0.xyz/) | [@marginfi](https://x.com/marginfi) and [@project0](https://x.com/project0) |
+| [Streamflow](https://streamflow.finance/blog) | [@streamflow_fi](https://x.com/streamflow_fi) |
+| [Phantom](https://phantom.com/) | [@phantom](https://x.com/phantom) |
+| [deBridge](https://debridge.com/) | [@debridge](https://x.com/debridge) |
+| [DEX Screener](https://marketplace.dexscreener.com/) | [@dexscreener](https://x.com/dexscreener) |
+| [Ondo](https://ondo.finance/) | [@Ondo](https://x.com/Ondo) |
+| [Solana Name Service](https://docs.sns.id/collection) | [@sns](https://x.com/sns) |
+
+Drift's account now uses the Velocity name. The marginfi app points to Project 0, so the tracker watches both profiles. Only explicit mentions of marginfi from Project 0 qualify for that project. Jupiter statements must mention Perps or perpetuals. Other profiles may announce work outside the particular product measured in Reality Check.
+
+Each account has its own starting time, independent of the existing feeds. Older pins stay out of the tracker. The same normalized promise on X and a project feed produces one entry. For simultaneous detections the X link takes priority. An earlier entry keeps its original source.
+
+Profiles can show a short, cached selection of posts. High posting volume, image-only text, truncation, profile changes or access limits can hide announcements. An unreadable profile is marked unavailable and retried on the next run. Its last known link and previous detections remain available. The separate X coverage count measures readable profiles, without guaranteeing every post was seen.
+
 ## Official source checks
 
 The monitor runs [13 project-specific checks](../src/official-checks.mjs) each hour, including when the dashboard is closed. These rules use fixed public URLs. Entering a link in a private tracker record never adds it to the public scan.

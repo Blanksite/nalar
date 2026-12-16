@@ -75,10 +75,10 @@ test('RSS, Atom and release parsing skips scripts and recognizes only public ite
 
 test('a first success establishes the baseline, outages retain it, and reposts do not duplicate announcements',async()=>{
   const empty=await read(null)
-  assert.equal(empty.errors.length,19)
+  assert.equal(empty.errors.length,20)
   const baseline=await read(feed(old),empty.state,stamp)
   assert.equal(baseline.state.entries.length,0)
-  assert.equal(baseline.errors.length,18)
+  assert.equal(baseline.errors.length,19)
   const added=await read(feed(launch),baseline.state)
   const view=discoveryView(added.state,next)
   assert.equal(view.items.length,1)
@@ -126,7 +126,7 @@ test('a newly linked article is fetched only within the pinned path and retried 
       assert.equal(options.redirect,'error')
       assert.equal(options.credentials,'omit')
       if (url===feeds['phantom-wallet'].url) return new Response('<a href="/learn/blog/'+slug+'"><h2>Announcement</h2>Dec 16, 2026</a>')
-      if (Object.values(feeds).some(feed=>feed.url===url)) return new Response('',{status:503})
+      if (url.startsWith('https://x.com/') || Object.values(feeds).some(feed=>feed.url===url)) return new Response('',{status:503})
       calls.push(url)
       return ok ? new Response('<article><p>'+launch+'</p><a href="https://example.org">More</a></article>') :
         new Response('',{status:503})

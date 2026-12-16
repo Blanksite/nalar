@@ -52,8 +52,8 @@ export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect
     sync ??= readPublicSnapshot({fetchImpl,now}).then(results=>{
       const { checks } = results
       if (results.discovery) {
-        const {items, checked, total, at} = results.discovery
-        discovery = { checked, total, at, count:items.length }
+        const {items, checked, total, at, x} = results.discovery
+        discovery = { checked, total, at, count:items.length, x }
         store.sync(checks, items)
       } else store.sync(checks)
       nextSync = Date.now() + 5*60_000

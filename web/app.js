@@ -6,6 +6,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c=>chars[c])
 const today = () => new Date().toISOString().slice(0,10)
 const df = new Intl.DateTimeFormat('en-US',{day:'numeric', month:'short',year:'numeric',timeZone:'UTC'})
 const timeFormat = new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'medium',hourCycle:'h23',timeZone:'UTC'})
+const scanTime = new Intl.DateTimeFormat('en-US',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'})
 const timestamp = value => Number.isFinite(Date.parse(value)) ? timeFormat.format(new Date(value)) + ' UTC' : 'Time unavailable'
 const shortDate = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const date = v => v ? df.format(new Date(v)) : 'No deadline'
@@ -190,7 +191,7 @@ async function syncPublicChecks() {
   try {
     const result=await request('official',{})
     syncFailed=!result.available
-    if (result.discovery) discovery=result.discovery
+    if (result.discovery || result.available) discovery=result.discovery
     if (promises===before && !busy) promises=result.promises
   } catch {
     syncFailed=true
@@ -271,14 +272,40 @@ const byPromise = (a,b) => promiseRank(a)-promiseRank(b) || (b.discoveredAt??'')
 const watchlist = () => promises.filter(p=>p.archived===archive).sort(byPromise)
 const watchlistForProject = name => promises.filter(p=>!p.archived && p.project===name).sort(byPromise)[0]
 
+const staleDiscovery = () => syncFailed || !Number.isFinite(Date.parse(discovery?.at)) || Date.now()-Date.parse(discovery.at)>3*60*60_000
+const fromX = p => p.discoveredAt && /^https:\/\/x\.com\/\w+\/status\/\d+\b/i.test(p.source)
+
 function discoverySummary(visible) {
   if (archive || !discovery) return ''
   const count=visible.filter(p=>p.discoveredAt).length
-  const stale=syncFailed || Date.now()-Date.parse(discovery.at)>3*60*60_000
+  const stale=staleDiscovery()
+  const {x,at}=discovery
+  const stamp=stale?'Last known scan':'Checked '+scanTime.format(new Date(at))+' UTC'
   return `<div class="discovery">
-    <span title="${timestamp(discovery.at)}">${icon('clock')}${discovery.checked}/${discovery.total} feeds${stale?' · Last known':''}</span>
-    ${count?button('detected',count+' auto-detected','link'):'<small>No new promises</small>'}
+    <span class="coverage" title="${timestamp(at)}">${icon('clock')}${esc(discovery.checked)}/${esc(discovery.total)} feeds
+      ${x?`<span title="Public X profiles checked for visible posts">· ${esc(x.checked)}/${esc(x.total)} X profiles</span>`:stale?' · Last known':''}
+    </span>
+    ${x?`<small class="${stale?'delayed':''}" title="${timestamp(at)}">${stamp}</small>`:''}
+    ${count?button('detected',count+' auto-detected','link'):'<small>None detected</small>'}
   </div>`
+}
+
+function xProfiles(project) {
+  const profiles=discovery?.x?.profiles?.filter(profile=>profile.project===project)
+  if (!profiles?.length) return ''
+  // A quiet account can have an old post even when the profile check is fresh.
+  const stale=staleDiscovery()
+  return `<section class="x-profiles" aria-label="Public X profiles"><strong>X</strong><ul>
+    ${profiles.map(({handle,checked,latest,postedAt})=>{
+      const issue=!checked?'Check unavailable':stale?'Last known scan':''
+      const when=Number.isFinite(Date.parse(postedAt))
+        ? `<time datetime="${esc(postedAt)}" title="${timestamp(postedAt)}">${date(postedAt)} UTC</time>`:''
+      return `<li>${link('https://x.com/'+handle,'@'+handle)}
+        ${issue?`<span class="delayed">${issue}</span>`:''}
+        ${latest?`${link(latest,issue?'Last known post':'Latest visible post')}${when}`:!issue?'<span>No post visible</span>':''}
+      </li>`
+    }).join('')}
+  </ul></section>`
 }
 function showPromises(scrollTop=0,focus=false) {
   const list=$('#promise-list'), query=searchKey(promiseQuery), visible=watchlist()
@@ -306,11 +333,12 @@ function drawTracker() {
     <div class="list" id="promise-list"></div>
   </section>${guideCard()}</aside>`
   const detail = p ? `<section class="panel detail">
-    <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.discoveredAt?'Auto-detected':p.sample?'Public watchlist':'Local record'}</div>
+    <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.discoveredAt?'Auto-detected':p.sample?'Public watchlist':'Local record'}${fromX(p)?' on X':''}</div>
     <div class="row title-row"><h2>${esc(p.title)}</h2><span class="tag ${p.supported?'holds':p.late?'fragile':'flat'}">${esc(p.status)}</span></div>
     <div class="row meta"><span><small>${p.undated?'First seen':p.sample?'Source date':'Announced'}</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
-    ${p.discoveredAt?`<p class="info">Detected ${timestamp(p.discoveredAt)}. Nalar inferred the target from the announcement. ${link(p.source,'Read the source')}</p>`:''}
+    ${p.discoveredAt?`<p class="info">Detected ${timestamp(p.discoveredAt)}. Nalar inferred the target from the announcement. ${link(p.source,fromX(p)?'Read the X post':'Read the source')}</p>`:''}
     ${officialStatus(p)}
+    ${xProfiles(p.project)}
     ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Related source'):''}</p>`:''}
     ${related?`<div class="info">Reality Check · ${date(report.end)} ${report.mode==='demo'?'(sample)':''} · ${esc(related.headline)}
       ${button('openCheck','View project data','link','',related.id)}
@@ -337,7 +365,7 @@ function guide() {
   <p>Nalar excludes the peak day and the same weekday a week earlier. For AgenC, it excludes the largest task creator from both periods. A trend holds up if the change is at least 10% in the same direction before and after that adjustment. At least four of the other six weekdays must follow the trend. For AgenC, the task count from other creators must follow it.</p>
   <p>The logarithmic chart uses log₁₀(1 + value) so you can see quieter days alongside large spikes. Open <b>Calculation details</b> for the original values.</p>
   <p><b>Promise Tracker</b> saves a commitment, its target stage, and a link to the announcement. Use <b>Set sources</b> to add a public GitHub repository with a PR number or release tag, or a Solana program ID. Select <b>Check sources</b> and review the findings before recording evidence.</p>
-  <p>Nalar scans project updates hourly. The first scan establishes a starting point. New commitments appear as <b>Auto-detected</b>. This label means an announcement matched a rule. Delivery still needs separate evidence.</p>
+  <p>Nalar scans project feeds and public X profiles hourly. The counts show which sources responded. Only posts visible to the scanner can appear, so it may miss some announcements. The first scan sets a baseline. <b>Auto-detected</b> means an announcement matched a rule. Delivery still needs separate evidence.</p>
   <p>The public monitor checks official sources hourly. Nalar can match a specific release or activation for Save, Phantom and SNS. The automatic date shows when the source first matched. Other public source checks confirm earlier evidence.</p>
   <p>Only evidence recorded at the target stage counts toward the promise. A program address in a transaction alone doesn’t prove someone used the feature. Deadlines use UTC.</p>
   <p><b>Daily brief</b> opens the public report on GitHub. Nalar checks the public watchlist hourly and publishes each day’s brief after 08:00 Jakarta time. You can also ${link('https://github.com/Blanksite/nalar/blob/nalar-reports/latest.md','view the latest scan')}.</p>

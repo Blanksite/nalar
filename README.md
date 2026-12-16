@@ -22,7 +22,7 @@ The public agent reads only public sources. The promises you add in the local da
 
 **Promise Tracker** starts with [22 public entries](config/promises.json). Each of the 19 projects in Reality Check has a milestone, alongside three Solana network commitments. Search by project, milestone or status. Select **View promise** in Reality Check to open the matching record, or **View project data** to return.
 
-Every hour, GitHub Actions scans [19 announcement sources](docs/MONITOR.md#promise-discovery) for new commitments. The first successful scan sets a baseline for each source. After that, **Auto-detected** entries appear in the tracker and reports with a link and the time Nalar first saw them. The label identifies a possible promise. Delivery needs separate evidence.
+Every hour, GitHub Actions scans [19 announcement sources](docs/MONITOR.md#promise-discovery) and [20 public X profiles](docs/MONITOR.md#public-x-profiles) across the 19 projects. The first successful scan sets a baseline for each source. New **Auto-detected** entries appear in the tracker and reports with a link and the time Nalar first saw them. X shows a limited set of public posts, so coverage can be incomplete. Delivery needs separate evidence.
 
 All 22 original entries have scheduled checks. [Thirteen source checks](docs/MONITOR.md#official-source-checks) revisit project announcements, market listings, documentation and reports. For Save, Phantom and Solana Name Service, a specific confirmation can trigger **Automatic match**. The other ten checks revisit existing evidence. The dashboard reads the latest public results when you open Promise Tracker. Your private records and archive choices stay on this computer.
 

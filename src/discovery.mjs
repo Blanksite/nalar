@@ -4,6 +4,7 @@ import { digest, extract } from './intent.mjs'
 import { marketFeeds } from './feeds-market.mjs'
 import { stakingFeeds } from './feeds-staking.mjs'
 import { productFeeds } from './feeds-products.mjs'
+import { parseProfile, profiles, xSource, xView } from './x-posts.mjs'
 
 export const feeds = { ...marketFeeds, ...stakingFeeds, ...productFeeds }
 const validDay = s => typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
@@ -45,7 +46,10 @@ function record(entry, stamp) {
   if (typeof entry?.slug!=='string' || !Object.hasOwn(projects,entry.slug) || !validTime(entry.at,stamp)) return
   const {slug,title,at,published}=entry
   if (published!=='' && (!validDay(published) || published>at.slice(0,10))) return
-  const source=sourceURL(entry.source,feeds[slug])
+  const social=xSource(slug,entry.source)
+  if (social && (social.postedAt>at || published!==social.postedAt.slice(0,10) ||
+    (social.handle==='project0' && !/\bmarginfi\b/i.test(title)))) return
+  const source=social ? entry.source : sourceURL(entry.source,feeds[slug])
   if (!source || source!==entry.source || typeof title!=='string' || title.length>180) return
   const match=extract(title,slug).find(x=>x.title===title)
   if (!match) return
@@ -64,7 +68,7 @@ export function discoveryView(data, stamp) {
   }
   const checked = Object.keys(projects).filter(id=>data.feeds?.[id]?.checkedAt===stamp).length
   const items = [...records.values()].sort((a,b)=>b.discoveredAt.localeCompare(a.discoveredAt))
-  return { items, checked, total:Object.keys(projects).length, at:stamp }
+  return { items, checked, total:Object.keys(projects).length, at:stamp, x:xView(data.x,stamp) }
 }
 
 function priorFeed(previous, key, stamp) {
@@ -132,6 +136,46 @@ async function inspect(slug, previous, stamp, fetchImpl) {
   }
 }
 
+// Each account starts independently. A missing, rate-limited or unrecognized
+// public timeline must never replace a good baseline with an empty one.
+async function inspectProfile(profile, previous, stamp, fetchImpl) {
+  const {slug,handle,url,author}=profile
+  const key=digest(url+'|'+author)
+  const prior=priorFeed(previous,key,stamp)
+  const last=xSource(slug,previous?.latest)
+  if (prior && last?.handle===handle && last.postedAt<=prior.checkedAt) prior.latest=previous.latest
+  try {
+    const html=decode(await read(url,fetchImpl,1600000,15000,'text/html'))
+    const posts=parseProfile(html,profile).filter(p=>p.postedAt<=stamp)
+    if (!posts.length) throw new Error('No dated posts')
+    const entries=[], seen=new Set()
+    for (const post of posts) {
+      const id=digest(post.url)
+      seen.add(id)
+      for (const candidate of extract(post.text,slug)) {
+        if (handle==='project0' && !/\bmarginfi\b/i.test(candidate.title)) continue
+        const signature=candidate.id.slice(5)
+        seen.add(signature)
+        if (!prior || post.postedAt<prior.since || prior.seen.includes(id) || prior.seen.includes(signature)) continue
+        entries.push({slug,title:candidate.title,source:post.url,published:post.date,at:stamp})
+      }
+    }
+    const latest=prior?.latest && last.postedAt>posts[0].postedAt ? prior.latest : posts[0].url
+    return {state:{key,since:prior?.since ?? stamp,checkedAt:stamp,latest,
+      seen:[...new Set([...seen,...(prior?.seen ?? [])])].slice(0,160)},entries}
+  } catch {
+    return {state:prior,entries:[],partial:true}
+  }
+}
+
+async function poll(sources, concurrency, inspectOne) {
+  const queue=sources.entries(), results=[]
+  await Promise.all(Array.from({length:concurrency},async()=>{
+    for (const [i,source] of queue) results[i]=await inspectOne(source)
+  }))
+  return results
+}
+
 export async function discoverPromises({now=new Date(),previous,fetchImpl=fetch}={}) {
   const stamp=now.toISOString()
   const items=new Map()
@@ -143,19 +187,29 @@ export async function discoverPromises({now=new Date(),previous,fetchImpl=fetch}
   }
   if (previous?.version===1 && Array.isArray(previous.entries)) previous.entries.forEach(remember)
   const slugs=Object.keys(projects)
-  const queue=slugs.entries(), results=[]
-  await Promise.all(Array.from({length:4},async()=>{
-    for (const [i,slug] of queue) results[i]=await inspect(slug,previous?.feeds?.[slug],stamp,fetchImpl)
-  }))
+  const accounts=Object.values(profiles)
+  const [results,social]=await Promise.all([
+    poll(slugs,4,slug=>inspect(slug,previous?.feeds?.[slug],stamp,fetchImpl)),
+    poll(accounts,2,p=>inspectProfile(p,previous?.x?.[p.handle],stamp,fetchImpl)),
+  ])
   const errors=[]
-  const states={}
+  const states={}, x={}, missing=[]
+  // Prefer a direct post over a copy in an announcement channel in this scan.
+  // Entries already recorded on a previous scan keep their original source.
+  for (const [i,{handle}] of accounts.entries()) {
+    const result=social[i]
+    if (result.state) x[handle]=result.state
+    result.entries.forEach(remember)
+    if (result.partial) missing.push(handle)
+  }
+  if (missing.length) errors.push('X profiles unavailable for '+missing.join(', ')+'. Nalar will retry.')
   for (const [i,slug] of slugs.entries()) {
     const result=results[i]
     if (result.state) states[slug]=result.state
     result.entries.forEach(remember)
     if (result.partial) errors.push(projects[slug]+' announcement check incomplete. Nalar will retry.')
   }
-  return {state:{version:1,feeds:states,entries:[...items.values()]},errors}
+  return {state:{version:1,feeds:states,x,entries:[...items.values()]},errors}
 }
 
 export function renderDiscovery(data, stamp) {
@@ -163,7 +217,8 @@ export function renderDiscovery(data, stamp) {
   if (!view) return ''
   const recent = item => Date.parse(stamp)-Date.parse(item.discoveredAt)<86400000
   const fresh=view.items.filter(recent).length
-  const intro=view.checked+'/'+view.total+' announcement sources checked · '+fresh+' new in the last 24 hours · '+view.items.length+' detected in total.'
+  const coverage=view.x ? view.x.checked+'/'+view.x.total+' public X profiles checked · ' : ''
+  const intro=view.checked+'/'+view.total+' announcement sources checked · '+coverage+fresh+' new in the last 24 hours · '+view.items.length+' detected in total.'
   const lines=view.items.map(item=>{
     const title=item.title.replace(/([_*~])/g,'\\$1')
     const timing=item.due ? ' · '+(item.due<stamp.slice(0,10)?'Past deadline ':'Due ')+item.due : ''

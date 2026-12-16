@@ -8,7 +8,9 @@ Nalar helps researchers and community teams check growth claims and track projec
 
 ## Every morning
 
-GitHub Actions checks the [public watchlist](config/promises.json) and four Solana data feeds every hour at minute 17. The first successful run after **08:00 in Jakarta** publishes one dated brief, normally at 08:17 WIB (01:17 UTC). Later scans keep the latest figures and evidence up to date. The monitor runs independently of your computer. [How the monitor works](docs/MONITOR.md)
+GitHub Actions checks the [public watchlist](config/promises.json) and [19 Solana projects and products](src/projects.mjs) every hour at minute 17. The first successful run after **08:00 in Jakarta** publishes one dated brief, normally at 08:17 WIB (01:17 UTC). Later scans keep the latest figures and evidence up to date. The monitor runs independently of your computer. [How the monitor works](docs/MONITOR.md)
+
+You can [connect a private Telegram bot](docs/TELEGRAM.md) to receive an Indonesian summary and a link to the full English report. Once paired, GitHub Actions sends it even when your computer is off.
 
 The public agent reads only public sources. The promises you add in the local dashboard stay on your computer.
 
@@ -16,7 +18,7 @@ The public agent reads only public sources. The promises you add in the local da
 
 ## Two ways to check a project
 
-**Reality Check** shows whether a trend holds up without the busiest day or largest task creator. Explore Hylo, AgenC, Orca, and Raydium, inspect the daily figures, and download a report with sources. The dashboard opens with historical data. Select **Refresh data** for the latest public figures.
+**Reality Check** shows whether a trend holds up without the busiest day or largest task creator. Search 19 projects, including Jupiter Perpetual Exchange, Meteora DAMM V2, pump.fun, and Jito Liquid Staking. Inspect the daily figures and download a report with sources. The dashboard opens with historical data. Select **Refresh data** for the latest public figures.
 
 **Promise Tracker** connects announcements and deadlines to evidence of progress. Open the Votor example and select **Check sources** to look up the GitHub pull request and release. To track another promise, add the announcement URL and choose a target stage. Use **Set sources** to add a GitHub repository or Solana program. Review the findings before recording evidence. Your records stay on your computer and can be exported.
 
@@ -57,14 +59,15 @@ Open [Reality Check](http://127.0.0.1:4177/#reality) or [Promise Tracker](http:/
 |---|---|
 | `npm start` | Start the local dashboard. |
 | `npm run reality` | Run Reality Check on the local sample. Append `-- --live` for the latest data. |
+| `npm run telegram:setup` | Pair your own Telegram bot and private chat with GitHub Actions. |
 | `npm run monitor` | Run one live scan locally and save the checkpoint and reports in `.nalar/monitor/`. |
 | `npm run demo` | Generate an offline report using the December 16, 2026 snapshot. |
 | `npm run replay` | Replay 112 checks across four projects over 28 days. |
 | `npm run brief` | Generate a fresh report from the public AgenC and DefiLlama APIs. |
-| `npm run brief -- agenc hylo` | Limit the report to two projects. You can also choose `orca` and `raydium`. |
+| `npm run brief -- agenc hylo` | Fetch only the selected projects. See [project IDs](src/projects.mjs) for all live options. |
 | `npm test` | Run local tests, including checks against the sample data. |
 
-Each live brief saves new Markdown and JSON files in the Git-ignored `.nalar/history/` directory. Reports cover the last complete UTC day. Run the brief again when the next day’s data is available to check the previous threshold. Exit code 2 indicates incomplete data for a selected project. The sample uses public API data with aliases for task creators.
+Each live brief saves new Markdown and JSON files in the Git-ignored `.nalar/history/` directory. Reports cover the last complete UTC day. Run the brief again when the next day’s data is available to check the previous threshold. Exit code 2 indicates incomplete data for a selected project. The [dashboard snapshot](examples/watchlist.json) covers 19 projects. The original [four-project snapshot](examples/observations.json) remains available for the historical brief and replay. Both samples use public API data with aliases for task creators.
 
 ## Use Nalar in GitHub Copilot
 
@@ -83,6 +86,6 @@ The [28-day replay](examples/REPLAY.md) recorded 27 changes in classification, w
 - [14-day user study plan](docs/UJI-PENGGUNA.md)
 - [Methods, limitations, and data failures](docs/METODE.md)
 
-This version applies transparent rules to two kinds of metrics. The public monitor runs hourly. You can also check sources on demand in the local dashboard. Nalar does not fetch X posts, send Telegram messages, or move funds. Providers may revise indexed data. Investigate concentrated activity before using it to make claims about adoption.
+This version applies transparent rules to two kinds of metrics. The public monitor runs hourly. You can also check sources on demand in the local dashboard. Nalar can send a private Telegram digest after pairing. It does not fetch X posts or move funds. Providers may revise indexed data. Investigate concentrated activity before using it to make claims about adoption.
 
 [Mouse-deer icon](assets/README.md) · [Plus Jakarta Sans license](web/OFL.txt)

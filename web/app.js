@@ -11,6 +11,7 @@ const shortDate = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',t
 const date = v => v ? df.format(new Date(v)) : 'No deadline'
 const icons = {
   refresh:'M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-14-4M4 14a8 8 0 0 0 14 4',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   link:'M10 6H5v13h13v-5M13 4h7v7M20 4 10 14',
   right:'m9 6 6 6-6 6', close:'m6 6 12 12M18 6 6 18', plus:'M12 4v16M4 12h16',
   download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4', check:'m4 12 5 5 11-11',
@@ -31,9 +32,11 @@ const verdicts = {fragile:'Fragile claim',holds:'Holds up',flat:'Small change',i
 const stages = {code:'PR merged',release:'Release',mainnet:'Mainnet',usage:'Feature usage'}
 const isTracker = () => location.hash === '#promises'
 let sample, report, selected = 'hylo', promises = [], chosen = 'votor', archive = false, logScale, timer
-let busy = false
+let busy = false, projectQuery = ''
 const active = () => promises.find(p=>p.id===chosen)
-const current = () => report.items.find(i=>i.id===selected)
+// A live project may be absent from the sample. Keep the user's selection
+// so returning to live data restores it unless they choose another project.
+const current = () => report.items.find(i=>i.id===selected) ?? report.items.find(i=>i.id==='hylo') ?? report.items[0]
 function notice(message) {
   const el = $('#notice')
   clearTimeout(timer)
@@ -62,24 +65,70 @@ function draw() {
   })
   document.title = (isTracker()?'Promise Tracker':'Reality Check') + ' · Nalar'
   if (!report) return
-  if (isTracker()) drawTracker()
-  else drawReality()
+  if (!isTracker()) return drawReality()
+  drawTracker()
   const selectedButton = $('.choice[aria-pressed="true"]')
   if (selectedButton && innerWidth<=850) $('.list').scrollLeft = selectedButton.offsetLeft - $('.list').offsetLeft
 }
 
+function projectSymbol({id,name},used) {
+  if (['hylo','agenc','orca','raydium'].includes(id)) return `<span class="symbol ${id}">${icon(id)}</span>`
+  const words = name.replace(/([a-z])([A-Z])/g,'$1 $2').toUpperCase().match(/[A-Z0-9]+/g) ?? [id.toUpperCase()]
+  const first = words[0][0]
+  const letters = (words[1]?.[0] ?? '') + words.join('').slice(1) + id.toUpperCase().replace(/-/g,'').slice(1)
+  let initials = first + ([...letters].find(letter=>!used.has(first+letter)) ?? '')
+  if (used.has(initials)) initials += used.size
+  used.add(initials)
+  let tone = 0
+  for (const c of id) tone = (tone*31 + c.charCodeAt(0)) % 8
+  return `<span class="symbol monogram tone-${tone}" aria-hidden="true">${esc(initials)}</span>`
+}
+const searchKey = value => value.toLowerCase().replace(/[\s._-]+/g,'')
+function showProjects(scrollTop=0,focus=false) {
+  const list = $('#project-list'), count = $('#project-count'), query = searchKey(projectQuery)
+  const activeId = current().id, used = new Set()
+  const choices = []
+  for (const x of report.items) {
+    // Assign initials before filtering so they stay consistent during search.
+    const symbol = projectSymbol(x,used)
+    if (!searchKey(x.name).includes(query) && !searchKey(x.id).includes(query)) continue
+    choices.push(`<button class="choice" aria-pressed="${x.id===activeId}" data-action="project" data-value="${esc(x.id)}" title="${esc(x.name)}">
+      ${symbol}<span class="copy"><strong>${esc(x.name)}</strong><small>${x.unit==='SOL'?'Tasks · 30 days':'Fees · 7 days'}</small></span>${icon('right')}</button>`)
+  }
+  const total = report.items.length
+  count.textContent = query ? choices.length+' of '+total : total+(total===1?' project':' projects')
+  list.innerHTML = choices.join('') || '<p class="no-projects">No matching projects</p>'
+  list.scrollTop = scrollTop
+  const picked = list.querySelector('[aria-pressed="true"]')
+  if (!picked) return
+  // Keep scrolling local to the watchlist. scrollIntoView also moves the page.
+  if (picked.offsetTop < list.scrollTop) list.scrollTop = picked.offsetTop
+  const bottom = picked.offsetTop + picked.offsetHeight
+  if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight
+  if (focus) picked.focus({preventScroll:true})
+}
+
 function drawReality() {
   const i = current()
+  const scrollTop = $('#project-list')?.scrollTop ?? 0
+  const focus = document.activeElement?.matches('[data-action="project"]')
   const title = heading('Reality Check','See if a trend holds up without its biggest contributor.',
     `<small>${report.mode==='demo'?'Sample data':'Live data'} · ${date(report.end)} UTC</small>` +
     (report.mode==='live'?button('sample','View sample'):'') + button('live','Refresh data','primary','refresh'))
-  const choices = report.items.map(x=>`<button class="choice" aria-pressed="${x.id===selected}" data-action="project" data-value="${x.id}">
-    <span class="symbol ${x.id}">${icon(x.id)}</span><span class="copy"><strong>${x.name}</strong><small>${x.unit==='SOL'?'Task value':'Protocol fees'} · ${x.unit==='SOL'?30:7} days</small></span>${icon('right')}</button>`).join('')
+  const warnings = report.errors.length > 1
+    ? `<details class="warn"><summary>Data issues (${report.errors.length})</summary>${report.errors.map(err=>`<p>${esc(err)}</p>`).join('')}</details>`
+    : report.errors.map(err=>`<p class="warn">${esc(err)}</p>`).join('')
+  if (!i) {
+    app.innerHTML = title + warnings + empty('No projects available','Refresh data to check again.')
+    return
+  }
   const cards = i.checks.map((c,n)=>`<div class="metric"><span class="metric-title">${esc(c.label)}</span><strong class="${n<2&&c.value.startsWith('-')?'neg':n<2&&c.value.startsWith('+')?'pos':''}">${esc(c.value)}</strong></div>`).join('')
-  app.innerHTML = title + report.errors.map(err=>`<p class="warn">${esc(err)}</p>`).join('') + `<div class="layout">
-    <aside><section class="panel side"><div class="row"><h2>Solana projects</h2><span class="count">${report.items.length} projects</span></div><div class="list">${choices}</div></section>${guideCard()}</aside>
+  app.innerHTML = title + warnings + `<div class="layout reality">
+    <aside><section class="panel side"><div class="row"><h2>Solana projects</h2><span class="count" id="project-count" role="status"></span></div>
+      <label class="project-search">${icon('search')}<input type="search" id="project-search" aria-label="Search projects" aria-controls="project-list" placeholder="Search projects" value="${esc(projectQuery)}" autocomplete="off" spellcheck="false"></label>
+      <div class="list${report.items.length<=4?' compact':''}" id="project-list"></div></section>${guideCard()}</aside>
     <section class="panel detail" aria-label="Check results">
-      <div class="row"><h2>${i.name}</h2><span class="tag ${i.verdict}">${verdicts[i.verdict]}</span></div>
+      <div class="row"><h2>${esc(i.name)}</h2><span class="tag ${i.verdict}">${verdicts[i.verdict]}</span></div>
       <p class="claim">“${esc(i.claim)}”</p>
       ${cards ? `<div class="metrics">${cards}</div>
         <div class="row chart-title"><div><h3>${i.unit==='SOL'?'Completed task value':'Daily fees'} (${i.unit})</h3>
@@ -93,6 +142,7 @@ function drawReality() {
         <tbody>${i.series.map(s=>`<tr><td>${date(s.date)}</td><td>${s.value.toLocaleString('en-US',{maximumFractionDigits:9})}</td></tr>`).join('')}</tbody></table></details>`:''}
       <div class="actions">${link(i.source,'Data source')}${button('trackProject','Track a promise','plain push','plus')}${button('download','Download report','secondary','download')}</div>
     </section></div>`
+  showProjects(scrollTop,focus)
   chart()
 }
 function chart() {
@@ -276,6 +326,27 @@ document.addEventListener('submit',e=>{
   const fields=Object.fromEntries(new FormData(form))
   run(form.querySelector('[type=submit]'),()=>mutate(form.dataset.kind,fields))
 })
+app.addEventListener('input',e=>{
+  if (e.target.id!=='project-search') return
+  projectQuery=e.target.value
+  showProjects()
+})
+app.addEventListener('keydown',e=>{
+  if (e.target.id!=='project-search' || e.isComposing || busy) return
+  const first=$('#project-list .choice')
+  if (!first) return
+  if (e.key!=='ArrowDown' && !(e.key==='Enter' && projectQuery.trim())) return
+  e.preventDefault()
+  $('#project-list').scrollTop=0
+  first.focus({preventScroll:true})
+  if (e.key==='Enter') first.click()
+})
+function showReport(next) {
+  if (report.mode!==next.mode || !next.items.some(x=>x.id===selected)) projectQuery=''
+  report=next
+  logScale=undefined
+  draw()
+}
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button[data-action]')
   if (!btn) return
@@ -288,10 +359,10 @@ document.addEventListener('click',e=>{
     case 'linear':case 'log':logScale=action==='log';return chart()
     case 'project':selected=value;logScale=undefined;break
     case 'trackProject':return addPromise(current().name)
-    case 'openCheck':selected=value;logScale=undefined;location.hash='reality';break
+    case 'openCheck':selected=value;projectQuery='';logScale=undefined;location.hash='reality';break
     case 'download':return download('nalar-'+report.mode+'-'+report.end+'.md',report.markdown)
-    case 'live':return run(btn,async()=>{report=await request('live',{});logScale=undefined;draw();notice('Data updated through '+date(report.end)+' UTC.')})
-    case 'sample':report=sample;logScale=undefined;break
+    case 'live':return run(btn,async()=>{showReport(await request('live',{}));notice('Data updated through '+date(report.end)+' UTC.')})
+    case 'sample':return showReport(sample)
     case 'select':chosen=value;break
     case 'add':return addPromise()
     case 'targets':return targets(p)

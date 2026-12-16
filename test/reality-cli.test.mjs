@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import demo from '../examples/observations.json' with { type: 'json' }
+import demo from '../examples/watchlist.json' with { type: 'json' }
 import { projects } from '../src/checks.mjs'
 import { runReality } from '../src/reality-cli.mjs'
 import { reality, renderReality } from '../src/reality.mjs'
@@ -52,7 +52,7 @@ test('invalid arguments and help never collect data', async () => {
 })
 
 test('a partial demo still prints the report and exits with 2', () => {
-  const { status, stdout } = invoke('--date', '2026-11-16', 'hylo', 'agenc')
+  const { status, stdout } = invoke('--date', '2026-11-15', 'hylo', 'agenc')
   assert.equal(status, 2)
   assert.match(stdout, /Hylo · Insufficient evidence/)
   assert.match(stdout, /AgenC · Holds up/)

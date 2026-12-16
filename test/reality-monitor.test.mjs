@@ -2,10 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sample from '../examples/observations.json' with { type: 'json' }
 import { day, range } from '../src/checks.mjs'
+import { demoProjects } from '../src/projects.mjs'
 import { scanReality } from '../src/reality-monitor.mjs'
 
 const end = '2026-12-15'
-const scan = (data, previous) => scanReality({ data, previous })
+const scan = (data, previous) => scanReality({ data, previous, ids: Object.keys(demoProjects) })
 const morning = () => ({ ...structuredClone(sample), observedAt: '2026-12-16T08:00:00+07:00' })
 
 test('reports the UTC cutoff, original and adjusted figures, breadth and linked sources', () => {

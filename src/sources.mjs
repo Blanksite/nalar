@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto'
 import { formatDay } from './checks.mjs'
+import { projects, projectUrl, settlementLimit } from './projects.mjs'
 
 const DAY = 86_400
-const LIMIT = 500
 const MAX_BYTES = 8 * 1024 * 1024
-const protocols = ['Hylo', 'Raydium', 'Orca']
-const settlements = 'https://api.agenc.ag/api/settlements?limit=' + LIMIT
+const MAX_CONCURRENT = 3
 
 class SourceError extends Error {}
 
@@ -79,9 +78,9 @@ function settlementsFor(data, { start, end }) {
     throw new SourceError('indexed settlements are unavailable')
   }
   const days = data.items.map(item => dayOf(item?.settledAtUnix))
-  // The newest LIMIT records can cut through the oldest UTC day. Determine
+  // The newest page can cut through the oldest UTC day. Determine
   // coverage on the raw page (including non-SOL items) before filtering.
-  if (days.length >= LIMIT) {
+  if (days.length >= settlementLimit) {
     const oldest = days.reduce((a, b) => Math.min(a, b))
     start = Math.max(start, Math.min(end, oldest + DAY))
   }
@@ -114,31 +113,36 @@ function settlementsFor(data, { start, end }) {
   return { from: dateOf(start), rows: rows.sort(byDate) }
 }
 
-export async function collect({ fetchImpl = fetch, now = new Date() } = {}) {
+export async function collect({ fetchImpl = fetch, now = new Date(), ids = Object.keys(projects) } = {}) {
+  if (!Array.isArray(ids)) throw new TypeError('Expected an array of project IDs.')
+  // Validate every ID before making any requests.
+  const requests = [...new Set(ids)].map(id => ({ id, url: projectUrl(id) }))
   const observedAt = now.toISOString()
   const end = Math.floor(now.getTime() / (DAY * 1000)) * DAY
   const window = { start: end - 90 * DAY, end }
-  const requests = protocols.map(async name => {
-    const slug = name.toLowerCase()
-    const data = await readJSON('https://api.llama.fi/summary/fees/' + slug + '?dataType=dailyFees', fetchImpl)
-    return feesFor(data, name, window)
-  })
-  requests.push(readJSON(settlements, fetchImpl).then(data => settlementsFor(data, window)))
-  const result = { observedAt, fees: {}, agenc: null, errors: [] }
-  const responses = await Promise.allSettled(requests)
-  for (const [i, response] of responses.entries()) {
-    const name = protocols[i] ?? 'AgenC'
-    if (response.status === 'rejected') {
-      const error = response.reason
-      let reason = 'connection failed'
-      if (error instanceof SourceError) reason = error.message
-      if (error?.name === 'TimeoutError') reason = 'the request timed out after 15 seconds'
-      result.errors.push(name + ' — ' + reason + '.')
-    } else if (name === 'AgenC') {
-      result.agenc = response.value
-    } else {
-      result.fees[name.toLowerCase()] = response.value
+  const queue = requests.entries()
+  const responses = []
+  async function worker() {
+    for (const [index, { id, url }] of queue) {
+      try {
+        const data = await readJSON(url, fetchImpl)
+        const value = id === 'agenc' ? settlementsFor(data, window) : feesFor(data, projects[id], window)
+        responses[index] = { id, value }
+      } catch (error) {
+        let reason = 'connection failed'
+        if (error instanceof SourceError) reason = error.message
+        if (error?.name === 'TimeoutError') reason = 'the request timed out after 15 seconds'
+        responses[index] = { id, error: projects[id] + ' — ' + reason + '.' }
+      }
     }
+  }
+  await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENT, requests.length) }, worker))
+  // Keep results and diagnostics in selection order even when requests finish out of order.
+  const result = { observedAt, fees: {}, agenc: null, errors: [] }
+  for (const { id, value, error } of responses) {
+    if (error) result.errors.push(error)
+    else if (id === 'agenc') result.agenc = value
+    else result.fees[id] = value
   }
   return result
 }

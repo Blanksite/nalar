@@ -66,3 +66,9 @@ jobs:
             commit -m "Nalar scan $(date -u +%FT%RZ)"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
             push origin HEAD:refs/heads/nalar-reports
+      - name: Deliver today's brief to the paired private Telegram chat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node src/telegram-delivery.mjs

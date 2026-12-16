@@ -1,9 +1,10 @@
 import data from '../examples/observations.json' with { type: 'json' }
-import { range, day, formatDay, projects } from './checks.mjs'
+import { range, day, formatDay } from './checks.mjs'
+import { demoProjects as projects } from './projects.mjs'
 import { analyse } from './report.mjs'
 
 const dates = range(day(data.observedAt.slice(0,10), -1),28)
-const rows = dates.map(date => ({date, checks:analyse(data,date)}))
+const rows = dates.map(date => ({date, checks:analyse(data,date,{},Object.keys(projects))}))
 const all = rows.flatMap(row => row.checks)
 const any = rows.filter(row => row.checks.some(r=>r.priority))
 const ids = Object.keys(projects)

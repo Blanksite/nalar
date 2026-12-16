@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url'
-import demo from '../examples/observations.json' with { type: 'json' }
+import demo from '../examples/watchlist.json' with { type: 'json' }
 import { day, formatDay, projects } from './checks.mjs'
 import { reality, renderReality } from './reality.mjs'
 import { collect } from './sources.mjs'
@@ -64,14 +64,14 @@ export async function runReality(args, collectData = collect) {
   let data = demo
   if (live) {
     try {
-      data = await collectData()
+      data = await collectData({ids})
     } catch {
       return { code: 2, err: 'Could not fetch live data. Try again or use --demo.\n' }
     }
   }
   const end = date ?? day(data.observedAt.slice(0, 10), -1)
   const items = ids.map(id => reality(data, id, end))
-  const out = renderReality(items) + (live ? '\n_Live data._\n' : '\n_Demo data from examples/observations.json._\n')
+  const out = renderReality(items) + (live ? '\n_Live data._\n' : '\n_Demo data from examples/watchlist.json._\n')
   const errors = data.errors.filter(error => items.some(item => error.startsWith(item.name + ' — ')))
   return {
     code: items.some(item => item.verdict === 'insufficient') ? 2 : 0,

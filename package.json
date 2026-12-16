@@ -1,6 +1,6 @@
 {
   "name": "nalar",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Check Solana growth claims and track project commitments.",
   "type": "module",
@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node src/server.mjs",
     "monitor": "node src/monitor.mjs",
+    "telegram:setup": "node src/telegram-setup.mjs",
     "reality": "node src/reality-cli.mjs",
     "demo": "node src/cli.mjs --demo",
     "brief": "node src/cli.mjs --live",

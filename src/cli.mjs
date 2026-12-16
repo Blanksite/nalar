@@ -2,20 +2,22 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { collect } from './sources.mjs'
-import { day, projects } from './checks.mjs'
+import { day } from './checks.mjs'
+import { projects, demoProjects } from './projects.mjs'
 import { analyse, render } from './report.mjs'
 
 const root = fileURLToPath(new URL('../',import.meta.url))
 const history = join(root,'.nalar','history')
 const [mode,...args] = process.argv.slice(2)
-const ids = args.length ? [...new Set(args)] : Object.keys(projects)
-if (!['--live','--demo'].includes(mode) || ids.some(id => !Object.hasOwn(projects,id))) {
+const available = mode === '--demo' ? demoProjects : projects
+const ids = args.length ? [...new Set(args)] : Object.keys(available)
+if (!['--live','--demo'].includes(mode) || ids.some(id => !Object.hasOwn(available,id))) {
   console.error('Run `npm run demo` for sample data or `npm run brief -- agenc hylo` for a live report.')
   process.exit(1)
 }
 
 const demo = mode === '--demo'
-const data = demo ? JSON.parse(await readFile(join(root,'examples','observations.json'),'utf8')) : await collect()
+const data = demo ? JSON.parse(await readFile(join(root,'examples','observations.json'),'utf8')) : await collect({ids})
 const end = day(data.observedAt.slice(0,10), -1)
 const saved = {}
 const archive = {}

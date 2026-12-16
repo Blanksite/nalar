@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Connect Telegram · Nalar</title>
+  <link rel="stylesheet" href="/setup.css">
+  <link rel="icon" href="/nalar.png">
+  <script type="module" src="/setup.js"></script>
+</head>
+<body>
+  <main>
+    <header><img src="/nalar.png" alt="">Nalar</header>
+    <h1>Get the daily brief on Telegram</h1>
+    <p>GitHub Actions delivers the report to your private chat around 08:17 WIB, even when this computer is off.</p>
+    <section id="start">
+      <h2>1. Connect a dedicated bot</h2>
+      <p>Open <a href="https://t.me/BotFather" target="_blank" rel="noreferrer">@BotFather</a> and send <code>/newbot</code>. Paste the token below. Use a new bot without a webhook.</p>
+      <form>
+        <label for="token">Bot token</label>
+        <input id="token" type="password" required maxlength="160" autocomplete="off" spellcheck="false">
+        <button type="submit">Check bot</button>
+      </form>
+    </section>
+    <section id="verify" hidden>
+      <h2>2. Verify your private chat</h2>
+      <p>Open <a id="bot" target="_blank" rel="noreferrer"></a> and tap <strong>Start</strong>. Return here to finish. Keep the link private.</p>
+      <p>If Start doesn’t appear, send this one-time command directly to your bot.</p>
+      <code id="command"></code>
+      <button id="confirm">Save connection and run Nalar</button>
+    </section>
+    <p role="alert" hidden></p>
+    <section id="done" hidden>
+      <h2>Connected</h2>
+      <p id="result"></p>
+      <a href="https://github.com/Blanksite/nalar/actions/workflows/nalar.yml" target="_blank" rel="noreferrer">Check delivery in GitHub Actions</a>
+    </section>
+    <footer>This page runs on your computer. Nalar checks the token with Telegram and saves the bot token and verified private chat ID as GitHub Actions secrets in Blanksite/nalar after you confirm. Neither value appears in the public report.</footer>
+  </main>
+</body>
+</html>

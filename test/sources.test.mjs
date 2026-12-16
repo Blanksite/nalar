@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
+import { setImmediate as yieldTick } from 'node:timers/promises'
+import { demoProjects, projects, projectUrl } from '../src/projects.mjs'
 import { collect } from '../src/sources.mjs'
 
 const now = new Date('2026-12-16T23:20:05.123+07:00')
@@ -26,6 +28,7 @@ function read(overrides = {}, requests = []) {
   const fixtures = { Hylo: fee('Hylo'), Raydium: fee('Raydium'), Orca: fee('Orca'), AgenC: page(), ...overrides }
   return collect({
     now,
+    ids: ['hylo', 'raydium', 'orca', 'agenc'],
     fetchImpl: async (url, options) => {
       requests.push({ url, options })
       const name = Object.keys(urls).find(k => urls[k] === url)
@@ -36,7 +39,7 @@ function read(overrides = {}, requests = []) {
   })
 }
 
-test('only four fixed, bounded GETs with redirects disabled', async () => {
+test('selecting the four original sources makes only four bounded GETs with redirects disabled', async () => {
   const requests = []
   const result = await read({}, requests)
   assert.deepEqual(requests.map(r => r.url).sort(), Object.values(urls).sort())
@@ -48,6 +51,80 @@ test('only four fixed, bounded GETs with redirects disabled', async () => {
   assert.equal(result.observedAt, '2026-12-16T16:20:05.123Z')
   assert.deepEqual(result.agenc, { from: '2026-09-17', rows: [] })
   assert.deepEqual(result.errors, [])
+})
+
+test('the default collector uses distinct approved URLs and at most three concurrent requests', async () => {
+  assert.deepEqual(demoProjects, { agenc: 'AgenC', hylo: 'Hylo', orca: 'Orca', raydium: 'Raydium' })
+  const ids = Object.keys(projects)
+  assert.ok(ids.length >= 19)
+  const byUrl = new Map(ids.map(id => [projectUrl(id), id]))
+  assert.equal(byUrl.size, ids.length)
+  assert.equal(new Set(Object.values(projects)).size, ids.length)
+  for (const [url, id] of byUrl) {
+    assert.match(id, /^[a-z0-9-]+$/)
+    if (id === 'agenc') assert.equal(url, urls.AgenC)
+    else assert.match(url, /^https:\/\/api\.llama\.fi\/summary\/fees\/[a-z0-9.-]+\?dataType=dailyFees$/)
+  }
+  let active = 0
+  let peak = 0
+  const seen = []
+  const result = await collect({ now, fetchImpl: async url => {
+    const id = byUrl.get(url)
+    seen.push(id)
+    peak = Math.max(peak, ++active)
+    await yieldTick()
+    active--
+    if (id === 'agenc') return Response.json(page())
+    const chart = Array.from({ length: 14 }, (_, i) => [
+      today - (14 - i) * 86_400, { Solana: { a: i, b: 0.75 }, Ethereum: { a: 90 } },
+    ])
+    return Response.json(fee(projects[id], chart))
+  } })
+  assert.ok(peak > 0 && peak <= 3)
+  assert.deepEqual(seen, ids)
+  assert.deepEqual(result.errors, [])
+  assert.deepEqual(result.agenc, { from: '2026-09-17', rows: [] })
+  assert.deepEqual(Object.keys(result.fees), ids.filter(id => id !== 'agenc'))
+  for (const points of Object.values(result.fees)) {
+    assert.equal(points.length, 14)
+    assert.deepEqual(points[0], { date: '2026-12-02', usd: 0.75 })
+    assert.deepEqual(points.at(-1), { date: '2026-12-15', usd: 13.75 })
+  }
+})
+
+test('selection deduplicates IDs, keeps exact protocol names and isolates failed products', async () => {
+  const requests = []
+  const result = await collect({
+    now, ids: ['pumpfun', 'jupiter-perpetual-exchange', 'pumpfun', 'debridge', 'meteora-damm-v2'],
+    fetchImpl: async url => {
+      requests.push(url)
+      const name = {
+        'pump.fun': 'pump.fun',
+        'jupiter-perpetual-exchange': 'Jupiter',
+        debridge: 'Debridge',
+        'meteora-damm-v2': 'Meteora DAMM V2',
+      }[new URL(url).pathname.split('/').at(-1)]
+      return Response.json(fee(name))
+    },
+  })
+  assert.equal(requests.length, 4)
+  assert.equal(requests[0], 'https://api.llama.fi/summary/fees/pump.fun?dataType=dailyFees')
+  assert.deepEqual(Object.keys(result.fees), ['pumpfun', 'meteora-damm-v2'])
+  assert.equal(result.agenc, null)
+  assert.equal(result.errors.length, 2)
+  assert.match(result.errors[0], /^Jupiter Perpetual Exchange .*protocol name/)
+  assert.match(result.errors[1], /^deBridge .*protocol name/)
+})
+
+test('unknown IDs and malformed selections fail before any network access', async () => {
+  let requests = 0
+  const fetchImpl = async () => { requests++ }
+  for (const id of ['__proto__', 'constructor', 'hylo?x=y', 'https://example.com', ['hylo'], null]) {
+    assert.throws(() => projectUrl(id), /Unsupported project/)
+    await assert.rejects(collect({ ids: ['hylo', id], fetchImpl }), /Unsupported project/)
+  }
+  await assert.rejects(collect({ ids: 'hylo', fetchImpl }), /array of project IDs/)
+  assert.equal(requests, 0)
 })
 
 test('fees use Solana only, keep gaps, preserve real zeroes and exclude the current UTC day', async () => {

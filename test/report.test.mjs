@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import data from '../examples/observations.json' with {type:'json'}
-import {check, day, projects, range} from '../src/checks.mjs'
+import {check, day, range} from '../src/checks.mjs'
+import { demoProjects as projects } from '../src/projects.mjs'
 import {analyse, render} from '../src/report.mjs'
 import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -50,7 +51,7 @@ test('missing inputs suspend review and do not produce a false all-clear', () =>
   assert.doesNotMatch(report,/No new flags/)
 })
 test('the English replay retains every historical flag and US number formatting', () => {
-  const rows = range(end,28).map(d => analyse(data,d))
+  const rows = range(end,28).map(d => analyse(data,d,{},Object.keys(projects)))
   const all = rows.flat()
   assert.equal(all.length,112)
   assert.equal(all.filter(r=>r.transition).length,27)

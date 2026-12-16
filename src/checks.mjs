@@ -1,6 +1,7 @@
 // All dates are inclusive calendar dates in UTC. The stress tests use the
 // same weekday or the same pseudonymous creator on both sides of the comparison.
-export const projects = { agenc: 'AgenC', hylo: 'Hylo', orca: 'Orca', raydium: 'Raydium' }
+import { projects, projectUrl } from './projects.mjs'
+export { projects }
 export const methodology = 'v1'
 export const day = (date, offset = 0) =>
   new Date(Date.parse(date + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0, 10)
@@ -93,8 +94,7 @@ function market(book, end) {
 
 export function check(data, id, end) {
   if (!Object.hasOwn(projects, id)) throw new Error('Unsupported project.')
-  const url = id === 'agenc' ? 'https://api.agenc.ag/api/settlements?limit=500' :
-    `https://api.llama.fi/summary/fees/${id}?dataType=dailyFees`
+  const url = projectUrl(id)
   const base = { id, name: projects[id], url, end, methodology }
   if (end >= data.observedAt.slice(0, 10)) return { ...base, problem: 'The selected UTC day was incomplete when the data was collected.' }
   const result = id === 'agenc' ? market(data.agenc, end) : fees(data.fees[id], end)

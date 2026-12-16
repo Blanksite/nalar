@@ -1,0 +1,13 @@
+@font-face{font-family:Jakarta;src:url('/jakarta.woff2') format('woff2');font-display:swap;font-weight:200 800}
+*{box-sizing:border-box}
+body{background:#f3f7f4;color:#112e28;margin:0;font:15px/1.6 Jakarta,system-ui,sans-serif}
+main{width:min(100% - 28px,530px);margin:5vh auto;padding:clamp(20px,5vw,36px);background:white;border:1px solid #d5e4de;border-radius:20px}
+header{display:flex;align-items:center;gap:9px;font-weight:800;font-size:24px;letter-spacing:-1px}
+img{width:42px;height:42px}h1,h2{line-height:1.25;letter-spacing:-.04em}h1{font-size:29px}h2{font-size:19px}
+section,footer{border-top:1px solid #d5e4de;margin-top:24px;padding-top:8px}
+a{font-weight:700;color:#006952;text-underline-offset:3px}p,footer{color:#425f57}
+footer{font-size:12px;padding-top:18px}
+label{font-weight:650}input,button{display:block;width:100%;font:inherit;border:1px solid #b4c8c0;border-radius:10px;margin-top:8px;padding:11px}
+button{background:#075f4d;color:white;border:none;font-weight:700;cursor:pointer;margin-top:16px}
+button:disabled{opacity:.6}button:hover{background:#044738}
+[role=alert]{color:#a83217}code{background:#eef5ef;padding:3px;border-radius:4px}#command{display:block;overflow-wrap:anywhere;user-select:all;padding:12px}

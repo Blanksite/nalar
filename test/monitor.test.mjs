@@ -4,8 +4,9 @@ import { mkdtemp, readFile, readdir, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runScan, monitor } from '../src/monitor.mjs'
+import { projects } from '../src/projects.mjs'
 import { scanPromises } from '../src/promise-monitor.mjs'
-import sample from '../examples/observations.json' with { type: 'json' }
+import sample from '../examples/watchlist.json' with { type: 'json' }
 
 const args = time => ({
   now: new Date(time),
@@ -44,7 +45,7 @@ test('a delayed first run catches up once, leaves its dated copy intact and avoi
   await writeFile(join(dir,'promises.json'), 'private local test record')
   const run = await monitor(dir,args('2026-12-16T08:22:00Z'))
   assert.match(run.brief,/15:22 WIB/)
-  assert.match(run.brief,/4\/4 current/)
+  assert.ok(run.brief.includes(`${Object.keys(projects).length}/${Object.keys(projects).length} current`))
   assert.deepEqual(run.issues,[])
   assert.equal(run.state.promises.votor.status,'Evidence recorded')
   const next = await monitor(dir,args('2026-12-16T09:17:00Z'))
@@ -65,7 +66,7 @@ test('a source outage is reported instead of silently substituting fixtures', as
   })
   assert.ok(run.issues.length >= 4)
   assert.match(run.brief,/Partial coverage/)
-  assert.match(run.brief,/0\/4 current/)
+  assert.ok(run.brief.includes(`0/${Object.keys(projects).length} current`))
   assert.doesNotMatch(run.brief,/private error text|79\.3%/)
   assert.equal(run.state.reality.hylo.end,baseline.state.reality.hylo.end)
   assert.match(run.brief,/Votor/)

@@ -68,7 +68,7 @@ function revisionNote(revision, fresh) {
   return `${label} for ${formatDay(revision.end)} detected ${formatTimestamp(revision.detectedAt)}. ${detail} Verify the earlier figures before reuse.`
 }
 
-export function scanReality({ data, previous = {} }) {
+export function scanReality({ data, previous = {}, ids = Object.keys(projects) }) {
   const state = history(previous, data?.observedAt)
   const errors = []
   const notes = []
@@ -85,7 +85,8 @@ export function scanReality({ data, previous = {} }) {
   ]
   let current = 0
   let fragile = 0
-  for (const [id, name] of Object.entries(projects)) {
+  for (const id of ids) {
+    const name = projects[id]
     const { end, delay } = latestWindow(input, id, target)
     const saved = state[id]
     const { current: c, previous: p, correction, priority, flag } = analyse(input, end, state, [id])[0]
@@ -137,7 +138,7 @@ export function scanReality({ data, previous = {} }) {
     table.push(`| ${link} | ${formatDay(end)}${delay ? ' (late)' : ''} | ${changes(c)} | ${earlier} | ${concentration.label} ${concentration.value} | ${breadth.label} ${breadth.value} | ${labels[item.verdict]} |`)
   }
   const revisions = Object.values(state).filter(row => row.revision).length
-  const summary = `${current}/${Object.keys(projects).length} current, ${fragile} fragile claim${fragile === 1 ? '' : 's'}, ${revisions} project${revisions === 1 ? '' : 's'} revised in 24h.`
+  const summary = `${current}/${ids.length} current, ${fragile} fragile claim${fragile === 1 ? '' : 's'}, ${revisions} project${revisions === 1 ? '' : 's'} revised in 24h.`
   const lines = ['## Reality Check', '', `Last full UTC day was ${formatDay(target)}.`, '',
     ...notes, ...errors.map(error => `- ${error}`), '', ...table, '',
     'Fee changes compare two weeks, then exclude the peak day and the same weekday a week earlier. AgenC compares two 30-day SOL settlement totals, then excludes the latest top creator from both. The prior day uses windows ending one day earlier. N/A indicates a zero baseline.']

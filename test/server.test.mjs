@@ -5,7 +5,8 @@ import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import demo from '../examples/observations.json' with { type: 'json' }
+import demo from '../examples/watchlist.json' with { type: 'json' }
+import { projects } from '../src/projects.mjs'
 import { buildServer } from '../src/server.mjs'
 
 const now = new Date('2026-12-16T06:30:00.000Z')
@@ -52,7 +53,7 @@ async function local(t, { gather = async () => demo, inspect = async () => ({
   return { send, post, host, headers }
 }
 
-test('demo returns a dated Markdown report, four project checks and local-only response headers', async t => {
+test('demo returns a dated Markdown report, all registered project checks and local-only response headers', async t => {
   const gather = t.mock.fn(async () => demo)
   const { send } = await local(t, { gather })
   const { status, headers, json } = await send('/api/demo')
@@ -67,7 +68,7 @@ test('demo returns a dated Markdown report, four project checks and local-only r
   assert.match((await send('/')).bytes.toString(), /<html lang="en">/)
   assert.equal(json.observedAt, demo.observedAt)
   assert.equal(json.end, '2026-12-15')
-  assert.deepEqual(json.items.map(item => item.id).sort(), ['agenc', 'hylo', 'orca', 'raydium'])
+  assert.deepEqual(json.items.map(item => item.id).sort(), Object.keys(projects).sort())
   assert.match(json.markdown, /^# Nalar · Reality Check/)
   assert.equal(gather.mock.callCount(), 0)
 })

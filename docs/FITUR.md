@@ -10,12 +10,12 @@ The dashboard runs on this computer only. Refreshing data and checking public so
 
 ## Reality Check
 
-Open the [sample](../examples/observations.json) through December 15, 2026, and select AgenC. The value of completed tasks rose **79.3%**. One creator address accounted for **90.2%** of the latest total. Excluding that address from both periods turns the increase into an **82.4% decline**. The number of tasks from other creators fell from 204 to 13. The data gives little support to a claim of broader demand.
+Search the [19 projects and products](../src/projects.mjs) by name or ID. Open the [sample](../examples/watchlist.json) through December 15, 2026, and select AgenC. The value of completed tasks rose **79.3%**. One creator address accounted for **90.2%** of the latest total. Excluding that address from both periods turns the increase into an **82.4% decline**. The number of tasks from other creators fell from 204 to 13. The data gives little support to a claim of broader demand.
 
 | Project | Comparison | Additional check |
 |---|---|---|
 | [AgenC](https://api.agenc.ag/api/settlements?limit=500) | Compare two 30-day periods of completed tasks paid in SOL. Recalculate both without the creator address that accounted for the most value in the latest period. | The number of tasks from other addresses must move in the same direction as the total value. |
-| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees), [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees), [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Compare two weeks of Solana protocol fees in USD from DefiLlama. Exclude the latest week’s peak day and the same weekday a week earlier. | At least four of the six remaining weekday pairs must move in the same direction as the weekly total. |
+| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees), [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees), [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | The same fee check covers all 18 fee products. Compare two weeks of Solana protocol fees in USD from DefiLlama. Exclude the latest week’s peak day and the same weekday a week earlier. | At least four of the six remaining weekday pairs must move in the same direction as the weekly total. |
 
 | Result | How to read it |
 |---|---|
@@ -30,8 +30,8 @@ The AgenC index returns up to 500 recent settlements. An address can represent s
 
 | Command | Result |
 |---|---|
-| `npm run reality` | Generate an offline Markdown report for all four projects using the sample. |
-| `npm run reality -- --live agenc hylo` | Report on AgenC and Hylo through the last complete UTC day. Live mode retrieves all four sources, then filters the report. |
+| `npm run reality` | Generate an offline Markdown report for the 19 projects in the dashboard snapshot. |
+| `npm run reality -- --live agenc hylo` | Report on AgenC and Hylo through the last complete UTC day. Live mode retrieves only the selected sources. |
 
 ## Promise Tracker
 

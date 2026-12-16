@@ -3,10 +3,10 @@ import { readFile } from 'node:fs/promises'
 import { join, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { collect } from './sources.mjs'
-import { day } from './checks.mjs'
+import { day, projects } from './checks.mjs'
 import { reality, renderReality } from './reality.mjs'
 import { tracker } from './tracker.mjs'
-import demo from '../examples/observations.json' with { type:'json' }
+import demo from '../examples/watchlist.json' with { type:'json' }
 
 const root = fileURLToPath(new URL('../',import.meta.url))
 const assets = new Map(['index.html','style.css','app.js','jakarta.woff2'].map(n=>['/'+n,'web/'+n]))
@@ -17,7 +17,7 @@ const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset
 
 export function overview(data, mode) {
   const end = day(data.observedAt.slice(0,10),-1)
-  const items = ['hylo','agenc','orca','raydium'].map(id=>reality(data,id,end))
+  const items = ['hylo', ...Object.keys(projects).filter(id=>id!=='hylo')].map(id=>reality(data,id,end))
   return { end, observedAt:data.observedAt, mode, items, errors:data.errors, markdown:renderReality(items) }
 }
 
@@ -70,7 +70,7 @@ export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect
         if (url === '/api/live') {
           refresh ??= Promise.resolve().then(()=>gather()).then(d=>overview(d,'live')).catch(()=>null).finally(()=>{refresh=null})
           const result = await refresh
-          if (!result || result.errors.length === 4) return reply(502,{error:'Couldn’t reach any data sources. Check your connection and try again.'})
+          if (!result || result.errors.length >= result.items.length || (result.errors.length && result.items.every(item=>!item.checks.length))) return reply(502,{error:'Couldn’t reach any data sources. Check your connection and try again.'})
           return reply(200,result)
         }
         if (url === '/api/promises') return reply(200,await store.change(input.action,input))

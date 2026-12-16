@@ -1,12 +1,12 @@
 # Nalar · Latest scan
 
-Checked Dec 16, 2026 at 18:31 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 17, 2026 at 02:56 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
-**Reality Check** · 19/19 current, 5 fragile claims, 0 projects revised in 24h.
+**Reality Check** · 19/19 current, 5 fragile claims, 1 project revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h
 
-Over the last 24 hours, Nalar ran 10 checks across 3 distinct hours. 4 had limited coverage.
+Over the last 24 hours, Nalar ran 11 checks across 4 distinct hours. 5 had limited coverage.
 
 ## Reality Check
 
@@ -14,6 +14,7 @@ Last full UTC day was Dec 15, 2026.
 
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
 - **Hylo** · The trend reversed after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
+- **Raydium** · Data revision for Dec 15, 2026 detected Dec 16, 2026, 7:56:03 PM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
 - **Sanctum Reserve** · The trend reversed after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
 - **Streamflow** · Fewer than four other days followed the trend. Recheck on Dec 22, 2026 when the peak leaves the week.
 - **Ondo Yield Assets** · The trend reversed after adjustment. Recheck on Dec 21, 2026 when the peak leaves the week.
@@ -49,7 +50,7 @@ Fee changes compare two weeks, then exclude the peak day and the same weekday a 
 |---|---|---|---|---|
 | [Solana · Votor activation on mainnet](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · [Evidence recorded](https://solana.com/upgrades/alpenglow) · 2026-10-21 | Unspecified | — | [PR #15657](https://github.com/anza-xyz/agave/pull/15657) merged 2026-10-08 · [v4.3.2](https://github.com/anza-xyz/agave/releases/tag/v4.3.2) published 2026-10-15 |
 | [Solana · Rotor to replace Turbine](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · Monitoring | Unspecified | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (20 checked) · [Related source](https://solana.com/upgrades/alpenglow) |
-| [Solana · Post-quantum asset protection](https://solana.com/news/solana-is-going-post-quantum) | Mainnet · Monitoring | 2027-03-31 | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (2 checked) |
+| [Solana · Post-quantum asset protection](https://solana.com/news/solana-is-going-post-quantum) | Mainnet · Monitoring | 2027-03-31 | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (3 checked) |
 | [AgenC · Deploy revision 9 of the AgenC marketplace protocol on Solana mainnet](https://agenc.ag/docs/roadmap) | Mainnet · [Evidence recorded](https://agenc.ag/docs) · 2026-11-21 | Unspecified | — | [Official source](https://agenc.ag/docs) · Matched the published evidence |
 | [Hylo · Reopen xZEC minting and redemptions after the emergency pause](https://x.com/hylo_so/status/2132185322440315248) | Release · [Evidence recorded](https://x.com/hylo_so/status/2132973385911062693) · 2026-12-15 | Unspecified | — | [Official source](https://x.com/hylo_so/status/2132973385911062693) · Matched the published evidence · [Related source](https://t.me/hylo_announcements/174) |
 | [Orca · Launch permissioned liquidity pools for regulated assets on Solana](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) | Release · [Evidence recorded](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · 2026-05-27 | Unspecified | — | [Official source](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · Matched the published evidence · [Related source](https://blog.orca.so/tag/updates/) |

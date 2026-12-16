@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "scannedAt": "2026-12-16T09:35:04.868Z",
+  "lastBrief": "2026-12-16",
+  "scans": [
+    {
+      "at": "2026-12-16T09:35:04.868Z",
+      "partial": false
+    }
+  ],
+  "reality": {
+    "agenc": {
+      "id": "agenc",
+      "methodology": "v1",
+      "end": "2026-12-15",
+      "before": 1.025062593,
+      "after": 1.838362116,
+      "adjustedBefore": 1.025062593,
+      "adjustedAfter": 0.180264964,
+      "count": 32,
+      "creators": 7,
+      "returning": 0,
+      "priorCreators": 10,
+      "priorCount": 204,
+      "topCount": 19,
+      "latest": 0,
+      "nextNeeded": 0,
+      "carried": 1.838362116,
+      "nextBase": 1.025062593,
+      "raw": 79.34144983476148,
+      "adjusted": -82.41424814143032,
+      "share": 90.19426246705792,
+      "verdict": "fragile",
+      "breadth": "204 → 13",
+      "baseline": {
+        "id": "agenc",
+        "methodology": "v1",
+        "end": "2026-12-14",
+        "before": 1.02,
+        "after": 1.843424709,
+        "adjustedBefore": 1.02,
+        "adjustedAfter": 0.185327557,
+        "count": 33,
+        "creators": 8,
+        "returning": 0,
+        "priorCreators": 9,
+        "priorCount": 203,
+        "topCount": 19,
+        "latest": 0.65918655,
+        "nextNeeded": 0,
+        "carried": 1.838362116,
+        "nextBase": 1.025062593,
+        "raw": 80.72791264705882,
+        "adjusted": -81.83063166666668,
+        "share": 89.94656217337271
+      }
+    },
+    "hylo": {
+      "id": "hylo",
+      "methodology": "v1",
+      "end": "2026-12-15",
+      "before": 95929,
+      "after": 2774349,
+      "adjustedBefore": 71323,
+      "adjustedAfter": 22462,
+      "latest": 2468,
+      "nextNeeded": 0,
+      "carried": 2765608,
+      "nextBase": 97106,
+      "raw": 2792.0858134662094,
+      "adjusted": -68.50665283288701,
+      "share": 99.19036862341399,
+      "peakDate": "2026-12-11",
+      "verdict": "fragile",
+      "breadth": "1 of 6",
+      "baseline": {
+        "id": "hylo",
+        "methodology": "v1",
+        "end": "2026-12-14",
+        "before": 97130,
+        "after": 2778095,
+        "adjustedBefore": 72524,
+        "adjustedAfter": 26208,
+        "latest": 1770,
+        "nextNeeded": 0,
+        "carried": 2771881,
+        "nextBase": 95929,
+        "raw": 2760.1822300010294,
+        "adjusted": -63.86299707682974,
+        "share": 99.05661973402637,
+        "peakDate": "2026-12-11"
+      }
+    },
+    "orca": {
+      "id": "orca",
+      "methodology": "v1",
+      "end": "2026-12-15",
+      "before": 1771630,
+      "after": 768197,
+      "adjustedBefore": 1627123,
+      "adjustedAfter": 611301,
+      "latest": 104733,
+      "nextNeeded": 1172718,
+      "carried": 611301,
+      "nextBase": 1784019,
+      "raw": -56.63897089121318,
+      "adjusted": -62.43055995152179,
+      "share": 20.42392771645815,
+      "peakDate": "2026-12-09",
+      "verdict": "holds",
+      "breadth": "6 of 6",
+      "baseline": {
+        "id": "orca",
+        "methodology": "v1",
+        "end": "2026-12-14",
+        "before": 1760187,
+        "after": 804096,
+        "adjustedBefore": 1615680,
+        "adjustedAfter": 647200,
+        "latest": 119794,
+        "nextNeeded": 1108166,
+        "carried": 663464,
+        "nextBase": 1771630,
+        "raw": -54.31758102974286,
+        "adjusted": -59.942562883739356,
+        "share": 19.51209805794333,
+        "peakDate": "2026-12-09"
+      }
+    },
+    "raydium": {
+      "id": "raydium",
+      "methodology": "v1",
+      "end": "2026-12-15",
+      "before": 2297962,
+      "after": 1506935,
+      "adjustedBefore": 1862703,
+      "adjustedAfter": 1204503,
+      "latest": 252588,
+      "nextNeeded": 960632,
+      "carried": 1204503,
+      "nextBase": 2165135,
+      "raw": -34.42298001446499,
+      "adjusted": -35.335745956279666,
+      "share": 20.069346056731046,
+      "peakDate": "2026-12-09",
+      "verdict": "holds",
+      "breadth": "5 of 6",
+      "baseline": {
+        "id": "raydium",
+        "methodology": "v1",
+        "end": "2026-12-14",
+        "before": 2376510,
+        "after": 1497754,
+        "adjustedBefore": 1941251,
+        "adjustedAfter": 1195322,
+        "latest": 186300,
+        "nextNeeded": 1043615,
+        "carried": 1254347,
+        "nextBase": 2297962,
+        "raw": -36.97674320747651,
+        "adjusted": -38.42517016089109,
+        "share": 20.192368039077177,
+        "peakDate": "2026-12-09"
+      }
+    }
+  },
+  "promises": {
+    "votor": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "review": "f097efd67a48aa35",
+      "targets": "5e64015118b2c77d",
+      "leads": {
+        "code": {
+          "date": "2026-10-08"
+        },
+        "release": {
+          "date": "2026-10-15",
+          "prerelease": false
+        }
+      },
+      "changes": {}
+    },
+    "rotor": {
+      "status": "Monitoring",
+      "deadline": "",
+      "review": "4f53cda18c2baa0c",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "mentions": []
+    },
+    "post-quantum": {
+      "status": "Monitoring",
+      "deadline": "2027-03-31",
+      "review": "4f53cda18c2baa0c",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "mentions": []
+    }
+  }
+}

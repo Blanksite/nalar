@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scannedAt": "2026-12-16T11:21:47.389Z",
+  "scannedAt": "2026-12-16T11:22:44.800Z",
   "lastBrief": "2026-12-16",
   "scans": [
     {
@@ -29,6 +29,10 @@
     },
     {
       "at": "2026-12-16T11:21:47.389Z",
+      "partial": true
+    },
+    {
+      "at": "2026-12-16T11:22:44.800Z",
       "partial": true
     }
   ],
@@ -1030,7 +1034,7 @@
       "agenc": {
         "key": "dab613a6330cbcb5db73",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "e6be4f59cfbb876e0b39",
           "ae6b28ce5370da327c00",
@@ -1045,7 +1049,7 @@
       "hylo": {
         "key": "e784627dcdfd230d8614",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "7b868c52ea5438fab0ec",
           "def759f339e5af9f8235",
@@ -1072,7 +1076,7 @@
       "orca": {
         "key": "ba0ee97a5380f97cf7a2",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "18f00155430ff1ed127f",
           "3b3c2cd3adf6058006de",
@@ -1087,7 +1091,7 @@
       "raydium": {
         "key": "3bc42e727c4468bf2c05",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "7ba7abedccb36a24fe84",
           "cbc2578a49ebe57b3ccb",
@@ -1114,7 +1118,7 @@
       "meteora-damm-v2": {
         "key": "674a703e9db2317cd5bc",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "3ad546691061671214bf",
           "99df9f1d501cf9e9dcd8",
@@ -1126,7 +1130,7 @@
       "jupiter-perpetual-exchange": {
         "key": "9c8af19cea0b79de38d9",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "4eabd3682841e1af238a",
           "5295e8b3acabb1af8b64",
@@ -1137,7 +1141,7 @@
       "pumpfun": {
         "key": "cc0d6f8088883b6f204f",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "0c8170c79bd763fed54b",
           "5e0db5055f15311a68e4",
@@ -1147,7 +1151,7 @@
       "jito-liquid-staking": {
         "key": "a833db30b7922ccfa187",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T10:54:50.684Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "8533d9973820ddaaf0e6",
           "cec08827543deebd0b8f",
@@ -1164,7 +1168,7 @@
       "sanctum-reserve": {
         "key": "77471182381afb0e04c6",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "8bc526d93a96e314131e",
           "4dcf1ff2e6afa897627d",
@@ -1232,7 +1236,7 @@
       "marinade-liquid-staking": {
         "key": "7f9983d79810d06494c1",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "5e91d9125855d8d47e42",
           "146ebdb3b6e21bd8155a",
@@ -1300,7 +1304,7 @@
       "drift-staked-sol": {
         "key": "1576aff2559f51552018",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "5290dc70bffcb4c53533",
           "e10bd6726e01944b1944",
@@ -1367,7 +1371,7 @@
       "save": {
         "key": "11230aa17d4c068fac31",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "452e98a9b47ef2b0548a",
           "b972a1f017d18fcd405a",
@@ -1386,7 +1390,7 @@
       "marginfi-lending": {
         "key": "b0b3ffa3338d60a34c85",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T10:54:50.684Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "9c2a4413a8b2368cad57",
           "cd143de6a2b8a60fa1ae",
@@ -1403,7 +1407,7 @@
       "streamflow": {
         "key": "f46e26eafa4c175a4b18",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "b61d6ca7f68d54fb6280",
           "5e75b226abd6dab5910e",
@@ -1416,7 +1420,7 @@
       "phantom-wallet": {
         "key": "481be9f1524cd3717cef",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "b80d29fd1911186b7793",
           "cbfaeba798c98de17aea",
@@ -1484,7 +1488,7 @@
       "debridge": {
         "key": "03a0257e29a9416742b0",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "fbfe3054b63d35523af4",
           "66af95cb27f04f668475",
@@ -1506,7 +1510,7 @@
       "dex-screener": {
         "key": "7fecd7f6b7afa811e758",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "9fee06797f12bc51ebf7",
           "d1fd5924428074afbe32",
@@ -1538,7 +1542,7 @@
       "ondo-yield-assets": {
         "key": "5f93810d35b933d736e3",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "d549197adb9cf998eebf",
           "119340caaccb7b82089c",
@@ -1557,7 +1561,7 @@
       "solana-name-service": {
         "key": "6b9000ece57941a03efa",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-16T11:21:47.389Z",
+        "checkedAt": "2026-12-16T11:22:44.800Z",
         "seen": [
           "419c7aaafcd1f6166e0e",
           "15585a1e2a52d7e1281b",
@@ -1583,261 +1587,261 @@
         "key": "fe228b63d56399488038",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/a_g_e_n_c/status/2133146903198212560",
         "seen": [
           "fabf49d86065e8878f89",
           "fca061d62a4d2a2f63b4",
           "1cfb37efcdeb95cc0c4c",
           "f9dd5f6fc19e5768f1d9",
           "51954ba70574c01329e0"
-        ]
+        ],
+        "latest": "https://x.com/a_g_e_n_c/status/2133146903198212560"
       },
       "hylo_so": {
         "key": "2a124bb9c3f609d0b6a8",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/hylo_so/status/2132973385911062693",
         "seen": [
           "93cb05f73d5c28bec2a7",
           "a257cc6999d84fb9bc2d",
           "7b24a7384ca2ced8fdad",
           "1252525ede874882bf17",
           "6866081893d96ab80eef"
-        ]
+        ],
+        "latest": "https://x.com/hylo_so/status/2132973385911062693"
       },
       "orca_so": {
         "key": "b356080085ade1656200",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/orca_so/status/2128595225270689945",
         "seen": [
           "e728e8180ae1b7328ff4",
           "12074618fda73e9cdfe2",
           "3f6b79d5bedf73321415",
           "766377388a54bc79327e",
           "de11c3fc1562cf71210f"
-        ]
+        ],
+        "latest": "https://x.com/orca_so/status/2128595225270689945"
       },
       "Raydium": {
         "key": "e9e9b58d9ee45a99bda2",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/Raydium/status/2132881083779981535",
         "seen": [
           "9231de9d36f55bfbf198",
           "c175c97855bde6a321fc",
           "4de48c842d9afe5f10ae",
           "6e05bd5216a4f9039258",
           "2b10df9467c991084139"
-        ]
+        ],
+        "latest": "https://x.com/Raydium/status/2132881083779981535"
       },
       "MeteoraAG": {
         "key": "9d56d58067735bda0a90",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/MeteoraAG/status/2132827792912122307",
         "seen": [
           "6f54b0d6f17c40799830",
           "bb0d317628e2bfa05031",
           "2968a0b070deae22c4fc",
           "d41eb962603af691d564",
           "2c7553489dc0166038ff"
-        ]
+        ],
+        "latest": "https://x.com/MeteoraAG/status/2132827792912122307"
       },
       "JupiterExchange": {
         "key": "b1a571ceef2761ab8bfa",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/JupiterExchange/status/2133139460019867655",
         "seen": [
           "3ba58cafe3a114e9025f",
           "60b28d7691bee3c86223",
           "37bc8e5ae9176bf552d8",
           "d8a35ae5bcfb43b71d0b",
           "0e762b5c5e1e465d2ba3"
-        ]
+        ],
+        "latest": "https://x.com/JupiterExchange/status/2133139460019867655"
       },
       "Pumpfun": {
         "key": "ab72a69c3aa4beb8b4f9",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/Pumpfun/status/2132947868000395547",
         "seen": [
           "314a0d651826ca0d4172",
           "1b815f8fdf1fc2ef130f",
           "cd60964fad5bd88b5373",
           "5dc976e0e488a91e0d3d",
           "ab019dae3e9b06c15260"
-        ]
+        ],
+        "latest": "https://x.com/Pumpfun/status/2132947868000395547"
       },
       "jito": {
         "key": "3b8c3a8093f2f67e455e",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/jito/status/2131066666822070375",
         "seen": [
           "c4161294a45d5b3461a4",
           "327e05af794789014b14",
           "c2ddce9aadc25a716118",
           "6e3dfdb6d433930092c9",
           "77e46a164ff4d259437f"
-        ]
+        ],
+        "latest": "https://x.com/jito/status/2131066666822070375"
       },
       "sanctumso": {
         "key": "8abe9e924f08b3618a54",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/sanctumso/status/2133129673114567074",
         "seen": [
           "11fd3b92438884015bde",
           "2f0e0c7ed6f24f2b6c57",
           "b0e9f906e041ea2f8ed5",
           "96dca36be45107b9cf67",
           "c8d38b4fb8ed133f8778"
-        ]
+        ],
+        "latest": "https://x.com/sanctumso/status/2133129673114567074"
       },
       "MarinadeFinance": {
         "key": "4f224c2beb1759ff4774",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/MarinadeFinance/status/2132846032694489090",
         "seen": [
           "c9836d748c6965b6a931",
           "55f84306516df3d32bf6",
           "321a0033f1066c5d9214",
           "41363102290707eca9cf",
           "b426a850a1f672f7a3fb"
-        ]
+        ],
+        "latest": "https://x.com/MarinadeFinance/status/2132846032694489090"
       },
       "VelocityDEX": {
         "key": "88a73bcc0bcea14f48fd",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/VelocityDEX/status/2132478442402902411",
         "seen": [
           "6b364897c26de4bd590b",
           "7fbc2203432cb2f42406",
           "84d5cf8c82295ae5fda7",
           "4f467369412adec2f7d9",
           "e60a1fbeeaf7d866bee7"
-        ]
+        ],
+        "latest": "https://x.com/VelocityDEX/status/2132478442402902411"
       },
       "save_finance": {
         "key": "3cb586f33830c98e3ba6",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/save_finance/status/2132445501404704817",
         "seen": [
           "5ed73081c5d01235f5f8",
           "0533ba1eec0b8dbfc5b8",
           "178c8291ecb18394c943",
           "d33b3262f923456c4b2c",
           "adf7ae5f004ffd2b19d3"
-        ]
+        ],
+        "latest": "https://x.com/save_finance/status/2132445501404704817"
       },
       "marginfi": {
         "key": "796ebf3fc32282131da5",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/marginfi/status/2100613525244690874",
         "seen": [
           "7208b21d7c49f7b0a394",
           "0452219ef52444a482cf",
           "90dd37c8db8683afd1c1",
           "ce5c512183caf82738c7",
           "a2de8116c19433735d4e"
-        ]
+        ],
+        "latest": "https://x.com/marginfi/status/2100613525244690874"
       },
       "project0": {
         "key": "4ccd879666e4cb66761b",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/project0/status/2132851523495571759",
         "seen": [
           "59ea085d8e37b7213565",
           "2781e1b334bbae97e473",
           "c1c585db8a8b3956f0fa",
           "5ca06186f82c96f470b5",
           "6ae8c849835644f2234f"
-        ]
+        ],
+        "latest": "https://x.com/project0/status/2132851523495571759"
       },
       "streamflow_fi": {
         "key": "8bb13119f41085dc85c7",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/streamflow_fi/status/2133143942006710478",
         "seen": [
           "a116754dc8e5420d7b54",
           "8685765cbd85506276ea",
           "b681ef0995f38d7e8e5c",
           "549d7cefa6b7fb4f73df",
           "96ceba6fe865fe69882c"
-        ]
+        ],
+        "latest": "https://x.com/streamflow_fi/status/2133143942006710478"
       },
       "phantom": {
         "key": "e4ed1356b2a35037b156",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/phantom/status/2133006446979871142",
         "seen": [
           "0125a0b01d73bb913cba",
           "40d00f48fb00313ecac2",
           "dfbba44c10eb8aca839b",
           "27c5565e0eb28c27ceae",
           "de9c4e95bef2b70e7f70"
-        ]
+        ],
+        "latest": "https://x.com/phantom/status/2133006446979871142"
       },
       "debridge": {
         "key": "0484fded925b8bcab241",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/debridge/status/2132831614451449988",
         "seen": [
           "07cbba4667be466c36b2",
           "6d261808d0376137071e",
           "0b8d9255dfa9120b62d2",
           "eda8d7dd2afebb09c014",
           "3bf5ff88b72b41883449"
-        ]
+        ],
+        "latest": "https://x.com/debridge/status/2132831614451449988"
       },
       "dexscreener": {
         "key": "308399d212cbcc28e47a",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/dexscreener/status/1990814296889061807",
         "seen": [
           "1eb08cf6c2f911f31efc",
           "93d7655e31cec2512eb3",
           "1dcc926c5d4d683c7e7c",
           "835321e51c612195e6c7",
           "ef158cccb863a8659b20"
-        ]
+        ],
+        "latest": "https://x.com/dexscreener/status/1990814296889061807"
       },
       "Ondo": {
         "key": "4ae0e6356881c16e7ef8",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/Ondo/status/2132954699360018892",
         "seen": [
           "ae9468b85e7f9de25ece",
           "8fc20eb745e521c5fdaf",
           "07e3193797d00fd710fb",
           "791219335d70536639cc",
           "a448e08ca48a3c1aa4d1"
-        ]
+        ],
+        "latest": "https://x.com/Ondo/status/2132954699360018892"
       },
       "sns": {
         "key": "17e71e6906d495c2d5ec",
         "since": "2026-12-16T11:21:47.389Z",
         "checkedAt": "2026-12-16T11:21:47.389Z",
-        "latest": "https://x.com/sns/status/2132853524371587091",
         "seen": [
           "737ce086cd0ad1252e5a",
           "7164f1d897844b0f914b",
           "61240bd7784d8bf8e7a9",
           "b8716dce43ec4be2d3ac",
           "3bc8b64bca134d296450"
-        ]
+        ],
+        "latest": "https://x.com/sns/status/2132853524371587091"
       }
     },
     "entries": []

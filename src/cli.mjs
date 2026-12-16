@@ -10,7 +10,7 @@ const history = join(root,'.nalar','history')
 const [mode,...args] = process.argv.slice(2)
 const ids = args.length ? [...new Set(args)] : Object.keys(projects)
 if (!['--live','--demo'].includes(mode) || ids.some(id => !Object.hasOwn(projects,id))) {
-  console.error('Gunakan npm run demo atau npm run brief, misalnya npm run brief -- agenc hylo')
+  console.error('Run `npm run demo` for sample data or `npm run brief -- agenc hylo` for a live report.')
   process.exit(1)
 }
 
@@ -41,6 +41,6 @@ if (!demo) {
   const stem = join(history,end + '_' + data.observedAt.replaceAll(':','-'))
   await writeFile(stem + '.json',JSON.stringify({data,results},null,2)+'\n',{flag:'wx'})
   await writeFile(stem + '.md',report,{flag:'wx'})
-  console.error('Arsip lokal ' + stem + '.md')
+  console.error('Saved the report to ' + stem + '.md')
   if (results.some(r=>r.current.problem)) process.exitCode = 2
 }

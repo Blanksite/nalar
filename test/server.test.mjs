@@ -10,13 +10,13 @@ import { buildServer } from '../src/server.mjs'
 
 const now = new Date('2026-12-16T06:30:00.000Z')
 const add = {
-  action: 'add', project: 'Contoh', title: 'Terbitkan versi pertama',
+  action: 'add', project: 'Example', title: 'Publish the first version',
   announced: '2026-12-01', due: '2026-12-20', source: 'https://example.org/announcement',
   target: 'release', repo: 'example/demo', tag: 'v1.0.0',
 }
 const proof = {
-  stage: 'release', title: 'Versi pertama', url: 'https://example.org/release',
-  date: '2026-12-10', detail: 'Catatan rilis memuat fitur yang dijanjikan.',
+  stage: 'release', title: 'First version', url: 'https://example.org/release',
+  date: '2026-12-10', detail: 'The release notes include the promised feature.',
 }
 
 // Only the local HTTP transport is real. No test contacts a data or evidence provider.
@@ -64,22 +64,23 @@ test('demo returns a dated Markdown report, four project checks and local-only r
   assert.equal(headers['referrer-policy'], 'no-referrer')
   assert.match(headers['content-security-policy'], /frame-ancestors 'none'/)
   assert.equal(json.mode, 'demo')
+  assert.match((await send('/')).bytes.toString(), /<html lang="en">/)
   assert.equal(json.observedAt, demo.observedAt)
   assert.equal(json.end, '2026-12-15')
   assert.deepEqual(json.items.map(item => item.id).sort(), ['agenc', 'hylo', 'orca', 'raydium'])
-  assert.match(json.markdown, /^# Nalar · Uji klaim/)
+  assert.match(json.markdown, /^# Nalar · Reality Check/)
   assert.equal(gather.mock.callCount(), 0)
 })
 
 test('live mode reports partial coverage and retries after a total provider failure', async t => {
   const observedAt = '2026-12-15T00:00:00.100Z'
   const empty = { observedAt, fees: {}, agenc: null, errors: ['Hylo', 'Orca', 'AgenC', 'Raydium'] }
-  const partial = { ...demo, observedAt, agenc: null, errors: ['AgenC — koneksi gagal.'] }
+  const partial = { ...demo, observedAt, agenc: null, errors: ['AgenC — connection failed.'] }
   const replies = [empty, partial, demo]
   const { post } = await local(t, { gather: async () => replies.shift() })
   const failed = await post('/api/live', {})
   assert.equal(failed.status, 502)
-  assert.ok(failed.json.error)
+  assert.match(failed.json.error, /data sources/)
   const { status, json } = await post('/api/live', {})
   assert.equal(status, 200)
   assert.equal(json.mode, 'live')
@@ -107,6 +108,7 @@ test('promises persist across requests and observed evidence requires manual con
   const { send, post } = await local(t)
   const before = await send('/api/promises')
   assert.equal(before.status, 200)
+  assert.ok(before.json.some(item => item.id === 'votor' && item.status === 'Evidence recorded'))
   const change = input => post('/api/promises', input)
   const added = await change(add)
   assert.equal(added.status, 200)

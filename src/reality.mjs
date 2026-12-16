@@ -1,13 +1,13 @@
-import { check, day, range } from './checks.mjs'
+import { check, day, formatDay, formatTimestamp, range } from './checks.mjs'
 
 const labels = {
-  fragile: 'Klaim rapuh', holds: 'Lolos uji', flat: 'Perubahan kecil', insufficient: 'Bukti belum cukup',
+  fragile: 'Fragile claim', holds: 'Holds up', flat: 'Small change', insufficient: 'Insufficient evidence',
 }
-const number = (x, digits = 1) => x.toLocaleString('id-ID', { maximumFractionDigits: digits })
+const number = (x, digits = 1) => x.toLocaleString('en-US', { maximumFractionDigits: digits })
 const money = (x, unit) => unit === 'SOL' ? `${number(x, 9)} SOL` : `US$${number(x, 2)}`
-const percent = x => x == null ? 'Tak terukur' : `${x > 0 ? '+' : ''}${number(x)}%`
-const change = x => x === 0 ? 'tetap' : `${x > 0 ? 'naik' : 'turun'} ${number(Math.abs(x))}%`
-const share = x => x == null ? 'Tanpa nilai' : number(x) + '%'
+const percent = x => x == null ? 'N/A' : `${x > 0 ? '+' : ''}${number(x)}%`
+const change = x => x === 0 ? 'held steady' : `${x > 0 ? 'rose' : 'fell'} ${number(Math.abs(x))}%`
+const share = x => x == null ? 'N/A' : number(x) + '%'
 const pair = (before, after, unit) => `${money(before, unit)} → ${money(after, unit)}`
 const isDay = date => typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) &&
   Number.isFinite(Date.parse(date)) && day(date) === date
@@ -18,18 +18,19 @@ function fees(points, c, direction) {
   const rest = series.slice(7).filter(row => row.date !== c.peakDate)
   const matching = rest.filter(row => Math.sign(row.value - daily.get(day(row.date, -7))) === direction).length
   const median = rows => rows.map(row => row.value).sort((a, b) => a - b)[3]
-  const movement = direction > 0 ? 'lebih tinggi' : direction < 0 ? 'lebih rendah' : 'sama'
-  const breadth = `${matching} dari 6 hari lainnya ${movement} dibanding hari yang sama seminggu sebelumnya.`
+  const movement = direction > 0 ? 'higher' : direction < 0 ? 'lower' : 'unchanged'
+  const days = matching === 6 ? 'all 6 remaining days' : `${matching} of the 6 remaining days`
+  const breadth = `Compared with the previous week, fees were ${movement} on ${days}.`
   return {
     series, broad: matching >= 4, breadth,
-    excluded: `Tanpa ${c.peakDate} dan ${c.pairedDate}`,
+    excluded: `${formatDay(c.peakDate)} and ${formatDay(c.pairedDate)}`,
     concentration: {
-      label: 'Porsi hari puncak', value: share(c.share),
-      note: c.share == null ? 'Total biaya minggu ini nol.' : `${money(c.peak, 'USD')} pada ${c.peakDate}.`,
+      label: 'Peak day share', value: share(c.share),
+      note: c.share == null ? 'Fees totaled US$0 in the latest week.' : `${money(c.peak, 'USD')} on ${formatDay(c.peakDate)}.`,
     },
     spread: {
-      label: direction === 0 ? 'Hari tanpa perubahan' : 'Hari searah di luar puncak', value: `${matching} dari 6`,
-      note: `Median biaya harian selama tiap pekan penuh ${pair(median(series.slice(0, 7)), median(series.slice(7)), 'USD')}.`,
+      label: direction === 0 ? 'Unchanged days' : 'Days matching trend', value: `${matching} of 6`,
+      note: `Median daily fees by week ${pair(median(series.slice(0, 7)), median(series.slice(7)), 'USD')}.`,
     },
   }
 }
@@ -52,30 +53,30 @@ function settlements(book, c, direction) {
   }
   const prior = c.priorCount - (previousCounts.get(leader) ?? 0)
   const current = c.count - c.topCount
-  const breadth = prior === current ? `Jumlah tugas dari alamat lain tetap ${number(current)}.` :
-    `Jumlah tugas dari alamat lain berubah dari ${number(prior)} menjadi ${number(current)}.`
+  const breadth = prior === current ? `The task count for other addresses stayed at ${number(current)}.` :
+    `The task count for other addresses ${current > prior ? 'rose' : 'fell'} from ${number(prior)} to ${number(current)}.`
   return {
     series: [...daily].map(([date, value]) => ({ date, value: Number(value) / 1e9 })),
     broad: direction * (current - prior) > 0, breadth,
-    excluded: 'Tanpa alamat pembuat terbesar periode terbaru di kedua periode',
+    excluded: 'the latest period’s top creator address from both periods',
     concentration: {
-      label: 'Porsi alamat terbesar', value: share(c.share),
-      note: c.share == null ? 'Total nilai tugas periode terbaru nol.' :
-        `${money(c.top, 'SOL')} dari ${c.topCount} tugas. Alamat yang sama sebelumnya menyumbang ${money(c.priorTop, 'SOL')}.`,
+      label: 'Top creator share', value: share(c.share),
+      note: c.share == null ? 'Settled tasks totaled 0 SOL in the latest period.' :
+        `${money(c.top, 'SOL')} across ${number(c.topCount)} ${c.topCount === 1 ? 'task' : 'tasks'}. The same address accounted for ${money(c.priorTop, 'SOL')} in the previous period.`,
     },
     spread: {
-      label: 'Tugas dari alamat lain', value: `${prior} → ${current}`,
-      note: `Seluruh tugas ${c.priorCount} → ${c.count}. Alamat pembuat ${c.priorCreators} → ${c.creators}. Sebanyak ${c.returning} alamat muncul di kedua periode.`,
+      label: 'Other creators’ tasks', value: `${number(prior)} → ${number(current)}`,
+      note: `Total tasks ${number(c.priorCount)} → ${number(c.count)}. Creator addresses ${number(c.priorCreators)} → ${number(c.creators)}. ${number(c.returning)} ${c.returning === 1 ? 'address' : 'addresses'} appeared in both periods.`,
     },
   }
 }
 
 /** A directional claim is supported only when both the value and breadth tests agree. */
 export function reality(data, id, end) {
-  if (!isDay(end)) throw new Error('Tanggal akhir harus valid dengan format YYYY-MM-DD.')
+  if (!isDay(end)) throw new Error('Enter a valid end date in YYYY-MM-DD format.')
   const market = id === 'agenc'
   const unit = market ? 'SOL' : 'USD'
-  const subject = market ? 'Nilai tugas selesai' : 'Biaya mingguan'
+  const subject = market ? 'The value of settled tasks' : 'Weekly fees'
   const observedAt = data?.observedAt
   const validTime = typeof observedAt === 'string' && Number.isFinite(Date.parse(observedAt))
   const book = data?.agenc
@@ -92,61 +93,61 @@ export function reality(data, id, end) {
     id, name: c.name, end, source: c.url, unit, observedAt: validTime ? observedAt : null,
     start: c.start ?? null, prior: c.prior ?? null, peakDate: c.peakDate ?? null,
     raw: c.raw ?? null, adjusted: c.adjusted ?? null, share: c.share ?? null,
-    claim: market ? 'Nilai tugas AgenC berubah secara merata.' : `Biaya ${c.name} berubah konsisten sepanjang minggu.`,
-    verdict: 'insufficient', headline: 'Bukti belum cukup untuk menilai klaim.',
-    explanation: validTime ? c.problem : 'Waktu pengambilan data tidak tersedia.',
-    caveat: market ? 'Hanya tugas SOL yang selesai dan terindeks. Satu alamat belum tentu mewakili satu pelanggan.' :
-      'Biaya protokol di Solana tidak mengukur jumlah pengguna atau penyebab perubahan.',
+    claim: market ? 'The change in AgenC task value was widespread across creators.' : `${c.name} fees moved consistently throughout the week.`,
+    verdict: 'insufficient', headline: 'There is too little evidence to assess this claim.',
+    explanation: validTime ? c.problem : 'The data collection time is missing.',
+    caveat: market ? 'Only indexed tasks settled in SOL are included. Addresses and individual customers may not match one to one.' :
+      'Protocol fees on Solana cannot tell us how many people used the protocol or why fees changed.',
     checks: [], series: [],
   }
   if (!validTime || c.problem) return item
   const direction = Math.sign(c.after - c.before)
   const test = market ? settlements(book, c, direction) : fees(points, c, direction)
-  const verb = direction > 0 ? 'naik' : 'turun'
+  const verb = direction > 0 ? 'rose' : 'fell'
   if (direction) item.claim = market
-    ? `Nilai tugas AgenC ${verb} dan jumlah tugas di luar pembuat terbesar ikut ${verb}.`
-    : `Biaya ${c.name} ${verb} pada sebagian besar hari dibanding minggu sebelumnya.`
+    ? `AgenC’s settled task value ${verb}, and so did the task count excluding the largest creator.`
+    : `${c.name} fees ${verb} on most days compared with the same days last week.`
   item.series = test.series
   item.checks = [
-    { label: market ? 'Perubahan 30 hari' : 'Perubahan 7 hari', value: percent(c.raw), note: pair(c.before, c.after, unit) },
-    { label: market ? 'Tanpa alamat terbesar' : 'Tanpa hari puncak', value: percent(c.adjusted),
-      note: `${test.excluded}. ${pair(c.adjustedBefore, c.adjustedAfter, unit)}.` },
+    { label: market ? '30-day change' : '7-day change', value: percent(c.raw), note: pair(c.before, c.after, unit) },
+    { label: market ? 'Excluding top creator' : 'Excluding peak day', value: percent(c.adjusted),
+      note: `${pair(c.adjustedBefore, c.adjustedAfter, unit)} after excluding ${test.excluded}.` },
     test.concentration, test.spread,
   ]
   if (c.raw == null || c.adjusted == null) {
-    item.explanation = c.raw == null ? 'Total periode pembanding nol. Persentase perubahan tidak terdefinisi.' :
-      'Setelah pengecualian, total periode pembanding nol. Perubahan kedua tidak bisa dihitung.'
+    item.explanation = c.raw == null ? 'The previous period totaled zero, so the percentage change cannot be calculated.' :
+      'The previous period totaled zero after the exclusion, so the adjusted percentage change cannot be calculated.'
     return item
   }
   const strong = direction * c.adjusted >= 10
   if (Math.abs(c.raw) < 10) {
     item.verdict = 'flat'
-    item.headline = 'Perubahan awal di bawah ambang 10%.'
+    item.headline = 'The original change was below the 10% threshold.'
   } else if (!strong || !test.broad) {
     item.verdict = 'fragile'
-    item.headline = direction * c.adjusted < 0 ? 'Arah perubahan berbalik setelah uji.' :
-      !strong ? 'Perubahan menyusut ke bawah 10% setelah uji.' :
-        market ? 'Jumlah tugas dari pembuat lain tidak searah.' : 'Kurang dari empat hari lain bergerak searah.'
+    item.headline = direction * c.adjusted < 0 ? 'The trend reversed after adjustment.' :
+      !strong ? 'The change fell below 10% after adjustment.' :
+        market ? 'The task count for other creators did not follow the trend.' : 'Fewer than four other days followed the trend.'
   } else {
     item.verdict = 'holds'
-    item.headline = `${subject} tetap ${verb} setelah diuji.`
+    item.headline = `${subject} still ${verb} after adjustment.`
   }
-  item.explanation = `${subject} ${change(c.raw)}. ${test.excluded}, nilainya ${change(c.adjusted)}. ${test.breadth}`
+  item.explanation = `${subject} ${change(c.raw)}. Excluding ${test.excluded}, ${market ? 'the value' : 'fees'} ${change(c.adjusted)}. ${test.breadth}`
   return item
 }
 
 export function renderReality(items) {
-  const lines = ['# Nalar · Uji klaim', '',
-    'Perubahan awal dan hasil uji harus searah dan masing-masing mencapai 10% atau lebih. Untuk biaya, minimal 4 dari 6 hari di luar puncak harus searah. Untuk AgenC, jumlah tugas dari alamat lain harus ikut bergerak searah.', '']
+  const lines = ['# Nalar · Reality Check', '',
+    'A claim holds up if the original and adjusted changes point in the same direction and each reaches at least 10%. Fees must also move in that direction on at least 4 of the 6 days outside the peak. For AgenC, the task count for other creator addresses must follow the same trend.', '']
   for (const item of items) {
     lines.push(`## ${item.name} · ${labels[item.verdict]}`, '', `> ${item.claim}`, '',
       `**${item.headline}** ${item.explanation}`, '')
     for (const { label, value, note } of item.checks) lines.push(`- ${label} **${value}**. ${note}`)
     const dates = item.start
-      ? `${item.prior} s.d. ${day(item.start, -1)} dibanding ${item.start} s.d. ${item.end}`
-      : `Hingga ${item.end}`
-    const asOf = item.observedAt ? ` Data diambil ${item.observedAt}.` : ''
-    lines.push('', item.caveat, '', `[Sumber ${item.name}](${item.source}) · ${dates} (UTC).${asOf}`, '')
+      ? `${formatDay(item.prior)} to ${formatDay(day(item.start, -1))} vs. ${formatDay(item.start)} to ${formatDay(item.end)}`
+      : `Through ${formatDay(item.end)}`
+    const asOf = item.observedAt ? ` Data collected ${formatTimestamp(item.observedAt)}.` : ''
+    lines.push('', item.caveat, '', `[${item.name} data](${item.source}) · ${dates} (UTC).${asOf}`, '')
   }
   return lines.join('\n')
 }

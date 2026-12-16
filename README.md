@@ -1,41 +1,41 @@
-# <img src="assets/nalar.png" width="52" alt="Wajah kancil"> Nalar
+# <img src="assets/nalar.png" width="52" alt="Nalar’s mouse-deer mascot"> Nalar
 
-**Kalimat mana dari laporan Solana kemarin yang perlu direvisi hari ini?**
+**Which claim in yesterday’s Solana report needs a second look?**
 
-Nalar memeriksa ulang klaim pertumbuhan untuk penulis riset dan pengelola komunitas. Setiap laporan memuat perubahan angka, hasil saat satu faktor dominan dikeluarkan, dan ambang yang bisa diperiksa saat data berikutnya masuk.
+Nalar helps researchers and community teams check growth claims and track project promises. Each report shows how the numbers change when you remove one dominant contributor and what to look for in the next update.
 
-[Panduan aplikasi](docs/FITUR.md) · [Contoh laporan](examples/HARIAN.md) · [Perbandingan Nansen dan Surf](docs/PESAING.md) · [Simulasi 28 hari](examples/REPLAY.md) · [Cara menghitung](docs/METODE.md)
+[App guide](docs/FITUR.md) · [Sample report](examples/HARIAN.md) · [Nansen and Surf comparison](docs/PESAING.md) · [28-day replay](examples/REPLAY.md) · [Methodology](docs/METODE.md)
 
-## Dua cara memeriksa proyek
+## Two ways to check a project
 
-**Reality Check** menguji apakah perubahan masih bertahan setelah satu faktor dominan dikeluarkan. Buka grafik Hylo, AgenC, Orca atau Raydium, lihat sebaran aktivitas dan unduh laporan bersumber. Aplikasi mulai dengan data contoh. Pilih **Perbarui data** untuk mengambil data publik terbaru.
+**Reality Check** shows whether a trend holds up without the busiest day or largest task creator. Explore Hylo, AgenC, Orca, and Raydium, inspect the daily figures, and download a report with sources. The dashboard opens with historical data. Select **Refresh data** for the latest public figures.
 
-**Promise Tracker** mencatat janji, tenggat, dan bukti dari pengumuman hingga penggunaan fitur. Buka contoh Votor dan pilih **Periksa sumber** untuk mengecek PR dan rilis GitHub. Untuk proyek lain, masukkan tautan pengumuman dan tentukan bukti target. Periksa sumber GitHub atau program Solana dari **Atur sumber**. Catat bukti yang sesuai setelah meninjau kaitannya dengan janji. Catatan pribadi disimpan lokal dan dapat diekspor.
+**Promise Tracker** connects announcements and deadlines to evidence of progress. Open the Votor example and select **Check sources** to look up the GitHub pull request and release. To track another promise, add the announcement URL and choose a target stage. Use **Set sources** to add a GitHub repository or Solana program. Review the findings before recording evidence. Your records stay on your computer and can be exported.
 
-![Reality Check di Nalar dengan data contoh Hylo](docs/reality-check.png)
+![Reality Check showing the historical Hylo sample](docs/reality-check.png)
 
 <details>
-<summary>Lihat Promise Tracker</summary>
+<summary>View Promise Tracker</summary>
 
-![Promise Tracker menampilkan tahapan bukti Votor](docs/promise-tracker.png)
+![Promise Tracker showing the evidence for Votor](docs/promise-tracker.png)
 
 </details>
 
-## Satu contoh
+## An example edit
 
-> **Draf awal**
+> **Draft**
 >
-> Permintaan AgenC makin luas karena nilai tugas yang selesai naik 79%.
+> Demand for AgenC is broadening because the value of completed tasks rose 79%.
 >
-> **Usulan revisi**
+> **Suggested revision**
 >
-> Selama 30 hari hingga 15 Desember 2026, nilai tugas selesai naik 79,3%. Satu alamat pembuat menyumbang 90,2% dari nilai tersebut. Mengeluarkan alamat yang sama dari kedua periode mengubah hasil menjadi penurunan 82,4%. Jumlah alamat pembuat turun dari 10 menjadi 7. Bukti bahwa permintaan meluas masih kurang.
+> In the 30 days through December 15, 2026, the value of completed tasks rose 79.3%. One creator address accounted for 90.2% of that value. Excluding the same address from both periods turns the increase into an 82.4% decline. The number of creator addresses fell from 10 to 7. These figures offer little support for broader demand.
 
-[Sumber AgenC](https://api.agenc.ag/api/settlements?limit=500) · [Salinan data untuk mengulang angka](examples/observations.json)
+[AgenC source](https://api.agenc.ag/api/settlements?limit=500) · [Reproducible snapshot](examples/observations.json)
 
-## Coba dalam satu menit
+## Run locally
 
-Butuh Node.js 24 atau lebih baru. Tidak perlu memasang paket, menautkan wallet, atau memiliki API key.
+Use Node.js 24 or later. No package installation, wallet connection, or API key is required.
 
 ```sh
 git clone https://github.com/Blanksite/nalar.git
@@ -43,37 +43,37 @@ cd nalar
 npm start
 ```
 
-Buka [Reality Check](http://127.0.0.1:4177/#reality) atau [Promise Tracker](http://127.0.0.1:4177/#promises). Gunakan Ctrl+C untuk menghentikan server. Untuk memakai port lain, atur variabel lingkungan `PORT`. Jalankan satu server per direktori data.
+Open [Reality Check](http://127.0.0.1:4177/#reality) or [Promise Tracker](http://127.0.0.1:4177/#promises). Press Ctrl+C to stop the server. Set the `PORT` environment variable to use a different port. Run one server per data directory.
 
-| Perintah | Hasil |
+| Command | Result |
 |---|---|
-| `npm start` | Antarmuka lokal di browser. |
-| `npm run reality` | Reality Check dari contoh lokal. Tambahkan `-- --live` untuk data terbaru. |
-| `npm run demo` | Laporan dari data contoh 16 Desember 2026, tanpa internet. |
-| `npm run replay` | Simulasi 112 pemeriksaan pada 4 proyek selama 28 hari. |
-| `npm run brief` | Laporan terbaru memakai API publik AgenC dan DefiLlama. |
-| `npm run brief -- agenc hylo` | Tampilkan dua proyek pilihan. Pilihan lain adalah `orca` dan `raydium`. |
-| `npm test` | Jalankan pengujian lokal, termasuk perhitungan ulang contoh. |
+| `npm start` | Start the local dashboard. |
+| `npm run reality` | Run Reality Check on the local sample. Append `-- --live` for the latest data. |
+| `npm run demo` | Generate an offline report using the December 16, 2026 snapshot. |
+| `npm run replay` | Replay 112 checks across four projects over 28 days. |
+| `npm run brief` | Generate a fresh report from the public AgenC and DefiLlama APIs. |
+| `npm run brief -- agenc hylo` | Limit the report to two projects. You can also choose `orca` and `raydium`. |
+| `npm test` | Run local tests, including checks against the sample data. |
 
-Mode langsung menyimpan laporan Markdown dan data JSON di `.nalar/history/` yang diabaikan Git. Setiap eksekusi menulis berkas baru. Tanggal laporan mengikuti hari UTC terakhir yang sudah lengkap. Jalankan lagi setelah data hari berikutnya tersedia untuk memeriksa ambang sebelumnya. Kode keluar 2 berarti ada proyek pilihan dengan data yang belum lengkap. Semua data contoh berasal dari pembacaan API publik. Pengenal pembuat tugas diganti dengan alias di contoh.
+Each live brief saves new Markdown and JSON files in the Git-ignored `.nalar/history/` directory. Reports cover the last complete UTC day. Run the brief again when the next day’s data is available to check the previous threshold. Exit code 2 indicates incomplete data for a selected project. The sample uses public API data with aliases for task creators.
 
-## Pakai Nalar sebagai editor di GitHub Copilot
+## Use Nalar in GitHub Copilot
 
-[Profil agen Nalar](.github/agents/nalar.agent.md) bersifat opsional dan hanya diberi alat baca serta pencarian berkas. Di klien yang mendukung [agen kustom GitHub Copilot](https://docs.github.com/en/copilot/reference/custom-agents-configuration), pilih **Nalar** secara manual. Berikan draf dan laporan yang ingin diperiksa. Contoh permintaan untuk data historis berikut bisa langsung dicoba.
+The optional [Nalar agent](.github/agents/nalar.agent.md) can read and search files. In clients that support [GitHub Copilot custom agents](https://docs.github.com/en/copilot/reference/custom-agents-configuration), select **Nalar** manually and supply a draft and report. Try this prompt with the historical sample.
 
-> Gunakan examples/HARIAN.md. Periksa kalimat “Lonjakan biaya Hylo membuktikan adopsi merata sepanjang minggu.” Sebutkan bukti yang melemahkan kalimat itu, lalu tulis revisi dua kalimat untuk Telegram.
+> Use examples/HARIAN.md to check the sentence “Hylo’s fee spike proves adoption was widespread throughout the week.” Identify the evidence against it, then write a two-sentence revision for Telegram.
 
-Untuk pemeriksaan terkini, berikan hasil `npm run brief`. Agen tidak menjalankan terminal atau mengirim pesan. Periksa isi laporan sebelum membagikannya dengan layanan AI. Akses Copilot bergantung pada akun dan pengaturan klien. Perhitungan CLI dapat dijalankan sepenuhnya tanpa model AI.
+For a current check, provide the output of `npm run brief`. The agent cannot run terminal commands or send messages. Review reports before sharing them with an AI service. Copilot access depends on your account and client settings. The command-line calculations run without an AI model.
 
-## Apa yang sudah diuji?
+## What have we tested?
 
-[Simulasi 28 hari](examples/REPLAY.md) menemukan 27 perubahan label, dengan 5 prioritas pada 4 hari. Sampel terpilih ini menjelaskan mengapa kami menguji kegunaan pemeriksaan sebelum publikasi. Belum ada bukti retensi pelanggan.
+The [28-day replay](examples/REPLAY.md) recorded 27 changes in classification, with five priority findings across four days. This selected sample motivates testing a pre-publication review workflow. Customer retention remains unproven.
 
-- [Riset pasar Solana dan AgenC](RISET-SOLANA.md)
-- [Perbandingan pesaing dan celah produk](docs/PESAING.md)
-- [Rancangan uji kebiasaan selama 14 hari](docs/UJI-PENGGUNA.md)
-- [Metode, keterbatasan, dan penanganan kegagalan data](docs/METODE.md)
+- [Solana and AgenC research](RISET-SOLANA.md)
+- [Competitor analysis and product opportunities](docs/PESAING.md)
+- [14-day user study plan](docs/UJI-PENGGUNA.md)
+- [Methods, limitations, and data failures](docs/METODE.md)
 
-Versi ini memakai aturan transparan untuk dua jenis metrik. Belum ada pemantauan latar belakang, penarikan postingan X, pengiriman Telegram, maupun transaksi dana. Data terindeks dapat berubah. Kesimpulan berbasis konsentrasi perlu diperiksa lebih lanjut sebelum dipakai sebagai klaim tentang adopsi.
+This version applies transparent rules to two kinds of metrics. Checks run on demand. Nalar does not fetch X posts, send Telegram messages, or move funds. Providers may revise indexed data. Investigate concentrated activity before using it to make claims about adoption.
 
-[Ikon kancil](assets/README.md) · [Lisensi Plus Jakarta Sans](web/OFL.txt)
+[Mouse-deer icon](assets/README.md) · [Plus Jakarta Sans license](web/OFL.txt)

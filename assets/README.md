@@ -1,8 +1,8 @@
-# Ikon Nalar
+# Nalar icon
 
-<img src="./nalar.png" width="192" alt="Wajah kancil dengan jambul daun">
+<img src="./nalar.png" width="192" alt="A mouse-deer with a leaf between its ears">
 
-Ikon transparan untuk navigasi, tab peramban, dan README. Dibuat dengan Imagegen bawaan.
+Nalar’s kancil (mouse-deer) appears in the navigation bar, browser tab, and README. The transparent icon was created with the built-in Imagegen tool.
 
 ## Prompt
 

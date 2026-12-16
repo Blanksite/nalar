@@ -8,12 +8,12 @@ import { createPromise, tracker, updatePromise, viewPromise } from '../src/track
 const now = new Date('2026-12-16T19:30:00Z')
 const today = now.toISOString().slice(0, 10)
 const claim = {
-  project: 'Proyek Uji', title: 'Ekspor saldo tersedia di mainnet', target: 'mainnet',
-  announced: '2026-12-01', due: '2026-12-15', source: 'https://example.org/pengumuman',
+  project: 'Example Project', title: 'Balance export is available on mainnet', target: 'mainnet',
+  announced: '2026-12-01', due: '2026-12-15', source: 'https://example.org/announcement',
 }
 const proof = {
-  stage: 'mainnet', date: claim.due, title: 'Aktivasi mainnet', url: 'https://example.org/bukti',
-  detail: 'Catatan aktivasi menyebutkan fitur ekspor dan tanggal peluncurannya.',
+  stage: 'mainnet', date: claim.due, title: 'Mainnet activation', url: 'https://example.org/evidence',
+  detail: 'The activation notes list the export feature and launch date.',
 }
 const programId = 'Vote111111111111111111111111111111111111111'
 const make = fields => createPromise({ ...claim, ...fields }, today)
@@ -51,9 +51,63 @@ test('initial samples distinguish Votor activation, pending Rotor and the dated 
   assert.deepEqual(await readdir(folder), [])
 })
 
+test('legacy samples and system messages display in English without rewriting manual content or storage', async t => {
+  const { store, file } = await scratch(t)
+  const seed = await store.list()
+  const rows = structuredClone(seed)
+  const votor = rows.find(row => row.id === 'votor')
+  const rotor = rows.find(row => row.id === 'rotor')
+  const quantum = rows.find(row => row.id === 'post-quantum')
+  votor.title = 'Aktivasi Votor di mainnet'
+  votor.proofs[0].title = 'PR pendukung Alpenglow digabung'
+  votor.proofs[1].detail = 'Catatan rilis menyertakan PR #15657.'
+  votor.proofs[2].detail = 'Revised by the owner.'
+  const manual = { ...proof, id: 'custom', kind: 'manual', title: votor.proofs[0].title, detail: votor.proofs[1].detail }
+  votor.proofs.push(manual)
+  const observation = {
+    stage: 'code', date: '2026-10-08', title: 'PR #15657 digabung di anza-xyz/agave', url: votor.proofs[0].url,
+    detail: 'GitHub mengonfirmasi penggabungan PR. Perlu pemeriksaan terpisah untuk memastikan isi perubahan dan rilis yang memuatnya.',
+  }
+  const at = now.toISOString()
+  votor.observations = [{ ...observation, seenAt: at }]
+  votor.lastCheck = { observedAt: at, evidence: [observation], errors: ['Rilis GitHub — permintaan gagal (HTTP 503).'] }
+  votor.history = [
+    { at, message: 'Pemeriksaan selesai · 1 temuan baru, 1 kendala.' },
+    { at, message: 'Bukti dicatat · ' + manual.title },
+  ]
+  rotor.title = 'Rotor menggantikan Turbine'
+  rotor.note = 'My own note.'
+  quantum.title = 'My own title'
+  quantum.note = 'Target waktu berlaku untuk perlindungan aset. Perubahan konsensus memiliki jadwal terpisah.'
+  const custom = make({ title: votor.title })
+  rows.push(custom)
+  const before = JSON.stringify(rows)
+  await writeFile(file, before)
+
+  const current = await store.list()
+  const shown = current.find(row => row.id === 'votor')
+  assert.equal(shown.title, 'Votor activation on mainnet')
+  assert.equal(shown.proofs[0].title, 'Supporting PR for Alpenglow merged')
+  assert.equal(shown.proofs[1].detail, 'The release notes list PR #15657.')
+  assert.equal(shown.proofs[2].detail, 'Revised by the owner.')
+  assert.deepEqual(shown.proofs[3], manual)
+  assert.equal(shown.observations[0].title, 'PR #15657 merged in anza-xyz/agave')
+  assert.match(shown.lastCheck.evidence[0].detail, /GitHub confirmed the merge/)
+  assert.deepEqual(shown.lastCheck.errors, ['GitHub release — Request failed (HTTP 503).'])
+  assert.equal(shown.history[0].message, 'Check complete · 1 new finding, 1 issue.')
+  assert.equal(shown.history[1].message, 'Evidence added · ' + manual.title)
+  assert.equal(current.find(row => row.id === custom.id).title, custom.title)
+  assert.equal(current.find(row => row.id === 'rotor').title, 'Rotor to replace Turbine')
+  assert.equal(current.find(row => row.id === 'rotor').note, rotor.note)
+  assert.equal(current.find(row => row.id === 'post-quantum').title, quantum.title)
+  assert.match(current.find(row => row.id === 'post-quantum').note, /deadline covers asset protection/)
+  await assert.rejects(store.change('add', shown), /already exists/)
+  assert.equal(await readFile(file, 'utf8'), before)
+})
+
 test('creation normalizes form fields and ignores injected state, proofs and identifiers', () => {
   const item = make({
-    project: '  Proyek Uji ', source: 'https://EXAMPLE.ORG:443/pengumuman',
+    project: '  Example Project ', source: 'https://EXAMPLE.ORG:443/announcement',
     repo: 'team/project', pr: '123', id: 'custom-id', proofs: [proof], archived: true, supported: true,
   })
   assert.notEqual(item.id, 'custom-id')
@@ -67,7 +121,7 @@ test('creation normalizes form fields and ignores injected state, proofs and ide
   for (const fields of [
     { announced: '2026-12-17', due: '' }, { announced: '2026-02-29' }, { due: '2026-11-30' },
     { due: '2026-12-32' }, { target: 'constructor' }, { target: 'unknown' }, { title: '  ' },
-    { project: 'x'.repeat(61) }, { title: 'judul\nbaru' }, { tag: 'v1' }, { programId: 'invalid' },
+    { project: 'x'.repeat(61) }, { title: 'new\ntitle' }, { tag: 'v1' }, { programId: 'invalid' },
   ]) assert.throws(() => make(fields), JSON.stringify(fields))
 })
 
@@ -92,25 +146,25 @@ test('untrusted URLs are rejected for announcements and manual evidence alike', 
 
 test('status depends on the earliest active proof for the exact target, independent of recording date', async () => {
   const original = make()
-  assert.equal(viewPromise(original, '2026-12-14').status, 'Dalam pantauan')
-  assert.equal(viewPromise(original, claim.due).status, 'Target hari ini')
-  assert.equal(viewPromise(original, today).status, 'Target terlewat')
-  assert.equal(viewPromise(make({ due: '' }), today).status, 'Dalam pantauan')
+  assert.equal(viewPromise(original, '2026-12-14').status, 'Monitoring')
+  assert.equal(viewPromise(original, claim.due).status, 'Due today')
+  assert.equal(viewPromise(original, today).status, 'Overdue')
+  assert.equal(viewPromise(make({ due: '' }), today).status, 'Monitoring')
   const code = await change(original, 'proof', { ...proof, stage: 'code' })
   assert.equal(viewPromise(code, today).supported, false)
   assert.deepEqual(original.proofs, [])
   const afterDeadline = await change(code, 'proof', { ...proof, date: today })
-  assert.equal(viewPromise(afterDeadline, today).status, 'Bukti setelah target')
+  assert.equal(viewPromise(afterDeadline, today).status, 'Evidence after deadline')
   const backfilled = await change(afterDeadline, 'proof', proof)
   const view = viewPromise(backfilled, today)
-  assert.equal(view.status, 'Ada bukti target')
+  assert.equal(view.status, 'Evidence recorded')
   assert.equal(view.supported, true)
   assert.equal(view.late, false)
   const withdrawn = await change(backfilled, 'withdraw', { proofId: view.proofs[2].id })
-  assert.equal(viewPromise(withdrawn, today).status, 'Bukti setelah target')
+  assert.equal(viewPromise(withdrawn, today).status, 'Evidence after deadline')
   assert.equal(withdrawn.proofs[2].withdrawn, now.toISOString())
   assert.equal(backfilled.proofs[2].withdrawn, undefined)
-  assert.match(withdrawn.history[0].message, /ditarik/)
+  assert.match(withdrawn.history[0].message, /withdrawn/)
   assert.equal(withdrawn.history.length, 4)
 })
 
@@ -124,28 +178,28 @@ test('manual proofs reject invalid dates, empty details and duplicate active ref
   const entry = withProof.proofs[0]
   assert.equal(entry.kind, 'manual')
   assert.equal(entry.withdrawn, undefined)
-  await assert.rejects(change(withProof, 'proof', { ...proof, title: 'Nama lain', url: 'https://EXAMPLE.ORG:443/bukti' }))
+  await assert.rejects(change(withProof, 'proof', { ...proof, title: 'Different title', url: 'https://EXAMPLE.ORG:443/evidence' }))
   const input = { proofId: entry.id }
   const withdrawn = await change(withProof, 'withdraw', input)
   await assert.rejects(change(withdrawn, 'withdraw', input))
   assert.equal(viewPromise(withdrawn, today).supported, false)
-  const corrected = await change(withdrawn, 'proof', { ...proof, detail: 'Versi yang sudah dikoreksi.' })
+  const corrected = await change(withdrawn, 'proof', { ...proof, detail: 'Corrected version.' })
   assert.notEqual(corrected.proofs[1].id, entry.id)
   assert.equal(viewPromise(corrected, today).supported, true)
 })
 
 test('inspection retains deduplicated leads and errors without promoting them, even for a matching stage', async () => {
   const original = make({ target: 'usage' })
-  await assert.rejects(change(original, 'inspect', {}, { inspect: () => assert.fail('unexpected inspection') }), /Tambahkan/)
+  await assert.rejects(change(original, 'inspect', {}, { inspect: () => assert.fail('unexpected inspection') }), /Add a PR/)
   const configured = await change(original, 'targets', { repo: 'team/project', tag: 'v2', pr: '42', programId })
   assert.equal(viewPromise(configured, today).canInspect, true)
   const evidence = [
-    proof, { ...proof, stage: 'usage', title: 'Satu transaksi sukses', url: 'https://example.org/transaksi' },
+    proof, { ...proof, stage: 'usage', title: 'One successful transaction', url: 'https://example.org/transaction' },
   ]
   const inspect = async (item, clock) => {
     assert.equal(item.pr, 42)
     assert.equal(item.programId, programId)
-    return { observedAt: clock.now.toISOString(), evidence, errors: ['Sumber GitHub tidak tersedia.'] }
+    return { observedAt: clock.now.toISOString(), evidence, errors: ['GitHub is unavailable.'] }
   }
   const first = await change(configured, 'inspect', {}, { inspect })
   const tomorrow = new Date('2026-12-17T00:30:00Z')
@@ -155,7 +209,7 @@ test('inspection retains deduplicated leads and errors without promoting them, e
   assert.equal(again.observations.length, 2)
   assert.equal(again.observations[0].seenAt, now.toISOString())
   assert.deepEqual(again.proofs, [])
-  assert.equal(viewPromise(again, today).status, 'Target terlewat')
+  assert.equal(viewPromise(again, today).status, 'Overdue')
   assert.equal(viewPromise(again, today).supported, false)
   const edited = await change(again, 'targets', { repo: 'other/project', pr: 23 })
   assert.equal(edited.lastCheck, null)
@@ -169,7 +223,7 @@ test('inspection retains deduplicated leads and errors without promoting them, e
 test('same-store concurrent changes serialize, survive a rejection, and reload without stale computed status', async t => {
   const { folder, file, store } = await scratch(t)
   const [first, duplicate, second] = await Promise.allSettled([
-    store.change('add', claim), store.change('add', claim), store.change('add', { ...claim, title: 'Fitur lain' }),
+    store.change('add', claim), store.change('add', claim), store.change('add', { ...claim, title: 'Another feature' }),
   ])
   assert.equal(first.status, 'fulfilled')
   assert.equal(duplicate.status, 'rejected')
@@ -195,7 +249,7 @@ test('same-store concurrent changes serialize, survive a rejection, and reload w
   const restored = current.find(p => p.id === id)
   assert.equal(restored.archived, false)
   assert.equal(restored.supported, false)
-  assert.equal(restored.status, 'Target terlewat')
+  assert.equal(restored.status, 'Overdue')
   assert.equal(restored.history.length, 5)
   const saved = JSON.parse(await readFile(file, 'utf8')).find(p => p.id === id)
   assert.ok(!('status' in saved || 'supported' in saved || 'late' in saved))
@@ -206,8 +260,8 @@ test('an unreadable existing archive cannot be replaced with samples or new data
   const { file, store } = await scratch(t)
   for (const invalid of ['{broken','[{}]','{"list":42}']) {
     await writeFile(file, invalid)
-    await assert.rejects(store.list(), /tidak terbaca/)
-    await assert.rejects(store.change('add', claim), /tidak terbaca/)
+    await assert.rejects(store.list(), /Could not read/)
+    await assert.rejects(store.change('add', claim), /Could not read/)
     assert.equal(await readFile(file, 'utf8'), invalid)
   }
 })

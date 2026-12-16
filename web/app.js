@@ -4,8 +4,11 @@ const modal = $('#dialog')
 const chars = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c=>chars[c])
 const today = () => new Date().toISOString().slice(0,10)
-const df = new Intl.DateTimeFormat('id-ID',{day:'numeric', month:'short',year:'numeric',timeZone:'UTC'})
-const date = v => v ? df.format(new Date(v)) : 'Belum ditentukan'
+const df = new Intl.DateTimeFormat('en-US',{day:'numeric', month:'short',year:'numeric',timeZone:'UTC'})
+const timeFormat = new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'medium',hourCycle:'h23',timeZone:'UTC'})
+const timestamp = value => Number.isFinite(Date.parse(value)) ? timeFormat.format(new Date(value)) + ' UTC' : 'Time unavailable'
+const shortDate = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+const date = v => v ? df.format(new Date(v)) : 'No deadline'
 const icons = {
   refresh:'M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-14-4M4 14a8 8 0 0 0 14 4',
   link:'M10 6H5v13h13v-5M13 4h7v7M20 4 10 14',
@@ -24,8 +27,8 @@ const link = (url,label) => {
   return parsed?.protocol === 'https:' ? `<a class="source" href="${esc(parsed.href)}" target="_blank" rel="noreferrer">${esc(label)} ${icon('link')}</a>` : esc(label)
 }
 const empty = (title,description,action='') => `<section class="panel blank"><h2>${esc(title)}</h2><p>${esc(description)}</p>${action}</section>`
-const verdicts = {fragile:'Klaim rapuh',holds:'Lolos uji',flat:'Perubahan kecil',insufficient:'Bukti kurang'}
-const stages = {code:'PR digabung',release:'Rilis',mainnet:'Mainnet',usage:'Penggunaan fitur'}
+const verdicts = {fragile:'Fragile claim',holds:'Holds up',flat:'Small change',insufficient:'Insufficient evidence'}
+const stages = {code:'PR merged',release:'Release',mainnet:'Mainnet',usage:'Feature usage'}
 const isTracker = () => location.hash === '#promises'
 let sample, report, selected = 'hylo', promises = [], chosen = 'votor', archive = false, logScale, timer
 let busy = false
@@ -43,14 +46,14 @@ async function request(path, body) {
     method:'POST', headers:{'Content-Type':'application/json','X-Nalar-Local':'1'}, body:JSON.stringify(body),
   } : {})
   const data = await r.json()
-  if (!r.ok) throw new Error(data.error || 'Tidak dapat mengambil data.')
+  if (!r.ok) throw new Error(data.error || 'Could not load data.')
   return data
 }
 function heading(title,desc,buttons) {
   return `<div class="section-heading"><div><h1>${title}</h1><p>${esc(desc)}</p></div><div class="tools">${buttons}</div></div>`
 }
 function guideCard() {
-  return `<div class="tip"><h3>${isTracker()?'Bukti apa yang sah?':'Kenapa diuji ulang?'}</h3><p>${isTracker()?'Rilis kode dan aktivasi fitur punya bukti berbeda.':'Satu hari yang ramai bisa mengubah tren selama seminggu.'}</p>${button('guide','Lihat metode')}<img src="/nalar.png" alt=""></div>`
+  return `<div class="tip"><h3>${isTracker()?'What counts as evidence?':'Why check again?'}</h3><p>${isTracker()?'A release can include code for a feature that’s still disabled.':'One busy day can change the trend for an entire week.'}</p>${button('guide','How it works')}<img src="/nalar.png" alt=""></div>`
 }
 function draw() {
   document.querySelectorAll('nav a').forEach(a=>{
@@ -67,28 +70,28 @@ function draw() {
 
 function drawReality() {
   const i = current()
-  const title = heading('Reality Check','Uji apakah perubahan angka tetap kuat tanpa faktor dominan.',
-    `<small>${report.mode==='demo'?'Data contoh':'Data API'} · ${date(report.end)} UTC</small>` +
-    (report.mode==='live'?button('sample','Lihat contoh'):'') + button('live','Perbarui data','primary','refresh'))
+  const title = heading('Reality Check','See if a trend holds up without its biggest contributor.',
+    `<small>${report.mode==='demo'?'Sample data':'Live data'} · ${date(report.end)} UTC</small>` +
+    (report.mode==='live'?button('sample','View sample'):'') + button('live','Refresh data','primary','refresh'))
   const choices = report.items.map(x=>`<button class="choice" aria-pressed="${x.id===selected}" data-action="project" data-value="${x.id}">
-    <span class="symbol ${x.id}">${icon(x.id)}</span><span class="copy"><strong>${x.name}</strong><small>${x.unit==='SOL'?'Nilai tugas':'Biaya protokol'} · ${x.unit==='SOL'?30:7} hari</small></span>${icon('right')}</button>`).join('')
+    <span class="symbol ${x.id}">${icon(x.id)}</span><span class="copy"><strong>${x.name}</strong><small>${x.unit==='SOL'?'Task value':'Protocol fees'} · ${x.unit==='SOL'?30:7} days</small></span>${icon('right')}</button>`).join('')
   const cards = i.checks.map((c,n)=>`<div class="metric"><span class="metric-title">${esc(c.label)}</span><strong class="${n<2&&c.value.startsWith('-')?'neg':n<2&&c.value.startsWith('+')?'pos':''}">${esc(c.value)}</strong></div>`).join('')
   app.innerHTML = title + report.errors.map(err=>`<p class="warn">${esc(err)}</p>`).join('') + `<div class="layout">
-    <aside><section class="panel side"><div class="row"><h2>Proyek Solana</h2><span class="count">${report.items.length} proyek</span></div><div class="list">${choices}</div></section>${guideCard()}</aside>
-    <section class="panel detail" aria-label="Hasil uji">
+    <aside><section class="panel side"><div class="row"><h2>Solana projects</h2><span class="count">${report.items.length} projects</span></div><div class="list">${choices}</div></section>${guideCard()}</aside>
+    <section class="panel detail" aria-label="Check results">
       <div class="row"><h2>${i.name}</h2><span class="tag ${i.verdict}">${verdicts[i.verdict]}</span></div>
       <p class="claim">“${esc(i.claim)}”</p>
       ${cards ? `<div class="metrics">${cards}</div>
-        <div class="row chart-title"><div><h3>${i.unit==='SOL'?'Nilai tugas selesai':'Biaya harian'} (${i.unit})</h3>
+        <div class="row chart-title"><div><h3>${i.unit==='SOL'?'Completed task value':'Daily fees'} (${i.unit})</h3>
         <p>${date(i.prior)} – ${date(i.end)} UTC</p></div>
-        <div class="tabset" role="group" aria-label="Skala grafik">${button('linear','Linear','')}${button('log','Logaritmik','')}</div></div>
-        <figure><div id="chart"></div><figcaption class="chart-foot"><div class="legend"><span>Sebelumnya</span><span>Terkini</span>${i.peakDate?'<span>Hari puncak</span>':''}</div><span id="reading" aria-live="polite"></span></figcaption></figure>`:''}
-      <div class="finding"><h3>${esc(i.headline)}</h3><p>${esc(i.explanation.replace(/\b\d{4}-\d\d-\d\d\b/g,date))}</p></div>
+        <div class="tabset" role="group" aria-label="Chart scale">${button('linear','Linear','')}${button('log','Logarithmic','')}</div></div>
+        <figure><div id="chart"></div><figcaption class="chart-foot"><div class="legend"><span>Previous</span><span>Current</span>${i.peakDate?'<span>Peak day</span>':''}</div><span id="reading" aria-live="polite"></span></figcaption></figure>`:''}
+      <div class="finding"><h3>${esc(i.headline)}</h3><p>${esc(i.explanation)}</p></div>
       <p class="note">${esc(i.caveat)}</p>
-      ${cards?`<details><summary>Rincian perhitungan</summary>${i.checks.map(c=>`<p><b>${esc(c.label)}</b> · ${esc(c.note)}</p>`).join('')}
-        <p>Data diambil ${esc(i.observedAt)}.</p><table><thead><tr><th>Tanggal UTC</th><th>${i.unit}</th></tr></thead>
-        <tbody>${i.series.map(s=>`<tr><td>${date(s.date)}</td><td>${s.value.toLocaleString('id-ID',{maximumFractionDigits:9})}</td></tr>`).join('')}</tbody></table></details>`:''}
-      <div class="actions">${link(i.source,'Sumber data')}${button('trackProject','Pantau janji','plain push','plus')}${button('download','Unduh laporan','secondary','download')}</div>
+      ${cards?`<details><summary>Calculation details</summary>${i.checks.map(c=>`<p><b>${esc(c.label)}</b> · ${esc(c.note)}</p>`).join('')}
+        <p>Data retrieved ${timestamp(i.observedAt)}.</p><table><thead><tr><th>Date (UTC)</th><th>${i.unit}</th></tr></thead>
+        <tbody>${i.series.map(s=>`<tr><td>${date(s.date)}</td><td>${s.value.toLocaleString('en-US',{maximumFractionDigits:9})}</td></tr>`).join('')}</tbody></table></details>`:''}
+      <div class="actions">${link(i.source,'Data source')}${button('trackProject','Track a promise','plain push','plus')}${button('download','Download report','secondary','download')}</div>
     </section></div>`
   chart()
 }
@@ -111,8 +114,8 @@ function chart() {
   const stride = [1,1.5,2,2.5,3,4,5,6,7.5,8,10].find(s=>s*magnitude*4>=scaled) ?? 10
   const axis = useLog ? Math.ceil(scaled*2)/2 : stride*magnitude*4
   const y = v => baseline-transform(v)/axis*height
-  const compact = v => v>=1e6?(v/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt':v>=1000?(v/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' rb':v.toLocaleString('id-ID',{maximumFractionDigits:3})
-  const read = p => date(p.date)+' · '+p.value.toLocaleString('id-ID',{maximumFractionDigits:9})+' '+i.unit
+  const compact = v => v>=1e6?(v/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M':v>=1000?(v/1000).toLocaleString('en-US',{maximumFractionDigits:1})+'K':v.toLocaleString('en-US',{maximumFractionDigits:3})
+  const read = p => date(p.date)+' · '+p.value.toLocaleString('en-US',{maximumFractionDigits:9})+' '+i.unit
   const marks = useLog && axis >= 3
     ? [0,...Array.from({length:Math.floor(axis)},(_,n)=>10**(n+1)).filter(v=>transform(v)<=axis+.001)]
     : [0,.25,.5,.75,1].map(x=>useLog ? 10**(axis*x)-1 : axis*x)
@@ -120,11 +123,11 @@ function chart() {
     return `<path class="grid" d="M${left} ${y(v)}H${w}"/><text text-anchor="end" x="${left-8}" y="${y(v)+4}">${compact(v)}</text>`
   }).join('')
   const gap = Math.ceil(points.length / (w>530?8:4))
-  target.innerHTML = `<svg class="plot" role="group" aria-label="Grafik per hari, skala ${useLog?'logaritmik':'linear'}. Nilai lengkap ada di rincian." viewBox="0 0 ${w} ${h}">
+  target.innerHTML = `<svg class="plot" role="group" aria-label="Daily values on a ${useLog?'logarithmic':'linear'} scale. See calculation details for exact values." viewBox="0 0 ${w} ${h}">
     ${ticks}<path class="split" d="M${left+step*points.length/2} 12V${baseline}"/>
     ${points.map((p,n)=>{
       const x=left+step*n, top=y(p.value)
-      const caption = date(p.date).split(' ').slice(0,2).join(' ')
+      const caption = shortDate.format(new Date(p.date))
       return `<g data-point="${n}" class="pick" role="img" aria-label="${read(p)}" tabindex="0">
         <rect class="bar ${n<points.length/2?'earlier':p.date===i.peakDate?'peak':''}" x="${x+step*.16}" y="${top}" width="${step*.68}" height="${baseline-top}" rx="${Math.min(5,step/8)}"/>
         <rect class="hotspot" x="${x}" y="7" width="${step}" height="${baseline-6}"/>
@@ -139,102 +142,102 @@ function chart() {
 
 function proofView(proof) {
   return `<div class="evidence">${link(proof.url,proof.title)}
-    ${date(proof.date)} · ${proof.withdrawn?'Ditarik':proof.kind==='manual'?'Catatan pribadi':'Referensi contoh'}
-    <p>${esc(proof.detail)}</p>${!proof.withdrawn&&proof.kind==='manual'?button('withdraw','Tarik bukti','link','',proof.id):''}</div>`
+    ${date(proof.date)} · ${proof.withdrawn?'Withdrawn':proof.kind==='manual'?'Personal note':'Sample reference'}
+    <p>${esc(proof.detail)}</p>${!proof.withdrawn&&proof.kind==='manual'?button('withdraw','Withdraw evidence','link','',proof.id):''}</div>`
 }
 function trail(p) {
-  const labels = {announcement:'Diumumkan',...stages}
+  const labels = {announcement:'Announced',...stages}
   return `<ol class="trail">${Object.entries(labels).map(([stage,label],idx)=>{
     const entries = p.proofs.filter(x=>x.stage===stage)
     const done = stage==='announcement' || entries.some(x=>!x.withdrawn)
     return `<li><span class="step ${done?'done':''}">${done?icon('check'):idx+1}</span>
       <h3>${label} ${stage===p.target?'<small>Target</small>':''}</h3>
-      ${stage==='announcement'?link(p.source,'Sumber pengumuman'):''}
+      ${stage==='announcement'?link(p.source,'View announcement'):''}
       ${entries.map(proofView).join('')}
-      ${done?'':'<p>Belum ada bukti yang dicatat.</p>'}</li>`
+      ${done?'':'<p>No evidence recorded yet.</p>'}</li>`
   }).join('')}</ol>`
 }
 function findings(p) {
   if (!p.lastCheck && !p.observations.length) return ''
-  return `<details ${p.lastCheck?'open':''}><summary>Temuan otomatis (${p.observations.length})</summary>
-    <p>Hubungkan temuan ke janji secara manual setelah membaca sumber. Bukti otomatis tidak mengubah status.</p>
-    ${p.lastCheck?`<p>Terakhir diperiksa ${esc(p.lastCheck.observedAt)}</p>${p.lastCheck.errors.map(e=>`<p class="warn">${esc(e)}</p>`).join('')}`:''}
+  return `<details ${p.lastCheck?'open':''}><summary>Source findings (${p.observations.length})</summary>
+    <p>Read each source before recording a finding as evidence. Only evidence you confirm affects the status.</p>
+    ${p.lastCheck?`<p>Last checked ${timestamp(p.lastCheck.observedAt)}</p>${p.lastCheck.errors.map(e=>`<p class="warn">${esc(e)}</p>`).join('')}`:''}
     ${p.observations.map((o,n)=>`<div class="evidence">${link(o.url,o.title)}${date(o.date)} · ${esc(o.detail)}
-        ${p.proofs.some(x=>x.stage===o.stage && x.url===o.url && !x.withdrawn)?'<p>Sudah dicatat</p>':button('review','Tinjau dan catat','link','',n)}</div>`).reverse().join('')}</details>`
+        ${p.proofs.some(x=>x.stage===o.stage && x.url===o.url && !x.withdrawn)?'<p>Already recorded</p>':button('review','Review and record','link','',n)}</div>`).reverse().join('')}</details>`
 }
 function drawTracker() {
   const visible = promises.filter(p=>p.archived===archive)
   const p=visible.find(item=>item.id===chosen) ?? visible[0]
   const related=report.items.find(x=>x.name.toLowerCase()===p?.project.toLowerCase())
   chosen=p?.id
-  const tools=button('archiveFilter',archive?'Lihat pantauan':'Arsip ('+promises.filter(x=>x.archived).length+')','secondary','archive')+button('add','Tambah janji','primary','plus')
-  const aside=`<aside><section class="panel side"><div class="row"><h2>${archive?'Arsip':'Dipantau'}</h2><span class="count">${visible.length} janji</span></div><div class="list">
+  const tools=button('archiveFilter',archive?'View watchlist':'Archive ('+promises.filter(x=>x.archived).length+')','secondary','archive')+button('add','Add promise','primary','plus')
+  const aside=`<aside><section class="panel side"><div class="row"><h2>${archive?'Archive':'Watchlist'}</h2><span class="count">${visible.length} ${visible.length===1?'promise':'promises'}</span></div><div class="list">
     ${visible.map(x=>`<button class="choice" data-action="select" data-value="${esc(x.id)}" aria-pressed="${x.id===chosen}">
       <span class="copy"><strong>${esc(x.title)}</strong><small>${esc(x.project)} · ${esc(x.status)}</small></span>${icon('right')}</button>`).join('')}</div></section>${guideCard()}</aside>`
   const detail = p ? `<section class="panel detail">
-    <div class="subline">${esc(p.project)} · ${p.sample?'Contoh bersumber, 16 Des 2026':'Catatan lokal'}</div>
+    <div class="subline">${esc(p.project)} · ${p.sample?'Sample from public sources, Dec 16, 2026':'Local record'}</div>
     <div class="row title-row"><h2>${esc(p.title)}</h2><span class="tag ${p.supported?'holds':p.late?'fragile':'flat'}">${esc(p.status)}</span></div>
-    <div class="row meta"><span><small>Diumumkan</small>${date(p.announced)}</span><span><small>Target waktu</small>${date(p.due)}</span><span><small>Bukti target</small>${stages[p.target]}</span></div>
-    ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Baca panduan'):''}</p>`:''}
-    ${related?`<div class="info">Reality Check · ${date(report.end)} ${report.mode==='demo'?'(contoh)':''} · ${esc(related.headline)}
-      ${button('openCheck','Lihat angka proyek','link','',related.id)}
-      <p>Angka tingkat proyek belum membuktikan penggunaan fitur ini.</p></div>`:''}
-    <div class="tools actions">${archive?button('restore','Pantau kembali','primary'):
-      (p.canInspect?button('inspect','Periksa sumber','primary','refresh'):'')+button('targets','Atur sumber')+button('proof','Catat bukti',p.canInspect?'secondary':'primary','plus')}</div>
+    <div class="row meta"><span><small>Announced</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
+    ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Read the guide'):''}</p>`:''}
+    ${related?`<div class="info">Reality Check · ${date(report.end)} ${report.mode==='demo'?'(sample)':''} · ${esc(related.headline)}
+      ${button('openCheck','View project data','link','',related.id)}
+      <p>Project totals alone can’t show whether people use this feature.</p></div>`:''}
+    <div class="tools actions">${archive?button('restore','Restore to watchlist','primary'):
+      (p.canInspect?button('inspect','Check sources','primary','refresh'):'')+button('targets','Set sources')+button('proof','Record evidence',p.canInspect?'secondary':'primary','plus')}</div>
     ${findings(p)}
     ${trail(p)}
-    <details><summary>Riwayat lokal (${p.history.length})</summary>
-      ${p.history.map(x=>`<p>${esc(x.at.slice(0,16).replace('T',' '))} UTC · ${esc(x.message)}</p>`).join('')||'<p>Belum ada perubahan.</p>'}
+    <details><summary>Local history (${p.history.length})</summary>
+      ${p.history.map(x=>`<p>${timestamp(x.at)} · ${esc(x.message)}</p>`).join('')||'<p>No changes yet.</p>'}
     </details>
-    <div class="actions">${button('export','Unduh catatan','secondary','download')}${archive?'':button('archive','Arsipkan','plain push','archive')}</div>
-  </section>`:empty(archive?'Arsip masih kosong':'Belum ada janji','Catatan disimpan di komputer ini.',archive ? button('archiveFilter','Lihat pantauan'):button('add','Tambah janji','primary','plus'))
-  app.innerHTML=heading('Promise Tracker','Ikuti janji proyek dari pengumuman sampai bukti penggunaan.',tools)+`<div class="layout tracker">${aside}${detail}</div>`
+    <div class="actions">${button('export','Export record','secondary','download')}${archive?'':button('archive','Archive','plain push','archive')}</div>
+  </section>`:empty(archive?'Your archive is empty':'No promises yet','Nalar saves your records on this computer.',archive ? button('archiveFilter','View watchlist'):button('add','Add promise','primary','plus'))
+  app.innerHTML=heading('Promise Tracker','Track a project’s promises from announcement to real-world use.',tools)+`<div class="layout tracker">${aside}${detail}</div>`
 }
 
 function dialog(title,body) {
-  modal.innerHTML=`<div class="row"><h2 id="dialog-title">${esc(title)}</h2><button aria-label="Tutup" class="plain" data-action="close">${icon('close')}</button></div>${body}`
+  modal.innerHTML=`<div class="row"><h2 id="dialog-title">${esc(title)}</h2><button aria-label="Close" class="plain" data-action="close">${icon('close')}</button></div>${body}`
   modal.showModal()
 }
 function guide() {
-  dialog('Cara membaca Nalar',`<p><b>Reality Check</b> membandingkan dua pekan biaya protokol atau dua periode 30 hari untuk AgenC. Data awal adalah contoh historis. Klik Perbarui data untuk meminta angka dari API publik.</p>
-  <p>Uji ulang mengeluarkan hari puncak dan hari yang sama sepekan sebelumnya, atau alamat terbesar dari kedua periode. Agar lolos, perubahan harus tetap searah dan minimal 10%. Setidaknya empat dari enam hari lain atau jumlah tugas dari alamat lain perlu searah.</p>
-  <p>Grafik logaritmik memakai log₁₀(1 + nilai) untuk menampilkan hari kecil di samping lonjakan besar. Rincian berisi nilai aslinya.</p>
-  <p><b>Promise Tracker</b> mencatat janji, target dan URL sumber. Atur repo GitHub publik, PR, tag rilis atau ID program. Periksa sumber untuk mengambil temuan otomatis. Baca bukti sebelum mencatatnya.</p>
-  <p>Status hanya berubah dari bukti yang dicatat pada tahap target. Satu transaksi yang mencantumkan alamat belum membuktikan penggunaan fitur. Tenggat memakai waktu UTC.</p>
-  <p>Data janji tersimpan lokal. Tidak ada penandatanganan, akses wallet, atau pengiriman pesan.</p>`)
+  dialog('How Nalar works',`<p><b>Reality Check</b> compares two weeks of protocol fees or two 30-day periods of completed tasks for AgenC. Start with a historical sample or choose <b>Refresh data</b> to get the latest figures from public APIs.</p>
+  <p>Nalar excludes the peak day and the same weekday a week earlier. For AgenC, it excludes the largest task creator from both periods. A trend holds up if the change is at least 10% in the same direction before and after that adjustment. At least four of the other six weekdays must follow the trend. For AgenC, the task count from other creators must follow it.</p>
+  <p>The logarithmic chart uses log₁₀(1 + value) so you can see quieter days alongside large spikes. Open <b>Calculation details</b> for the original values.</p>
+  <p><b>Promise Tracker</b> saves a commitment, its target stage, and a link to the announcement. Use <b>Set sources</b> to add a public GitHub repository with a PR number or release tag, or a Solana program ID. Select <b>Check sources</b> and review the findings before recording evidence.</p>
+  <p>Only evidence recorded at the target stage counts toward the promise. A program address in a transaction alone doesn’t prove someone used the feature. Deadlines use UTC.</p>
+  <p>Nalar stores promises locally. It never accesses your wallet, signs transactions, or sends messages.</p>`)
 }
 const field = (name,label,placeholder='',value='',attr='required') =>
   `<label>${label}<input name="${name}" placeholder="${esc(placeholder)}" value="${esc(value)}" ${attr}></label>`
 const dropdown = (name,label,value) => `<label>${label}<select name="${name}">${Object.entries(stages).map(([id,title])=>`<option value="${id}" ${value===id?'selected':''}>${title}</option>`).join('')}</select></label>`
-function form(kind,title,fields,action='Simpan',extra='') {
+function form(kind,title,fields,action='Save',extra='') {
   dialog(title,`<form data-kind="${kind}">${fields}${extra}<div class="warn" role="alert" hidden></div>
-    <div class="actions">${button('close','Batal','plain push')}<button class="primary" type="submit">${action}</button></div></form>`)
+    <div class="actions">${button('close','Cancel','plain push')}<button class="primary" type="submit">${action}</button></div></form>`)
   const cancel = modal.querySelector('[data-action="close"].push')
   cancel.type='button'
   modal.querySelector('input:not([type=hidden]),select')?.focus()
 }
 function addPromise(project='') {
-  form('add','Tambah janji',field('project','Proyek','Nama proyek',project,'required maxlength="60"')+
-    field('title','Janji yang bisa diperiksa','Contoh, fitur ekspor sudah tersedia','','required maxlength="180"')+
-    field('source','URL pengumuman','https://…','','required type="url"')+
-    `<div class="cols">${field('announced','Diumumkan','',today(),`required type="date" max="${today()}"`)}
-    ${field('due','Target (opsional)','','','type="date"')}</div>`+dropdown('target','Target bukti','mainnet')+
-    '<small>Tambahkan sumber GitHub atau program Solana melalui Atur sumber setelah menyimpan.</small>','Mulai pantau')
+  form('add','Add promise',field('project','Project','Project name',project,'required maxlength="60"')+
+    field('title','What did the project promise?','e.g. Users will be able to export reports','','required maxlength="180"')+
+    field('source','Announcement URL','https://…','','required type="url"')+
+    `<div class="cols">${field('announced','Announced','',today(),`required type="date" max="${today()}"`)}
+    ${field('due','Deadline (optional)','','','type="date"')}</div>`+dropdown('target','Target stage','mainnet')+
+    '<small>Once you save, use Set sources to add a GitHub repository or Solana program.</small>','Start tracking')
 }
 function targets(p) {
-  form('targets','Atur sumber',`<small>Masukkan hanya sumber publik yang berkaitan dengan janji ini. Setiap kolom opsional.</small>`+
-    field('repo','Repo GitHub','pemilik/proyek',p.repo,'')+
-    `<div class="cols">${field('pr','Nomor PR','15657',p.pr,'type="number" min="1"')}${field('tag','Tag rilis','v4.3.2',p.tag,'')}</div>`+
-    field('programId','ID program Solana','Alamat program mainnet',p.programId,'')+
-    '<small>Periksa sumber memakai API GitHub untuk PR dan rilis, serta RPC publik Solana untuk program. Riwayat lama tetap disimpan.</small>')
+  form('targets','Set sources',`<small>Add public sources for this promise. All fields are optional.</small>`+
+    field('repo','GitHub repository','owner/repository',p.repo,'')+
+    `<div class="cols">${field('pr','PR number','15657',p.pr,'type="number" min="1"')}${field('tag','Release tag','v4.3.2',p.tag,'')}</div>`+
+    field('programId','Solana program ID','Mainnet program address',p.programId,'')+
+    '<small>Nalar checks pull requests and releases through GitHub’s API and programs through Solana’s public RPC. Changing sources preserves your history.</small>')
 }
 function record(p, observation={}) {
-  form('proof','Catat bukti',dropdown('stage','Tahap yang dibuktikan',observation.stage??p.target)+
-    field('title','Judul bukti','Apa yang terjadi?',observation.title,'required maxlength="180"')+
-    field('url','URL bukti','https://…',observation.url,'type="url" required')+
-    field('date','Tanggal bukti','',observation.date??today(),`type="date" min="${p.announced}" max="${today()}" required`)+
-    field('detail','Kaitan dengan janji','Jelaskan bagian yang membuktikan janji','','required maxlength="600"')+
-    '<small>Catatan ini merupakan penilaianmu. Bukti untuk tahap target akan memperbarui status janji.</small>','Catat bukti')
+  form('proof','Record evidence',dropdown('stage','Evidence stage',observation.stage??p.target)+
+    field('title','Evidence title','What happened?',observation.title,'required maxlength="180"')+
+    field('url','Evidence URL','https://…',observation.url,'type="url" required')+
+    field('date','Event date','',observation.date??today(),`type="date" min="${p.announced}" max="${today()}" required`)+
+    field('detail','How does this support the promise?','Describe what the source confirms','','required maxlength="600"')+
+    '<small>This records your assessment. Evidence for the target stage updates the promise status.</small>','Record evidence')
 }
 function download(filename,body) {
   const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}))
@@ -250,15 +253,15 @@ async function mutate(action, input={}) {
   if (action==='restore') archive=false
   if (modal.open) modal.close()
   draw()
-  if (action==='inspect') notice('Pemeriksaan selesai. Tinjau temuan dan kendala di bawah.')
-  else notice('Catatan lokal diperbarui.')
+  if (action==='inspect') notice('Check complete. Review the findings and any errors below.')
+  else notice('Saved on this computer.')
 }
 async function run(btn,fn) {
   if (busy) return
   busy=true
   btn.disabled=true
   const old = btn.innerHTML
-  btn.textContent='Memeriksa…'
+  btn.textContent=btn.type==='submit'?'Saving…':'Checking…'
   try { await fn() }
   catch (error) {
     const warn=modal.open && modal.querySelector('.warn')
@@ -286,7 +289,7 @@ document.addEventListener('click',e=>{
     case 'trackProject':return addPromise(current().name)
     case 'openCheck':selected=value;logScale=undefined;location.hash='reality';break
     case 'download':return download('nalar-'+report.mode+'-'+report.end+'.md',report.markdown)
-    case 'live':return run(btn,async()=>{report=await request('live',{});logScale=undefined;draw();notice('Data diperbarui hingga '+date(report.end)+' UTC.')})
+    case 'live':return run(btn,async()=>{report=await request('live',{});logScale=undefined;draw();notice('Data updated through '+date(report.end)+' UTC.')})
     case 'sample':report=sample;logScale=undefined;break
     case 'select':chosen=value;break
     case 'add':return addPromise()
@@ -294,7 +297,7 @@ document.addEventListener('click',e=>{
     case 'proof':return record(p)
     case 'review':return record(p,p.observations[Number(value)])
     case 'inspect':case 'restore':case 'archive':return run(btn,()=>mutate(action))
-    case 'withdraw':return form('withdraw','Tarik bukti','<p>Bukti tetap terlihat di riwayat dan tidak lagi menentukan status janji.</p>','Tarik bukti',`<input type="hidden" name="proofId" value="${esc(value)}">`)
+    case 'withdraw':return form('withdraw','Withdraw evidence','<p>This evidence will stay in your history and no longer count toward the promise.</p>','Withdraw evidence',`<input type="hidden" name="proofId" value="${esc(value)}">`)
     case 'archiveFilter':archive=!archive;break
     case 'export':return download('nalar-'+p.id+'.json',JSON.stringify(p,null,2))
     case 'reload':location.reload();return
@@ -308,5 +311,5 @@ try {
   report=sample
   draw()
 } catch (err) {
-  app.innerHTML=empty('Data belum terbaca',err.message,button('reload','Muat ulang'))
+  app.innerHTML=empty('Couldn’t load Nalar',err.message,button('reload','Reload'))
 }

@@ -16,8 +16,8 @@ test('AgenC reproduces the two indexed settlement periods in the field notes', (
 test('the spike guard spots Hylo on the 11th and stops repeating for a persistent spike', () => {
   const get = (d,g) => analyse(data,d,{},['hylo'],g)[0]
   assert.equal(get('2026-12-11',false).priority,false)
-  assert.equal(get('2026-12-11',true).flag,'Lonjakan terkonsentrasi')
-  assert.equal(get('2026-12-12',true).flag,'Tinjau ulang')
+  assert.equal(get('2026-12-11',true).flag,'Concentrated spike')
+  assert.equal(get('2026-12-12',true).flag,'Review')
   assert.equal(get('2026-12-13',true).priority,false)
 })
 test('all 112 date pairs match the rolling daily threshold identity', () => {
@@ -38,7 +38,7 @@ test('a stored threshold is preserved even after source correction', () => {
   const [row] = analyse(data,end,{orca:copy},['orca'],true,{orca:copy})
   assert.equal(row.review.recorded,true)
   assert.equal(row.review.threshold,1)
-  assert.equal(row.flag,'Koreksi data')
+  assert.equal(row.flag,'Data revision')
   assert.equal(row.review.reached,true)
 })
 test('missing inputs suspend review and do not produce a false all-clear', () => {
@@ -46,8 +46,20 @@ test('missing inputs suspend review and do not produce a false all-clear', () =>
   const rows = analyse(empty,end)
   assert.ok(rows.every(r=>r.review === null && !r.priority))
   const report = render(empty,end,rows)
-  assert.match(report,/Bukti belum cukup/)
-  assert.doesNotMatch(report,/Tidak ada perubahan prioritas/)
+  assert.match(report,/Insufficient data to compare consecutive days/)
+  assert.doesNotMatch(report,/No new flags/)
+})
+test('the English replay retains every historical flag and US number formatting', () => {
+  const rows = range(end,28).map(d => analyse(data,d))
+  const all = rows.flat()
+  assert.equal(all.length,112)
+  assert.equal(all.filter(r=>r.transition).length,27)
+  assert.equal(all.filter(r=>r.priority).length,5)
+  assert.equal(rows.filter(day=>day.some(r=>r.priority)).length,4)
+  const sample = render(data,end,rows.at(-1),true)
+  assert.ok(sample.includes('+2,792.1%'))
+  assert.ok(sample.includes('1.83836 SOL'))
+  assert.ok(sample.includes('US$2,751,887'))
 })
 test('both generated examples match the committed snapshots', () => {
   for (const [cmd,file] of [[['src/cli.mjs','--demo'],'HARIAN.md'],[['src/replay.mjs'],'REPLAY.md']]) {

@@ -16,7 +16,7 @@ test('default command renders all projects offline through the last complete UTC
   assert.equal(stderr, '')
   const expected = renderReality(Object.keys(projects).map(id => reality(demo, id, '2026-12-15')))
   assert.ok(stdout.startsWith(expected))
-  assert.match(stdout, /Data demo/)
+  assert.match(stdout, /Demo data/)
   assert.equal((await runReality(['--demo'])).out, stdout)
 })
 
@@ -24,8 +24,8 @@ test('a historical demo keeps the first occurrence and order of selected project
   const { code, out } = await runReality(['orca', '--date', '2026-12-14', '--demo', 'agenc', 'orca'])
   assert.equal(code, 0)
   assert.deepEqual(out.match(/^## \w+/gm), ['## Orca', '## AgenC'])
-  assert.match(out, /2026-12-08 s.d. 2026-12-14/)
-  assert.match(out, /2026-11-15 s.d. 2026-12-14/)
+  assert.match(out, /Dec 8, 2026 to Dec 14, 2026/)
+  assert.match(out, /Nov 15, 2026 to Dec 14, 2026/)
 })
 
 test('invalid arguments and help never collect data', async () => {
@@ -48,34 +48,34 @@ test('invalid arguments and help never collect data', async () => {
   const invalid = invoke('unknown')
   assert.equal(invalid.status, 1)
   assert.equal(invalid.stdout, '')
-  assert.match(invalid.stderr, /Proyek tidak didukung/)
+  assert.match(invalid.stderr, /Unsupported project/)
 })
 
 test('a partial demo still prints the report and exits with 2', () => {
   const { status, stdout } = invoke('--date', '2026-11-16', 'hylo', 'agenc')
   assert.equal(status, 2)
-  assert.match(stdout, /Hylo · Bukti belum cukup/)
-  assert.match(stdout, /AgenC · Lolos uji/)
+  assert.match(stdout, /Hylo · Insufficient evidence/)
+  assert.match(stdout, /AgenC · Holds up/)
 })
 
 test('live mode uses fresh observations and only reports selected source failures', async () => {
   const data = { observedAt: '2026-12-15T00:00:00.001Z', fees: { orca: demo.fees.orca },
-    agenc: null, errors: ['Hylo — koneksi gagal.', 'AgenC — koneksi gagal.'] }
+    agenc: null, errors: ['Hylo — connection failed.', 'AgenC — connection failed.'] }
   const collect = async () => data
   const success = await runReality(['--live', 'orca'], collect)
   assert.equal(success.code, 0)
   assert.equal(success.err, '')
-  assert.match(success.out, /2026-12-14 \(UTC\)/)
-  assert.match(success.out, /Data langsung/)
+  assert.match(success.out, /Dec 14, 2026 \(UTC\)/)
+  assert.match(success.out, /Live data/)
   const partial = await runReality(['--live', 'orca', 'agenc'], collect)
   assert.equal(partial.code, 2)
-  assert.equal(partial.err, 'AgenC — koneksi gagal.\n')
-  assert.match(partial.out, /AgenC · Bukti belum cukup/)
+  assert.equal(partial.err, 'AgenC — connection failed.\n')
+  assert.match(partial.out, /AgenC · Insufficient evidence/)
 })
 
 test('an unavailable live collector does not fall back to demo data', async () => {
   const result = await runReality(['--live'], async () => { throw new Error('offline') })
   assert.equal(result.code, 2)
-  assert.match(result.err, /Data terbaru gagal diambil/)
+  assert.match(result.err, /Could not fetch live data/)
   assert.equal(result.out, undefined)
 })

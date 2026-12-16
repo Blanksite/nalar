@@ -1,37 +1,37 @@
-# Uji 14 hari sebelum membangun lebih jauh
+# A 14-day study before expanding Nalar
 
-Ini rencana eksperimen. Belum ada pengguna yang direkrut atau pesan yang dikirim.
+This is an experiment plan. No participants have been recruited and no messages have been sent.
 
-## Hipotesis
+## Hypothesis
 
-Penulis riset dan pengelola komunitas Indonesia yang menerbitkan pembaruan Solana setidaknya empat hari seminggu akan kembali untuk mengecek draf sebelum terbit. Mereka membutuhkan jawaban yang bisa ditelusuri ke sumber dan mudah disalin ke Telegram atau X.
+Indonesian researchers and community managers who publish Solana updates at least four days a week will return to check drafts before publishing. They need answers they can trace to a source and readily adapt for Telegram or X.
 
-## Tiga pekerjaan yang diuji
+## Three tasks to test
 
-| Momen | Pertanyaan | Hasil yang diharapkan |
+| Moment | Question | Expected output |
 |---|---|---|
-| Sebelum publikasi | Apakah kalimat kemarin masih berlaku? | Kalimat lama, angka baru, dan draf pengganti beserta sumber. |
-| Saat ada lonjakan | Apakah kesimpulan bertahan tanpa satu kontributor besar? | Angka awal dan setelah pengecualian dengan alasan memilih pembanding. |
-| Menutup hari | Bukti apa yang perlu dilihat besok? | Ambang yang disimpan sebelum angka berikutnya masuk. Besok tampilkan hasil termasuk jika perkiraan awal tidak relevan. |
+| Before publishing | Does yesterday’s sentence still hold? | The original sentence, fresh figures, and a proposed revision with sources. |
+| When a metric spikes | Does the conclusion survive the removal of one large contributor? | Original and adjusted figures with the reason for choosing the comparison. |
+| At the end of the day | What evidence should I check tomorrow? | A threshold saved before the next figures arrive. Report the outcome tomorrow, even if the original expectation turns out to be irrelevant. |
 
-## Desain
+## Study design
 
-1. Rekrut 10 calon pengguna dengan persetujuan. Minta masing-masing memilih dua proyek dan satu klaim yang pernah ditulis. Catat juga permintaan yang belum didukung dan alasan penolakan. Jangan batasi rekrutmen hanya pada orang yang memantau empat proyek contoh.
-2. Bagi acak menjadi dua kelompok. Kelompok A memakai ringkasan sumber dan angka biasa selama tujuh hari, diikuti format Nalar tujuh hari. Kelompok B mengikuti urutan terbalik. Gunakan sumber, waktu, bahasa, dan kesempatan membuka laporan yang sama. Tetap izinkan alat kerja mereka sekarang.
-3. Simpan klaim yang bersedia dibagikan peserta, tanggal, bukti, ambang, dan kalimat revisi secara privat. Prototipe dapat menghitung dua jenis metrik. Peneliti memetakan klaim dan meninjau perubahan secara manual. Tandai kasus yang tidak didukung. Setiap kiriman keluar tetap memerlukan persetujuan pemiliknya.
-4. Minta peserta memilih satu tanggapan, yaitu dipakai, diperbaiki, tidak relevan, atau keliru. Catat hari tanpa penerbitan. Tanyakan tindakan spesifik yang berubah dan minta contoh kalimat sebelum dan sesudah jika diizinkan.
+1. Recruit 10 prospective users with their consent. Ask each to choose two projects and a claim they have written. Record unsupported requests and why the team declined them. Include people who follow projects outside the four in the sample.
+2. Randomly assign participants to two groups. Group A gets a conventional summary of sources and figures for seven days, then the Nalar format for seven days. Group B gets the reverse order. Keep the sources, timing, language, and access to reports the same. Let participants keep their current tools.
+3. Privately store only the claims participants agree to share, along with dates, evidence, thresholds, and proposed edits. The prototype handles two types of metrics. Researchers map claims to metrics and review changes manually. Mark unsupported cases. Each outgoing message requires the owner’s approval.
+4. Ask each participant to label the result as used, edited, irrelevant, or wrong. Track days without publication. Ask which specific action changed and request permission to see the sentence before and after the check.
 
-## Cara mengambil keputusan
+## Decision criteria
 
-- **Ukuran utama** adalah hari ketika peserta benar-benar menyalin, mengubah atau membatalkan klaim setelah pemeriksaan, dibagi jumlah hari ia menerbitkan atau merencanakan tulisan. Laporkan juga angka mentah dan pengguna yang berhenti.
-- **Kebiasaan** terlihat dari pengguna yang kembali sendiri sebelum notifikasi, termasuk pada hari tanpa kejadian prioritas. Bedakan dari membuka pesan karena diminta peneliti.
-- **Mutu** diukur dari kutipan yang dapat ditelusuri, peringatan yang dinilai keliru, klaim yang seharusnya diperingatkan tetapi lolos, dan waktu dari membuka laporan sampai siap terbit.
-- **Ambang awal** untuk melanjutkan uji adalah sedikitnya 6 dari 10 peserta menggunakan Nalar pada minimal tiga hari berbeda dalam minggu Nalar, setidaknya 5 menyunting satu klaim karena bukti, dan median waktu persiapan turun 20% dibanding minggu pembanding. Hentikan penyebaran otomatis jika ada ralat yang salah sumber. Angka ini keputusan desain percobaan, bukan tolok ukur industri.
-- Jika manfaat hanya dirasakan pada hari prioritas, fokus ke pemantauan mingguan atau berbasis peristiwa. Jika pengguna menginginkan bukti peluncuran produk, uji satu alur pengumuman → rilis → penggunaan mainnet → pengguna kembali setelah 7 dan 30 hari. Ukur kesediaan membayar lewat tawaran uji berbayar yang jelas setelah percobaan selesai.
+- **Primary measure.** For each participant, divide the number of days they copied, changed, or dropped a claim after a check by the number of days they published or planned to publish. Report raw counts and dropouts too.
+- **Habit.** Track people who return before a notification, including on days without priority findings. Count researcher-prompted visits separately.
+- **Quality.** Track traceable citations, false alarms, missed warnings, and time from opening the report to being ready to publish.
+- **Initial thresholds.** Continue testing if at least 6 of 10 participants use Nalar on three separate days during their Nalar week, at least 5 edit a claim because of the evidence, and median preparation time falls 20% against the comparison week. Halt automated distribution if a correction cites the wrong source. These are study design choices, with no claim to industry benchmarks.
+- If the benefit appears only on priority days, test weekly or event-driven monitoring. If people want proof of product launches, follow one announcement through release, mainnet usage, and repeat usage after 7 and 30 days. Assess willingness to pay with a clear paid trial offer after the study.
 
-## Pertanyaan wawancara
+## Interview questions
 
-- Tunjukkan satu klaim yang baru-baru ini kamu koreksi. Apa yang membuatmu sadar?
-- Bukti mana yang memakan waktu paling lama untuk diperiksa?
-- Apa yang hilang saat kamu mematikan notifikasi dari alat sekarang?
-- Untuk laporan hari ini, kalimat mana yang akhirnya kamu ubah? Apa yang akan kamu lakukan jika Nalar tidak tersedia?
+- Show me a recent claim you corrected. What made you catch it?
+- Which evidence took longest to verify?
+- What do you miss when you mute alerts from your current tools?
+- Which sentence did you change after today’s report? What would you have done without Nalar?

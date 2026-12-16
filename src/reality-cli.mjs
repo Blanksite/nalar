@@ -1,27 +1,30 @@
 import { pathToFileURL } from 'node:url'
 import demo from '../examples/observations.json' with { type: 'json' }
-import { day, projects } from './checks.mjs'
+import { day, formatDay, projects } from './checks.mjs'
 import { reality, renderReality } from './reality.mjs'
 import { collect } from './sources.mjs'
 
 const lastDemoDay = day(demo.observedAt.slice(0, 10), -1)
-const help = `Nalar · Uji klaim
+const help = `Nalar · Reality Check
 
-node src/reality-cli.mjs [--demo | --live] [--date YYYY-MM-DD] [proyek ...]
+node src/reality-cli.mjs [--demo | --live] [--date YYYY-MM-DD] [project ...]
 
-  --demo   Baca data contoh tanpa internet. Ini mode bawaan.
-  --live   Ambil data terbaru hingga hari UTC terakhir yang sudah selesai.
-  --date   Pilih hari terakhir untuk demo, paling akhir ${lastDemoDay} (UTC).
-  --help   Tampilkan bantuan ini.
+  --demo   Use the offline sample data (default).
+  --live   Fetch fresh data through the last complete UTC day.
+  --date   Set the demo end date to ${formatDay(lastDemoDay)} (UTC) or earlier.
+  --help   Show this help.
 
-Pilih satu atau beberapa proyek dari ${Object.keys(projects).join(', ')}.
-Tanpa pilihan proyek, Nalar memeriksa semuanya.
+Choose one or more projects from ${Object.keys(projects).join(', ')}.
+Omit the project names to check all of them.
 
-Contoh
+Examples
   node src/reality-cli.mjs --date ${lastDemoDay} agenc hylo
   node src/reality-cli.mjs --live orca raydium
 
-Kode keluar 0 untuk laporan lengkap, 1 untuk argumen keliru, 2 untuk bukti yang belum cukup.
+Exit codes
+  0  Complete report
+  1  Invalid arguments
+  2  Insufficient evidence
 `
 
 function parse(args) {
@@ -30,22 +33,22 @@ function parse(args) {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]
     if (arg === '--demo' || arg === '--live') {
-      if (mode) throw new Error('Pilih satu mode saja, --demo atau --live.')
+      if (mode) throw new Error('Specify only one mode, either --demo or --live.')
       mode = arg
     } else if (arg === '--date') {
-      if (date) throw new Error('Berikan --date sekali saja.')
+      if (date) throw new Error('Use --date only once.')
       date = args[++i]
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || day(date) !== date) {
-        throw new Error('Gunakan tanggal kalender yang valid dalam format YYYY-MM-DD.')
+        throw new Error('Enter a valid date in YYYY-MM-DD format.')
       }
     } else if (Object.hasOwn(projects, arg)) {
       ids.add(arg)
     } else {
-      throw new Error(arg.startsWith('-') ? 'Opsi tidak dikenali.' : 'Proyek tidak didukung.')
+      throw new Error(arg.startsWith('-') ? 'Unknown option.' : 'Unsupported project.')
     }
   }
-  if (date && mode === '--live') throw new Error('--date hanya tersedia untuk demo.')
-  if (date && date > lastDemoDay) throw new Error(`Tanggal terakhir untuk demo adalah ${lastDemoDay} UTC.`)
+  if (date && mode === '--live') throw new Error('The --date option is only available in demo mode.')
+  if (date && date > lastDemoDay) throw new Error(`The latest demo date is ${formatDay(lastDemoDay)} (UTC).`)
   return { live: mode === '--live', date, ids: ids.size ? [...ids] : Object.keys(projects) }
 }
 
@@ -63,12 +66,12 @@ export async function runReality(args, collectData = collect) {
     try {
       data = await collectData()
     } catch {
-      return { code: 2, err: 'Data terbaru gagal diambil. Coba lagi atau gunakan --demo.\n' }
+      return { code: 2, err: 'Could not fetch live data. Try again or use --demo.\n' }
     }
   }
   const end = date ?? day(data.observedAt.slice(0, 10), -1)
   const items = ids.map(id => reality(data, id, end))
-  const out = renderReality(items) + (live ? '\n_Data langsung._\n' : '\n_Data demo dari examples/observations.json._\n')
+  const out = renderReality(items) + (live ? '\n_Live data._\n' : '\n_Demo data from examples/observations.json._\n')
   const errors = data.errors.filter(error => items.some(item => error.startsWith(item.name + ' — ')))
   return {
     code: items.some(item => item.verdict === 'insufficient') ? 2 : 0,

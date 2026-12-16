@@ -57,7 +57,7 @@ test('validates all inputs before any network access', async () => {
   }
   assert.doesNotThrow(() => validateTargets({ ...target, tag: 'v1.0.0-rc.1+build' }))
   assert.doesNotThrow(() => validateTargets({ announced, programId: '1'.repeat(32) }))
-  await assert.rejects(read({ announced: '2026-12-17' }), /pengumuman/)
+  await assert.rejects(read({ announced: '2026-12-17' }), /announcement/)
 })
 
 test('no targets cause no external requests, even for user-provided links', async () => {
@@ -92,8 +92,8 @@ test('matches exact GitHub targets and finalized read-only RPC probes, ignores u
     'https://explorer.solana.com/address/' + programId,
     'https://explorer.solana.com/tx/' + signature,
   ])
-  assert.match(result.evidence[2].detail, /hubungan program.*belum terverifikasi/)
-  assert.match(result.evidence[3].detail, /indikasi aktivitas.*Belum terbukti.*adopsi fitur/)
+  assert.match(result.evidence[2].detail, /connection to the GitHub release.*unverified/)
+  assert.match(result.evidence[3].detail, /program activity.*cannot confirm.*adoption/)
   assert.ok(!JSON.stringify(result).includes('untrusted'))
 })
 
@@ -104,7 +104,7 @@ test('rejects different repositories, numbers, unmerged PRs, mismatched tags and
   ]) {
     const result = await read({ ...target, programId: '' }, { pull: { ...pull, ...patch } })
     assert.deepEqual(stages(result), ['release'])
-    assert.match(result.errors[0], /PR GitHub/)
+    assert.match(result.errors[0], /GitHub PR/)
   }
   for (const patch of [
     { tag_name: 'V2.0.0' }, { draft: true }, { published_at: '2026-11-30T23:59:59Z' },
@@ -112,7 +112,7 @@ test('rejects different repositories, numbers, unmerged PRs, mismatched tags and
   ]) {
     const result = await read({ ...target, programId: '' }, { release: { ...release, ...patch } })
     assert.deepEqual(stages(result), ['code'])
-    assert.match(result.errors[0], /Rilis GitHub/)
+    assert.match(result.errors[0], /GitHub release/)
   }
 })
 
@@ -120,7 +120,7 @@ test('public prereleases remain explicitly marked', async () => {
   const result = await read({ ...target, pr: null, programId: '' }, { release: { ...release, prerelease: true } })
   assert.deepEqual(stages(result), ['release'])
   assert.equal(result.evidence[0].prerelease, true)
-  assert.match(result.evidence[0].title, /Prarilis/)
+  assert.match(result.evidence[0].title, /Pre-release/)
 })
 
 test('never checks signatures for a missing, non-executable or unverified account', async () => {
@@ -132,7 +132,7 @@ test('never checks signatures for a missing, non-executable or unverified accoun
     const result = await read({ announced, programId }, { getAccountInfo }, calls)
     assert.equal(calls.length, 1)
     assert.deepEqual(stages(result), [])
-    assert.match(result.errors[0], /Program Solana/)
+    assert.match(result.errors[0], /Solana program/)
     assert.ok(!result.errors[0].includes('private'))
   }
 })
@@ -145,7 +145,7 @@ test('a finalized dated success is required. An empty sample leaves mainnet evid
   for (const sample of [[], invalid]) {
     const result = await read({ announced, programId }, { getSignaturesForAddress: rpc(sample) })
     assert.deepEqual(stages(result), ['mainnet'])
-    assert.match(result.errors[0], /Aktivitas Solana/)
+    assert.match(result.errors[0], /Solana activity/)
   }
   const result = await read({ announced, programId }, { getSignaturesForAddress: rpc([...invalid, tx]) })
   assert.deepEqual(stages(result), ['mainnet', 'usage'])
@@ -165,8 +165,8 @@ test('network failures redact details, are isolated, and cap streamed response s
   assert.deepEqual(stages(result), ['mainnet'])
   assert.equal(result.errors.length, 3)
   assert.ok(result.errors.some(text => text.includes('2 MiB')))
-  assert.ok(result.errors.some(text => text.includes('tidak ditemukan')))
-  assert.ok(result.errors.some(text => text.includes('15 detik')))
+  assert.ok(result.errors.some(text => text.includes('No public record')))
+  assert.ok(result.errors.some(text => text.includes('15 seconds')))
   assert.ok(!JSON.stringify(result).includes('private'))
   const failed = await read(target, { pull: new Error('private'), release: new Response('private') })
   assert.deepEqual(stages(failed), ['mainnet', 'usage'])

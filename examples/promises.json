@@ -1,23 +1,23 @@
 [
   {
-    "id":"votor","project":"Solana","title":"Aktivasi Votor di mainnet","announced":"2025-07-25","target":"mainnet","due":"",
+    "id":"votor","project":"Solana","title":"Votor activation on mainnet","announced":"2025-07-25","target":"mainnet","due":"",
     "source":"https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md",
     "repo":"anza-xyz/agave","pr":15657,"tag":"v4.3.2","programId":"",
     "proofs":[
-      {"stage":"code","date":"2026-10-08","title":"PR pendukung Alpenglow digabung","detail":"PR #15657 mengubah waktu penyangga transaksi. Cakupannya hanya sebagian dari perubahan konsensus.","url":"https://github.com/anza-xyz/agave/pull/15657","kind":"reference"},
-      {"stage":"release","date":"2026-10-15","title":"Agave v4.3.2 dirilis","detail":"Catatan rilis menyertakan PR #15657.","url":"https://github.com/anza-xyz/agave/releases/tag/v4.3.2","kind":"reference"},
-      {"stage":"mainnet","date":"2026-10-21","title":"Votor aktif di epoch 1064","detail":"Solana Foundation mencatat aktivasi konsensus Alpenglow. Rotor dijadwalkan terpisah.","url":"https://solana.com/upgrades/alpenglow","kind":"reference"}
+      {"stage":"code","date":"2026-10-08","title":"Supporting PR for Alpenglow merged","detail":"PR #15657 changes how long transactions stay in the buffer. It covers one part of the consensus upgrade.","url":"https://github.com/anza-xyz/agave/pull/15657","kind":"reference"},
+      {"stage":"release","date":"2026-10-15","title":"Agave v4.3.2 released","detail":"The release notes list PR #15657.","url":"https://github.com/anza-xyz/agave/releases/tag/v4.3.2","kind":"reference"},
+      {"stage":"mainnet","date":"2026-10-21","title":"Votor went live in epoch 1064","detail":"The Solana Foundation confirmed that Alpenglow consensus went live. Rotor has a separate rollout.","url":"https://solana.com/upgrades/alpenglow","kind":"reference"}
     ]
   },
   {
-    "id":"rotor","project":"Solana","title":"Rotor menggantikan Turbine","announced":"2025-07-25","target":"mainnet","due":"",
+    "id":"rotor","project":"Solana","title":"Rotor to replace Turbine","announced":"2025-07-25","target":"mainnet","due":"",
     "source":"https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md",
-    "note":"Panduan Alpenglow masih memisahkan peluncuran Rotor dari aktivasi Votor. Tanggal mainnet belum diumumkan pada 16 Desember 2026.",
+    "note":"The Alpenglow guide treats Rotor and Votor as separate rollouts. As of December 16, 2026, Solana had yet to announce a mainnet date for Rotor.",
     "reference":"https://solana.com/upgrades/alpenglow","proofs":[]
   },
   {
-    "id":"post-quantum","project":"Solana","title":"Perlindungan aset pascakuantum","announced":"2026-12-03","target":"mainnet","due":"2027-03-31",
+    "id":"post-quantum","project":"Solana","title":"Post-quantum asset protection","announced":"2026-12-03","target":"mainnet","due":"2027-03-31",
     "source":"https://solana.com/news/solana-is-going-post-quantum",
-    "note":"Target waktu berlaku untuk perlindungan aset. Perubahan konsensus memiliki jadwal terpisah.","proofs":[]
+    "note":"The deadline covers asset protection. Consensus changes follow a separate schedule.","proofs":[]
   }
 ]

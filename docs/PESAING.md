@@ -1,60 +1,60 @@
-# Apa yang membuat orang membuka Nalar setiap hari?
+# Why would people open Nalar every day?
 
-**Riset produk, 16 Desember 2026** · [Contoh laporan](../examples/HARIAN.md) · [Simulasi 28 hari](../examples/REPLAY.md) · [Rancangan uji pengguna](UJI-PENGGUNA.md)
+**Product research, December 16, 2026** · [Sample report](../examples/HARIAN.md) · [28-day replay](../examples/REPLAY.md) · [User test plan](UJI-PENGGUNA.md)
 
-## Keputusan
+## Where to start
 
-Mulai dari penulis riset Solana dan admin komunitas Indonesia yang sudah menerbitkan pembaruan rutin. Tawarkan satu pekerjaan yang berulang sebelum mereka menekan tombol kirim.
+Start with Solana research writers and community managers in Indonesia who already publish regular updates. Help them answer one question before they hit send.
 
-> Dari tulisan saya kemarin, klaim mana yang masih bisa saya pertahankan hari ini? Kalau ada yang berubah, kalimat penggantinya apa dan mana buktinya?
+> Which of yesterday’s claims can I still stand behind today? If something changed, what should I write instead, and what evidence supports it?
 
-Hasil yang dicari adalah draf pendek yang bisa disalin, dua perhitungan yang dapat diperiksa, serta angka yang perlu diuji saat data berikutnya masuk. Pengguna yang hanya ingin mengecek harga sesekali punya alasan lebih lemah untuk kembali. Segmen awal ini hipotesis, dan belum ada wawancara dengan pengguna Indonesia.
+Give them a short draft they can copy, two calculations they can check, and a threshold to test when the next data arrives. Occasional price watchers have less reason to come back. This initial audience is a hypothesis. We haven’t interviewed Indonesian users yet.
 
-## Temuan yang mempersempit peluang
+## What competitors already cover
 
-Saya membandingkan dokumentasi publik, contoh laporan, catatan rilis dan proyek komunitas. Saya tidak menguji akun berbayar atau melakukan survei representatif. Sebuah fitur bisa tersedia lewat integrasi atau perintah khusus walaupun tidak ditemukan di dokumentasi.
+We reviewed public documentation, sample reports, release notes, and community projects. We did not test paid accounts or run a representative survey. Integrations or custom prompts may support features we couldn’t find in the documentation.
 
-| Pekerjaan pengguna | Bukti di Nansen | Bukti di Surf | Implikasi bagi Nalar |
+| User task | Nansen | Surf | Implication for Nalar |
 |---|---|---|---|
-| Memeriksa unggahan viral | [Pemeriksaan tautan X](https://academy.nansen.ai/changelog/see-a-thesis-on-x-verify-it-in-seconds) tersedia sejak 15 Okt 2026. | [Research](https://asksurf.ai/products) mencocokkan sumber pasar, berita, dan on-chain. [Contoh Solana](https://asksurf.ai/pulse/en/solana-frontier-traders-liquidity-capture) sudah mempertanyakan lonjakan adopsi. | Fitur tempel tautan saja mudah digantikan. |
-| Mendapat pembaruan pagi | [Nansen Pro](https://academy.nansen.ai/help/articles/9412804-nansen-pro) mendukung ringkasan harian khusus dan pembuatan alert. [Memori agen](https://academy.nansen.ai/changelog/nansen-agent-now-has-memory) menyimpan preferensi. | [Crypto Pulse](https://asksurf.ai/products) menyebut lebih dari 80 ringkasan AI sehari. [Studio](https://asksurf.ai/blog/en/introducing-surf-studio-and-agent-stack) mendukung laporan otomatis dan integrasi notifikasi. | Ringkasan terjadwal, bahasa lokal, dan Telegram berguna sebagai distribusi. Kemampuan itu sendiri lemah sebagai pembeda. |
-| Melihat apakah aktivitas bertahan | [Chain God Mode](https://academy.nansen.ai/help/articles/1025513-chain-god-mode-101) membahas alamat aktif dan biaya. [Laporan NEAR](https://nansen.ai/post/near-q3-2026-report) mengaitkan rilis dan penggunaan. | [Studi Pantera × Surf](https://agents.asksurf.ai/prediction-market/case-study) menampilkan kelompok wallet, retensi, dan pembaruan harian. | Metrik retensi dan pemisahan insentif dari aktivitas sudah dipakai kompetitor. |
-| Mengoreksi tulisan kemarin | [Nansen Pulse](https://github.com/eljunie1996-droid/nansen-pulse), proyek komunitas, menyimpan hipotesis aliran dana dan mengeceknya secara manual. [Then](https://github.com/winsznx/then) memeriksa klaim memakai label historis. | [Laporan awal Hylo](https://asksurf.ai/pulse/en/hylo-pause-hyusd-solana-venue-contagion) mencatat ketidakpastian awal. [CoinDesk](https://www.coindesk.com/business/2026/12/12/defi-protocol-collected-usd2-68-million-in-fees-as-a-hack-wiped-out-usd9-9-million-in-its-deposits) memuat bukti investigasi pada tanggal yang sama. Urutan jam publikasi belum dipastikan. | Celah yang perlu diuji ialah daftar kalimat milik pengguna yang terdampak, rekaman data lama, hitung ulang, lalu draf ralat untuk pembaca semula. Belum ditemukan bukti alur lengkap ini tersedia sebagai satu fitur siap pakai. |
+| Check a viral post | [X link verification](https://academy.nansen.ai/changelog/see-a-thesis-on-x-verify-it-in-seconds) has been available since October 15, 2026. | [Research](https://asksurf.ai/products) cross-checks market data, news, and onchain evidence. A [Solana briefing](https://asksurf.ai/pulse/en/solana-frontier-traders-liquidity-capture) already questioned an apparent surge in adoption. | Users can already paste a link elsewhere to check it. |
+| Get a morning briefing | [Nansen Pro](https://academy.nansen.ai/help/articles/9412804-nansen-pro) supports custom daily summaries and alerts. [Agent memory](https://academy.nansen.ai/changelog/nansen-agent-now-has-memory) stores preferences. | [Crypto Pulse](https://asksurf.ai/products) reports more than 80 AI briefings a day. [Studio](https://asksurf.ai/blog/en/introducing-surf-studio-and-agent-stack) supports automated reports and notification integrations. | Scheduled summaries, local languages, and Telegram help reach users. They offer little competitive advantage on their own. |
+| See whether activity lasts | [Chain God Mode](https://academy.nansen.ai/help/articles/1025513-chain-god-mode-101) covers active addresses and fees. A [NEAR report](https://nansen.ai/post/near-q3-2026-report) connects releases to usage. | The [Pantera × Surf case study](https://agents.asksurf.ai/prediction-market/case-study) shows wallet cohorts, retention, and daily updates. | Competitors already measure retention and examine how incentives affect activity. |
+| Correct yesterday’s post | [Nansen Pulse](https://github.com/eljunie1996-droid/nansen-pulse), a community project, stores hypotheses about fund flows for manual review. [Then](https://github.com/winsznx/then) checks claims against historical labels. | [Surf’s initial Hylo report](https://asksurf.ai/pulse/en/hylo-pause-hyusd-solana-venue-contagion) documented early uncertainty. [CoinDesk](https://www.coindesk.com/business/2026/12/12/defi-protocol-collected-usd2-68-million-in-fees-as-a-hack-wiped-out-usd9-9-million-in-its-deposits) published investigative findings the same day. We couldn’t confirm which appeared first. | Test whether writers want a tool that identifies affected sentences, preserves the original data, reruns the numbers, and drafts a correction for the original audience. We found no evidence of a single ready-to-use feature covering all four steps. |
 
-**Batas teknis spesifik.** Dokumentasi Surf mencantumkan Solana pada [data pemegang token](https://platform.asksurf.ai/docs/data-api/token/holders). Solana belum tercantum pada daftar jaringan untuk [swap DEX](https://platform.asksurf.ai/docs/data-api/token/dex-trades) dan [pencarian transaksi menurut hash](https://platform.asksurf.ai/docs/data-api/onchain/tx) yang diperiksa. Batas ini hanya berlaku pada endpoint tersebut. Akses transaksi Solana langsung perlu diuji sebelum menjanjikan bukti hingga tingkat transaksi.
+**One technical constraint worth testing.** Surf lists Solana in its [token holder documentation](https://platform.asksurf.ai/docs/data-api/token/holders). The network lists we checked for [DEX swaps](https://platform.asksurf.ai/docs/data-api/token/dex-trades) and [transaction lookup by hash](https://platform.asksurf.ai/docs/data-api/onchain/tx) omit Solana. This finding applies only to those endpoints. Test direct access to Solana transactions before promising transaction-level evidence.
 
-## Pesaing yang lebih dekat dari dugaan
+## Closer competitors than expected
 
-- [NOP Intel](https://nopintel.com/crypto-token-watchlist-alerts) sudah menawarkan penyimpanan kondisi awal, jurnal keputusan dan peringatan ketika bukti berubah.
-- [CryptoDetective](https://cryptodetective.ai/) sudah mengiklankan pemantauan proyek dan konteks perubahan terhadap hipotesis awal.
-- [RWA Sonar](https://rwasonar.com/watch.html) memeriksa dokumen penerbit dan data on-chain. Produk ini membedakan kegagalan mengambil data dari kondisi tanpa perubahan.
-- [Open Ledger Crypto](https://www.openledgercrypto.com/call-ledger) menilai ulang prediksi arah harga setelah 24 jam.
+- [NOP Intel](https://nopintel.com/crypto-token-watchlist-alerts) saves a baseline, keeps a decision journal, and sends alerts when evidence changes.
+- [CryptoDetective](https://cryptodetective.ai/) advertises project monitoring and explains changes in the context of the original hypothesis.
+- [RWA Sonar](https://rwasonar.com/watch.html) checks issuer documents and onchain data. It distinguishes failed data retrieval from a successful check that found no change.
+- [Open Ledger Crypto](https://www.openledgercrypto.com/call-ledger) revisits price direction forecasts after 24 hours.
 
-Karena itu, janji yang lebih tajam adalah **memeriksa ulang klaim pertumbuhan penggunaan produk Solana sebelum diterbitkan ulang**. Keunggulan jangka panjang baru mungkin terbentuk bila pengguna menyimpan klaim mereka, memperbaiki definisi metrik, dan menandai peringatan yang benar-benar mengubah tulisan. Akses ke data publik saja mudah ditiru.
+Nalar’s narrower opportunity is to **recheck claims about growth in Solana product usage before writers repeat them**. A lasting advantage could emerge if users save their claims, refine metric definitions, and mark which alerts actually changed their writing. Access to public data alone is easy to replicate.
 
-## Seberapa kuat sinyal kebutuhan?
+## How strong is the evidence of demand?
 
-Dua komentar pada [diskusi CryptoMarkets](https://www.reddit.com/r/CryptoMarkets/comments/1xzaldm/is_there_any_website_which_compiles_all_relevant/) meminta penjelasan singkat tentang perubahan dan penggabungan berita yang menyalin sumber sama. [Diskusi CoinMarketCap](https://www.reddit.com/r/CoinMarketCap/comments/1ygcntp/diamond_notifications/) menunjukkan bahwa notifikasi promosi berulang membuat seorang pengguna menonaktifkan semuanya. Keluhan ini bersifat perorangan dan berasal dari produk lain. [Satu kompetisi kecil di make.fun](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f) meminta alur otomatis untuk riset harian Solana. Hadiah US$2 hanya memberi sinyal minat awal.
+Two comments in a [CryptoMarkets discussion](https://www.reddit.com/r/CryptoMarkets/comments/1xzaldm/is_there_any_website_which_compiles_all_relevant/) asked for short explanations of what changed and a way to group stories that copy the same source. In a [CoinMarketCap discussion](https://www.reddit.com/r/CoinMarketCap/comments/1ygcntp/diamond_notifications/), one user said repeated promotions led them to disable all notifications. These are individual experiences with other products. A [small make.fun contest](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f) asked for an automated daily Solana research workflow. Its US$2 prize offers only a weak signal of interest.
 
-Belum ada bukti pengguna Nansen atau Surf akan berpindah, bahwa mereka membenci alert, atau bahwa mereka akan membayar Nalar. Uji yang tepat harus membandingkan waktu dan kualitas tulisan dengan alat yang sudah mereka pakai.
+We have no evidence that Nansen or Surf users would switch, dislike alerts in general, or pay for Nalar. Compare writing time and quality against the tools they already use.
 
-## Menguji hipotesis dengan data asli
+## Testing the hypothesis with real data
 
-Dua kasus dipilih karena menjanjikan, lalu Orca dan Raydium ditambahkan untuk melihat apakah uji selalu membalik arah. Data diambil 16 Desember 2026. Semua pembanding di bawah berakhir 15 Desember UTC dan bisa diulang dari [salinan lokal](../examples/observations.json).
+We selected two promising cases, then added Orca and Raydium to see whether the test always reversed the trend. We collected the data on December 16, 2026. All comparisons end on December 15 UTC and can be reproduced from the [local snapshot](../examples/observations.json).
 
-| Proyek | Perubahan total | Setelah pengecualian | Kalimat yang bisa dipertahankan |
+| Project | Overall change | After exclusion | What the evidence supports |
 |---|---:|---:|---|
-| [AgenC](https://api.agenc.ag/api/settlements?limit=500) | +79,3% | −82,4% | Satu alamat pembuat menyumbang 90,2% nilai terbaru. Belum ada bukti permintaan meluas. |
-| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees) | +2.792,1% | −68,5% | Satu hari menyumbang 99,2% biaya mingguan. Data perlu dibaca bersama kabar insiden. |
-| [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees) | −56,6% | −62,4% | Penurunan tetap terlihat setelah hari puncak dipisahkan. |
-| [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | −34,4% | −35,3% | Hasil relatif stabil terhadap uji hari puncak ini. |
+| [AgenC](https://api.agenc.ag/api/settlements?limit=500) | +79.3% | −82.4% | One creator address accounted for 90.2% of the latest total. Broader demand remains unproven. |
+| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees) | +2,792.1% | −68.5% | One day accounted for 99.2% of weekly fees. Read the figures alongside reports of the incident. |
+| [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees) | −56.6% | −62.4% | The decline persisted after removing the peak day. |
+| [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | −34.4% | −35.3% | Removing the peak day had little effect on the result. |
 
-Pada AgenC, kami mengeluarkan alamat dengan nilai penyelesaian terbesar periode terbaru dari kedua periode 30 hari. Pada tiga protokol lainnya, kami mengeluarkan hari puncak periode 7 hari terbaru dan hari yang sama seminggu sebelumnya. [Rincian perhitungan](METODE.md) menjelaskan potensi bias. Perubahan setelah pengecualian menguji ketergantungan pada satu komponen. Itu tidak membuktikan manipulasi, menghitung aktivitas organik, atau mengukur jumlah orang.
+For AgenC, we identified the creator address with the highest settlement value in the latest 30 days and excluded it from both 30-day periods. For the other three protocols, we removed the peak day in the latest seven days and the same weekday a week earlier. The [methodology](METODE.md) explains potential biases. This test measures how much the result depends on one component. It cannot prove manipulation, quantify organic activity, or count people.
 
-## Kejutan dari simulasi
+## What surprised us in the replay
 
-[Hasil 18 November–15 Desember](../examples/REPLAY.md) menunjukkan 27 pergantian label dari 112 pemeriksaan, tetapi hanya 5 pemeriksaan masuk prioritas pada **4 dari 28 hari**. Empat proyek ini terlalu sedikit untuk menyimpulkan pola universal. Hasilnya cukup untuk menantang gagasan bahwa notifikasi saja akan membuat orang kembali setiap hari.
+The [November 18–December 15 replay](../examples/REPLAY.md) recorded 27 status changes across 112 checks. Only five checks warranted review, spread over **4 of 28 days**. Four projects are too few to generalize from. Even so, the result challenges the idea that notifications alone will bring people back every day.
 
-Percobaan pertama untuk 2–15 Desember melewatkan lonjakan Hylo tanggal 11 karena penurunan setelah pengecualian baru 6,3%. Setelah melihat hasilnya, kami menambahkan aturan konsentrasi ekstrem. Dalam rentang itu prioritas bertambah dari 3 menjadi 4. Pengecekan mundur 18 November–1 Desember memberi 1 prioritas. Jendela data beririsan dan aturan ikut disusun dari contoh, sehingga pengujian berikutnya perlu memakai data yang benar-benar baru.
+The initial December 2–15 test missed Hylo’s December 11 spike because the decline after exclusion was only 6.3%. After seeing that result, we added a rule for extreme concentration. The number of flagged checks in that period rose from three to four. Replaying November 18–December 1 yielded one flag. The windows overlap, and we used the sample to develop the rule. The next test needs fresh data.
 
-**Pilihan produk.** Pisahkan dua kebutuhan. Orang yang menerbitkan riset setiap hari mendapat pemeriksaan terhadap tulisan sebelumnya dan draf siap sunting. Orang yang sekadar mengikuti proyek mendapat pembaruan ketika bukti material berubah. Ukur berapa kali draf dipakai atau klaim direvisi. Bila manfaatnya hanya muncul mingguan, ubah ritme layanan.
+**Product decision.** Give daily publishers a review of their previous writing and a draft they can edit. Give project followers updates when the evidence changes materially. Measure how often users adopt a draft or revise a claim. If the benefit turns out to be weekly, adjust the schedule.

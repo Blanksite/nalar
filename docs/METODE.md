@@ -1,46 +1,46 @@
-# Bagaimana Nalar menghitung perubahan
+# How Nalar measures change
 
-Aturan versi 1 · [Kode perhitungan](../src/checks.mjs) · [Penyaring prioritas](../src/report.mjs) · [Pengumpul data](../src/sources.mjs)
+Rules v1 · [Calculations](../src/checks.mjs) · [Priority rules](../src/report.mjs) · [Data collection](../src/sources.mjs)
 
-## 1. Waktu dan cakupan
+## 1. Timing and coverage
 
-Setiap pemeriksaan menggunakan hari kalender UTC terakhir yang sudah usai. Pergantian hari terjadi pukul 07.00 WIB. Sumber bisa terlambat diperbarui. Nalar membedakan hari pengukuran dan waktu pengambilan. Nilai yang tersedia bisa direvisi oleh penyedia.
+Each check uses the last complete UTC calendar day. Midnight UTC is 07:00 in Jakarta. Sources may update late or revise published values. Nalar records the observation period and retrieval time separately.
 
-- **AgenC**. Ambil hingga 500 penyelesaian terbaru dari [indeks publik](https://api.agenc.ag/api/settlements?limit=500). [Dokumentasi AgenC](https://agenc.ag/docs/api) menjelaskan mode terindeks dan keterbatasan data aktivitas internal. Gunakan hanya transaksi dengan rewardMint kosong dalam bentuk null dan sumber indexed. Tentukan cakupan dari halaman mentah sebelum menyaring token. Bila halaman penuh, abaikan hari tertua yang mungkin terpotong. Dua periode memerlukan 60 hari penuh. Rekaman identik dihitung satu kali, konflik ID atau tanda tangan menahan penilaian. Nilai dijumlahkan dalam lamport sebelum konversi ke SOL. Hari kosong di dalam cakupan indeks dianggap tidak ada penyelesaian tercatat. Gangguan pengindeksan masih mungkin terjadi.
-- **DefiLlama**. Ambil [biaya harian](https://github.com/DefiLlama/api-docs/blob/main/llms-free.txt) untuk [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees), [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees) dan [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees). Jumlahkan hanya komponen Solana di totalDataChartBreakdown. Periode 14 hari yang berlubang menghasilkan status belum lengkap. Nilai nol eksplisit tetap sah.
-- Pengumpul membatasi setiap respons sampai 8 MiB dan 15 detik tanpa pengalihan URL. Maksimal 90 hari disimpan. Mode langsung mengakses keempat sumber publik sekali per eksekusi. Argumen proyek menyaring laporan.
+- **AgenC** returns up to 500 recent settlements from its [public index](https://api.agenc.ag/api/settlements?limit=500). The [AgenC API documentation](https://agenc.ag/docs/api) describes indexed mode and limits on internal activity data. Use only indexed transactions where `rewardMint` is null. Determine coverage from the raw page before filtering by token. If the page is full, discard its potentially truncated oldest day. Two periods require 60 complete days. Count identical records once and withhold judgment on conflicting IDs or signatures. Sum lamports before converting to SOL. An empty day inside the index coverage counts as zero recorded settlements. Indexing gaps remain possible.
+- **DefiLlama** provides [daily fees](https://github.com/DefiLlama/api-docs/blob/main/llms-free.txt) for [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees), [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees), and [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees). Sum only Solana components in `totalDataChartBreakdown`. Any missing day in a 14-day window makes coverage incomplete. An explicit zero is valid.
+- The collector limits each response to 8 MiB and 15 seconds, rejects redirects, and retains up to 90 days. A live run queries each of the four public sources once. Project arguments filter the resulting report.
 
-## 2. Dua uji sederhana
+## 2. Two checks for concentration
 
-Perubahan persen = 100 × (nilai baru − nilai lama) ÷ nilai lama. Jika pembanding nol, persentase tidak tersedia. Angka di laporan dibulatkan.
+Percentage change = 100 × (current value − previous value) ÷ previous value. The percentage is undefined when the previous value is zero. Reports round displayed figures.
 
-**AgenC, 30 hari lawan 30 hari.** Temukan alamat pembuat yang menyumbang nilai tugas terbesar pada periode baru, lalu hitung kedua periode tanpa alamat yang sama. Jika nilainya seri, pilih pengenal pertama menurut urutan leksikografis. Alamat berulang adalah irisan kedua kelompok pembuat tugas. Mereka dapat memiliki beberapa alamat, dan pekerjaan internal dapat ikut terhitung. Uji ini tidak menilai reputasi pembuat atau kualitas pekerja.
+**AgenC over consecutive 30-day periods.** Find the creator address contributing the most task value in the latest period. Recalculate both periods without that address. Break ties by choosing the lexicographically first identifier. Returning addresses are those in both sets of task creators. A creator may use several addresses, and the data may include internal work. The check does not assess creator reputation or worker quality.
 
-**Biaya, 7 hari lawan 7 hari.** Temukan hari dengan biaya paling tinggi di minggu terbaru. Jika seri, pilih hari pertama. Hitung ulang setelah mengeluarkan hari itu di minggu baru dan hari yang sama tujuh hari sebelumnya di minggu lama. Dengan begitu, kedua sisi memuat enam hari yang sama dalam sepekan. Memilih puncak dari periode terbaru memberi bias ke arah pelemahan. Hasilnya hanya mengukur seberapa peka kesimpulan pada pilihan itu. Mengeluarkan satu hari juga menghapus aktivitas yang sah.
+**Protocol fees over consecutive weeks.** Find the highest-fee day of the latest week, choosing the earliest day in a tie. Exclude that day and the same weekday seven days earlier. Both periods now contain the same six weekdays. Choosing the peak from the latest period biases the result toward a weaker trend. This test measures how sensitive the conclusion is to that choice. Removing a day also removes legitimate activity.
 
-## 3. Apa yang berubah sejak kemarin?
+## 3. What changed since yesterday?
 
-Jika nilai sebelum dan sesudah uji bergerak berlawanan, arah berbalik. Bila tidak, perubahan awal di bawah 10% dianggap kecil. Jika hanya perubahan setelah uji yang di bawah 10%, sinyal melemah. Selain itu arahnya bertahan. Status ini memakai besaran absolut.
+The daily brief flags a reversal if the original and adjusted changes have opposite signs. Otherwise, an original change below 10% counts as small. A change that drops below 10% only after adjustment signals a weaker trend. In all other measurable cases the direction holds. Thresholds use absolute magnitudes. The dashboard’s [Reality Check](FITUR.md) adds a separate test of how widely the trend appears.
 
-Laporan menyorot perubahan berikut.
+The brief highlights four types of changes.
 
-1. Arah berbalik dengan besaran minimal 10% di kedua sisi, kondisi tersebut berakhir, atau arah pembalikan berganti.
-2. Kenaikan yang bertahan langsung menjadi penurunan yang bertahan, atau sebaliknya.
-3. Hari pertama saat kenaikan mencapai 100% dan satu komponen menyumbang sedikitnya 90% dari nilai terbaru. Aturan ini ditambahkan setelah melihat Hylo. Hasil sebelum perubahan tetap dihitung dalam simulasi.
-4. Perubahan masukan yang memengaruhi angka atau komponen yang disimpan untuk akhir periode yang sama dan versi metode yang cocok. Nalar membandingkan catatan lokal terakhir yang berhasil untuk hari evaluasi sekarang atau kemarin. Ia tidak memindai ulang seluruh arsip.
+1. A reversal with both magnitudes at least 10% begins, ends, or changes direction.
+2. An increase that survives adjustment changes directly to a decrease that survives adjustment, or vice versa.
+3. Growth first reaches 100% or more while one component accounts for at least 90% of the latest value. We added this rule after observing Hylo. The replay also calculates results under the earlier rules.
+4. Revised inputs change saved figures or components for the same end date and a compatible method version. Nalar checks the latest successful local record for the current or previous evaluation day. It does not rescan the full archive.
 
-Tidak ada peringatan eksternal yang dikirim. Label prioritas muncul di Markdown. Simulasi menghitung ulang hari lampau memakai satu set data. Simulasi tidak dapat mereproduksi revisi dari penyedia tanpa arsip yang diambil saat itu.
+Priority findings appear in Markdown. Nalar sends no external alerts. The replay recalculates past dates using a single snapshot. Reproducing a provider revision requires an archive collected at the time.
 
-## 4. Angka pemeriksaan berikutnya
+## 4. The next threshold
 
-Geser kedua jendela satu hari. Periode pembanding berikutnya sudah lengkap hari ini. Dari periode baru, semua hari kecuali hari berikutnya sudah diketahui.
+Move both windows forward one day. The next comparison period is already complete. In the new current period, only tomorrow’s value is unknown.
 
-**Minimum besok = maksimum dari 0 dan selisih antara pembanding berikutnya dan nilai yang masih masuk setelah jendela bergeser.**
+**Tomorrow’s minimum = max(0, next comparison total − value carried into the new window).**
 
-Contoh Orca per 15 Desember 2026. Pembanding berikutnya US$1.784.019. Enam hari yang masih masuk menyumbang US$611.301. Agar nilai tujuh hari setidaknya sama dengan periode sebelumnya, biaya tanggal 16 perlu mencapai US$1.172.718. Ini batas aritmetika. Sama sekali tidak ada perkiraan bahwa angka itu akan tercapai. Bila pemasukan hari berikutnya nol pun sudah cukup, laporan menulis “Sudah tercakup”.
+For Orca on December 15, 2026, the next comparison total was $1,784,019. The six days remaining in the new period contributed $611,301. Fees on December 16 would need to reach $1,172,718 for the seven-day total to match the previous period. This arithmetic threshold says nothing about the likelihood of reaching it. If tomorrow’s value can be zero, the report says “Already covered.”
 
-Saat pemeriksaan berikutnya dijalankan di mesin yang sama, Nalar memakai ambang dari arsip terakhir untuk tanggal sebelumnya jika tersedia. Selebihnya ia menandai perhitungan sebagai rekonstruksi. Catatan berada di folder lokal .nalar/history dan dapat diedit pemilik perangkat. Arsip ini tidak ditandatangani.
+On the next check on the same computer, Nalar uses the last saved threshold for the preceding date if available. Otherwise it labels the threshold as reconstructed. Records in `.nalar/history/` are unsigned and editable by the device owner.
 
-## 5. Batas interpretasi
+## 5. Limits of interpretation
 
-Nilai penyelesaian tugas dan biaya protokol berbeda satuan serta makna. Tidak ada skor gabungan. Nalar belum mengukur manusia unik, menyaring semua aktivitas bot, mencocokkan transaksi dengan insiden, memverifikasi penggunaan produk per fitur, atau membuktikan sebab-akibat. Pemeriksaan yang meragukan harus ditelusuri sampai sumber asli sebelum diterbitkan.
+Task settlement values and protocol fees have different units and meanings. Nalar keeps them separate. It cannot count unique people, filter all bot activity, connect transactions to incidents, verify feature usage automatically, or establish causality. Trace uncertain findings back to the original source before publishing.

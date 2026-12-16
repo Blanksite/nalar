@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { formatDay } from './checks.mjs'
 
 const DAY = 86_400
 const LIMIT = 500
@@ -16,20 +17,20 @@ async function readJSON(url, fetchImpl) {
   })
   if (!response.ok || !response.body) {
     await response.body?.cancel()
-    throw new SourceError('respons HTTP ' + response.status + ' gagal atau kosong')
+    throw new SourceError('the request failed or returned no data (HTTP ' + response.status + ')')
   }
   // Count decoded bytes too. Content-Length may refer to a compressed response.
   const chunks = []
   let size = 0
   for await (const bytes of response.body) {
     size += bytes.byteLength
-    if (size > MAX_BYTES) throw new SourceError('ukuran respons melebihi 8 MiB')
+    if (size > MAX_BYTES) throw new SourceError('the response exceeded 8 MiB')
     chunks.push(bytes)
   }
   try {
     return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, size)))
   } catch {
-    throw new SourceError('respons bukan JSON yang valid')
+    throw new SourceError('the response contained invalid JSON')
   }
 }
 
@@ -39,35 +40,35 @@ const isRecord = value => value !== null && typeof value === 'object' && !Array.
 
 function dayOf(seconds) {
   if (!Number.isSafeInteger(seconds) || seconds < 0 || seconds > 9_999_999_999) {
-    throw new SourceError('waktu pencatatan harus berupa detik Unix')
+    throw new SourceError('timestamps must be in Unix seconds')
   }
   return Math.floor(seconds / DAY) * DAY
 }
 
 function feesFor(data, name, { start, end }) {
   if (data?.name !== name || !Array.isArray(data.totalDataChartBreakdown)) {
-    throw new SourceError('nama protokol atau format rincian biaya tidak sesuai')
+    throw new SourceError('unexpected protocol name or fee breakdown')
   }
   const daily = new Map()
   for (const entry of data.totalDataChartBreakdown) {
-    if (!Array.isArray(entry)) throw new SourceError('baris biaya tidak valid')
+    if (!Array.isArray(entry)) throw new SourceError('invalid fee record')
     const [timestamp, chains] = entry
     const day = dayOf(timestamp)
     if (day < start || day >= end || chains?.Solana == null) continue
-    if (!isRecord(chains.Solana)) throw new SourceError('format biaya Solana tidak valid')
+    if (!isRecord(chains.Solana)) throw new SourceError('invalid Solana fee format')
     const components = Object.values(chains.Solana)
     if (!components.length) continue
     const date = dateOf(day)
     if (components.some(n => !Number.isFinite(n) || n < 0)) {
-      throw new SourceError('nilai biaya Solana tidak valid pada ' + date)
+      throw new SourceError('invalid Solana fee amount for ' + formatDay(date))
     }
     const usd = components.reduce((sum, n) => sum + n, 0)
-    if (!Number.isFinite(usd)) throw new SourceError('total biaya terlalu besar pada ' + date)
-    if (daily.has(date) && daily.get(date) !== usd) throw new SourceError('total biaya berbeda pada ' + date)
+    if (!Number.isFinite(usd)) throw new SourceError('fee total exceeds the numeric limit for ' + formatDay(date))
+    if (daily.has(date) && daily.get(date) !== usd) throw new SourceError('conflicting fee totals for ' + formatDay(date))
     daily.set(date, usd)
   }
   // A date with no Solana breakdown is unknown, not a zero-fee day.
-  if (!daily.size) throw new SourceError('tidak ada rincian biaya Solana dalam 90 hari penuh terakhir')
+  if (!daily.size) throw new SourceError('no Solana fee breakdown for the last 90 full days')
   return [...daily].map(([date, usd]) => ({ date, usd })).sort(byDate)
 }
 
@@ -75,7 +76,7 @@ const isIdentifier = value => typeof value === 'string' && value.length <= 128 &
 
 function settlementsFor(data, { start, end }) {
   if (data?.source !== 'indexed' || !Array.isArray(data.items)) {
-    throw new SourceError('daftar penyelesaian terindeks tidak tersedia')
+    throw new SourceError('indexed settlements are unavailable')
   }
   const days = data.items.map(item => dayOf(item?.settledAtUnix))
   // The newest LIMIT records can cut through the oldest UTC day. Determine
@@ -95,13 +96,13 @@ function settlementsFor(data, { start, end }) {
     if (rewardMint !== null || ![pda, creator, settleSignature].every(isIdentifier) ||
         typeof lamports !== 'string' || !/^(0|[1-9]\d{0,19})$/.test(lamports) ||
         BigInt(lamports) > 18_446_744_073_709_551_615n) {
-      throw new SourceError('data penyelesaian SOL tidak valid pada ' + dateOf(day))
+      throw new SourceError('invalid SOL settlement data for ' + formatDay(dateOf(day)))
     }
     const previous = byTask.get(pda) ?? bySignature.get(settleSignature)
     if (previous) {
       if (previous.pda !== pda || previous.settleSignature !== settleSignature ||
           previous.creator !== creator || previous.lamports !== lamports || previous.settledAtUnix !== item.settledAtUnix) {
-        throw new SourceError('catatan penyelesaian ganda memiliki data berbeda')
+        throw new SourceError('duplicate settlement records contain conflicting data')
       }
       continue
     }
@@ -129,9 +130,9 @@ export async function collect({ fetchImpl = fetch, now = new Date() } = {}) {
     const name = protocols[i] ?? 'AgenC'
     if (response.status === 'rejected') {
       const error = response.reason
-      let reason = 'koneksi gagal'
+      let reason = 'connection failed'
       if (error instanceof SourceError) reason = error.message
-      if (error?.name === 'TimeoutError') reason = 'batas waktu 15 detik terlampaui'
+      if (error?.name === 'TimeoutError') reason = 'the request timed out after 15 seconds'
       result.errors.push(name + ' — ' + reason + '.')
     } else if (name === 'AgenC') {
       result.agenc = response.value

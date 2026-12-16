@@ -3,12 +3,65 @@ import { mkdir, readFile, writeFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isIP } from 'node:net'
 import examples from '../examples/promises.json' with { type: 'json' }
-import { inspectEvidence, validateTargets } from './evidence.mjs'
+import { displayInspection, inspectEvidence, validateTargets } from './evidence.mjs'
 
-export const stages = { code: 'PR digabung', release: 'Rilis', mainnet: 'Mainnet', usage: 'Penggunaan fitur' }
+export const stages = { code: 'PR merged', release: 'Release', mainnet: 'Mainnet', usage: 'Feature usage' }
+
+// Stored samples are copies. Only localize exact former defaults for display.
+// Custom titles, manual evidence and the archive on disk stay untouched.
+const formerSamples = {
+  votor: {
+    title: 'Aktivasi Votor di mainnet',
+    code: ['PR pendukung Alpenglow digabung', 'PR #15657 mengubah waktu penyangga transaksi. Cakupannya hanya sebagian dari perubahan konsensus.'],
+    release: ['Agave v4.3.2 dirilis', 'Catatan rilis menyertakan PR #15657.'],
+    mainnet: ['Votor aktif di epoch 1064', 'Solana Foundation mencatat aktivasi konsensus Alpenglow. Rotor dijadwalkan terpisah.'],
+  },
+  rotor: {
+    title: 'Rotor menggantikan Turbine',
+    note: 'Panduan Alpenglow masih memisahkan peluncuran Rotor dari aktivasi Votor. Tanggal mainnet belum diumumkan pada 16 Desember 2026.',
+  },
+  'post-quantum': {
+    title: 'Perlindungan aset pascakuantum',
+    note: 'Target waktu berlaku untuk perlindungan aset. Perubahan konsensus memiliki jadwal terpisah.',
+  },
+}
+
+function displaySample(item) {
+  if (item.sample !== true) return item
+  const original = formerSamples[item.id]
+  const current = examples.find(p => p.id === item.id && p.source === item.source)
+  if (!original || !current) return item
+  const copy = { ...item }
+  if (item.title === original.title) copy.title = current.title
+  if (original.note && item.note === original.note) copy.note = current.note
+  copy.proofs = item.proofs.map(proof => {
+    if (proof.kind !== 'reference') return proof
+    const old = original[proof.stage]
+    const example = current.proofs.find(p => p.stage === proof.stage && p.url === proof.url)
+    if (!old || !example) return proof
+    return { ...proof, title: proof.title === old[0] ? example.title : proof.title,
+      detail: proof.detail === old[1] ? example.detail : proof.detail }
+  })
+  return copy
+}
+
+function checkSummary(found, issues) {
+  return `Check complete · ${found} new finding${found === 1 ? '' : 's'}, ${issues} issue${issues === 1 ? '' : 's'}.`
+}
+
+function historyMessage(message) {
+  if (message === 'Diarsipkan.') return 'Archived.'
+  if (message === 'Dipantau kembali.') return 'Monitoring resumed.'
+  if (message === 'Sumber pemantauan diperbarui.') return 'Monitoring sources updated.'
+  if (typeof message !== 'string') return message
+  const check = message.match(/^Pemeriksaan selesai · (\d+) temuan baru, (\d+) kendala\.$/)
+  if (check) return checkSummary(Number(check[1]), Number(check[2]))
+  return message.replace(/^Bukti dicatat · /, 'Evidence added · ').replace(/^Bukti ditarik · /, 'Evidence withdrawn · ')
+}
+
 const text = (v, n, label) => {
   if (typeof v !== 'string' || !v.trim() || v.length > n || /[\u0000-\u001f]/.test(v)) {
-    throw new Error(`${label} harus diisi, maksimal ${n} karakter dalam satu baris.`)
+    throw new Error(`${label} is required. Use a single line of up to ${n} characters.`)
   }
   return v.trim()
 }
@@ -16,21 +69,21 @@ function link(v) {
   const url = URL.parse(text(v, 1500, 'URL'))
   const host = url?.hostname.replace(/\.$/,'') ?? ''
   if (!url || url.protocol !== 'https:' || url.username || url.password || !host.includes('.') ||
-      isIP(host) || host.startsWith('[') || /\.(localhost|local|internal)$/.test(host)) throw new Error('Gunakan tautan HTTPS publik tanpa kredensial.')
+      isIP(host) || host.startsWith('[') || /\.(localhost|local|internal)$/.test(host)) throw new Error('Enter a public HTTPS link without a username or password.')
   return url.href
 }
 function date(v) {
   if (typeof v !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(v) || !Number.isFinite(Date.parse(v)) ||
-      new Date(v).toISOString().slice(0,10) !== v) throw new Error('Periksa tanggal yang dipilih.')
+      new Date(v).toISOString().slice(0,10) !== v) throw new Error('Enter a valid date in YYYY-MM-DD format.')
   return v
 }
 function stage(v) {
-  if (typeof v !== 'string' || !Object.hasOwn(stages, v)) throw new Error('Tahap bukti tidak dikenal.')
+  if (typeof v !== 'string' || !Object.hasOwn(stages, v)) throw new Error('Choose a valid evidence stage.')
   return v
 }
 function targets(v) {
   if (v.pr != null && v.pr !== '' && !(Number.isSafeInteger(v.pr) ||
-      (typeof v.pr === 'string' && /^[1-9]\d*$/.test(v.pr)))) throw new Error('Nomor PR harus berupa bilangan bulat positif.')
+      (typeof v.pr === 'string' && /^[1-9]\d*$/.test(v.pr)))) throw new Error('Enter a positive whole number for the PR.')
   const result = { repo: v.repo ?? '', pr: v.pr == null || v.pr === '' ? null : Number(v.pr),
     tag: v.tag ?? '', programId: v.programId ?? '' }
   validateTargets({ ...result, announced: v.announced })
@@ -39,18 +92,20 @@ function targets(v) {
 export function createPromise(input, today) {
   const announced = date(input.announced)
   const due = input.due ? date(input.due) : ''
-  if (announced > today) throw new Error('Tanggal pengumuman tidak boleh di masa depan.')
-  if (due && due < announced) throw new Error('Target waktu mendahului tanggal pengumuman.')
-  return { id: randomUUID(), project: text(input.project, 60, 'Proyek'), title: text(input.title, 180, 'Janji'),
+  if (announced > today) throw new Error('The announcement date cannot be in the future.')
+  if (due && due < announced) throw new Error('The deadline cannot be earlier than the announcement.')
+  return { id: randomUUID(), project: text(input.project, 60, 'Project'), title: text(input.title, 180, 'Promise'),
     source: link(input.source), announced, due, target: stage(input.target), ...targets(input),
     proofs: [], observations: [], history: [], archived:false }
 }
 export function viewPromise(item, today) {
   const proof = item.proofs.filter(p=>p.stage===item.target && !p.withdrawn).sort((a,b)=>a.date.localeCompare(b.date))[0]
   const late = Boolean(item.due && (proof?.date ?? today) > item.due)
-  const status = proof ? (late ? 'Bukti setelah target' : 'Ada bukti target') :
-    late ? 'Target terlewat' : item.due === today ? 'Target hari ini' : 'Dalam pantauan'
-  return { ...item, status, late, supported:Boolean(proof), canInspect:Boolean(item.pr || item.tag || item.programId) }
+  const status = proof ? (late ? 'Evidence after deadline' : 'Evidence recorded') :
+    late ? 'Overdue' : item.due === today ? 'Due today' : 'Monitoring'
+  const view = displayInspection(displaySample(item))
+  if (item.history) view.history = item.history.map(h => ({ ...h, message: historyMessage(h.message) }))
+  return { ...view, status, late, supported:Boolean(proof), canInspect:Boolean(item.pr || item.tag || item.programId) }
 }
 
 // A matched API object is a lead. Even a successful transaction does not prove
@@ -62,24 +117,24 @@ export async function updatePromise(item, action, input, {now=new Date(), inspec
   const log = message => {p.history = [{at, message}, ...p.history]}
   if (action === 'proof') {
     const when = date(input.date)
-    if (when < p.announced || when > current) throw new Error('Bukti harus bertanggal sejak pengumuman hingga hari ini.')
+    if (when < p.announced || when > current) throw new Error('Choose an evidence date between the announcement and today, inclusive.')
     const proof = { id:randomUUID(), stage:stage(input.stage), url:link(input.url), date:when,
-      title:text(input.title,180,'Judul bukti'), detail:text(input.detail,600,'Penjelasan'),kind:'manual' }
-    if (p.proofs.some(x=>!x.withdrawn && x.url===proof.url && x.stage===proof.stage && x.date===when)) throw new Error('Bukti ini sudah tercatat.')
+      title:text(input.title,180,'Evidence title'), detail:text(input.detail,600,'Explanation'),kind:'manual' }
+    if (p.proofs.some(x=>!x.withdrawn && x.url===proof.url && x.stage===proof.stage && x.date===when)) throw new Error('This evidence is already on file.')
     p.proofs.push(proof)
-    log('Bukti dicatat · ' + proof.title)
+    log('Evidence added · ' + proof.title)
   } else if (action === 'withdraw') {
     const proof = p.proofs.find(x=>x.id===input.proofId && x.kind==='manual' && !x.withdrawn)
-    if (!proof) throw new Error('Bukti aktif tidak ditemukan.')
+    if (!proof) throw new Error('No active evidence matches this ID.')
     proof.withdrawn = at
-    log('Bukti ditarik · ' + proof.title)
+    log('Evidence withdrawn · ' + proof.title)
   } else if (action === 'targets') {
     const fields = targets({...input,announced:p.announced})
     Object.assign(p,fields)
     p.lastCheck = null
-    log('Sumber pemantauan diperbarui.')
+    log('Monitoring sources updated.')
   } else if (action === 'inspect') {
-    if (!(p.pr || p.tag || p.programId)) throw new Error('Tambahkan PR, tag rilis, atau ID program terlebih dahulu.')
+    if (!(p.pr || p.tag || p.programId)) throw new Error('Add a PR, release tag, or program ID first.')
     const result = await inspect(p, {now})
     let found = 0
     for (const observation of result.evidence) {
@@ -89,11 +144,11 @@ export async function updatePromise(item, action, input, {now=new Date(), inspec
       }
     }
     p.lastCheck = result
-    log(`Pemeriksaan selesai · ${found} temuan baru, ${result.errors.length} kendala.`)
+    log(checkSummary(found, result.errors.length))
   } else if (action === 'archive' || action === 'restore') {
     p.archived = action === 'archive'
-    log(p.archived ? 'Diarsipkan.' : 'Dipantau kembali.')
-  } else throw new Error('Aksi tidak dikenal.')
+    log(p.archived ? 'Archived.' : 'Monitoring resumed.')
+  } else throw new Error('Unknown action.')
   return p
 }
 
@@ -123,7 +178,7 @@ export function tracker(folder, options={}) {
       return rows
     }
     catch (error) {
-      if (error.code !== 'ENOENT') throw new Error('Arsip janji tidak terbaca. Data belum diubah.')
+      if (error.code !== 'ENOENT') throw new Error('Could not read the promise archive. Your data is unchanged.')
       return examples.map(p=>({...structuredClone(p), sample:true, history:[], observations:[], archived:false}))
     }
   }
@@ -137,14 +192,15 @@ export function tracker(folder, options={}) {
         const list = await load()
         if (action === 'add') {
           const item = createPromise(input,now().toISOString().slice(0,10))
-          if (list.some(p=>p.title===item.title && p.source===item.source && p.target===item.target)) {
-            throw new Error('Janji ini sudah tercatat. Periksa juga arsip.')
+          if (list.some(p=>p.source===item.source && p.target===item.target &&
+              (p.title===item.title || displaySample(p).title===item.title))) {
+            throw new Error('This promise already exists. Check archived promises too.')
           }
           list.unshift(item)
         }
         else {
           const index = list.findIndex(p=>p.id===input.id)
-          if (index < 0) throw new Error('Janji tidak ditemukan.')
+          if (index < 0) throw new Error('Promise not found.')
           list[index] = await updatePromise(list[index], action,input,{...options, now:now()})
         }
         await mkdir(folder,{recursive:true})

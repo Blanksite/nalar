@@ -1,51 +1,56 @@
-# Memeriksa klaim dan janji proyek di Nalar
+# Checking claims and promises in Nalar
 
-Gunakan **Reality Check** untuk memeriksa apakah pertumbuhan yang terlihat di angka total juga terjadi di luar satu sumber dominan. Gunakan **Promise Tracker** untuk mencatat bukti bahwa proyek sudah mencapai tahap yang dijanjikan.
+Use **Reality Check** to see how much a trend depends on one contributor. Use **Promise Tracker** to document whether a project reached a specific milestone.
 
-## Buka aplikasi lokal
+## Open the local dashboard
 
-Jalankan `npm start` dari folder proyek dengan Node.js 24 atau lebih baru. Biarkan terminal terbuka, lalu buka [http://127.0.0.1:4177](http://127.0.0.1:4177) di peramban. Tekan **Ctrl+C** di terminal untuk menghentikan server.
+Run `npm start` in the project folder with Node.js 24 or later. Keep that terminal open and visit [the dashboard](http://127.0.0.1:4177) in your browser. Press **Ctrl+C** in the terminal to stop the server.
 
-Aplikasi hanya tersedia di komputer ini. Pengambilan data terbaru dan pemeriksaan sumber publik memerlukan internet. Nalar memeriksa sumber atas permintaan, tanpa jadwal latar belakang. Semua tanggal memakai UTC. Hari baru dimulai pukul 07.00 WIB.
+The dashboard runs on this computer only. Refreshing data and checking public sources require an internet connection. Checks run on demand. All dates use UTC. A new day starts at 07:00 in Jakarta.
 
 ## Reality Check
 
-Coba [data contoh](../examples/observations.json) hingga 15 Desember 2026. Nilai tugas selesai AgenC naik **79,3%**. Satu alamat pembuat menyumbang **90,2%** dari nilai terbaru. Saat alamat itu dikeluarkan dari kedua periode, nilai tugas turun **82,4%** dan jumlah tugas dari alamat lain turun dari 204 menjadi 13. Data ini belum mendukung klaim bahwa permintaan meluas.
+Open the [sample](../examples/observations.json) through December 15, 2026, and select AgenC. The value of completed tasks rose **79.3%**. One creator address accounted for **90.2%** of the latest total. Excluding that address from both periods turns the increase into an **82.4% decline**. The number of tasks from other creators fell from 204 to 13. The data gives little support to a claim of broader demand.
 
-| Proyek | Perbandingan | Pemeriksaan tambahan |
+| Project | Comparison | Additional check |
 |---|---|---|
-| [AgenC](https://api.agenc.ag/api/settlements?limit=500) | Dua periode 30 hari untuk tugas selesai dalam SOL. Hitung ulang tanpa alamat pembuat dengan nilai terbesar pada periode terbaru. | Jumlah tugas dari alamat lain harus bergerak searah dengan nilai total. |
-| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees), [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees), [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Dua periode 7 hari untuk biaya protokol di Solana dalam USD dari DefiLlama. Keluarkan hari puncak terbaru dan hari yang sama sepekan sebelumnya. | Sedikitnya 4 dari 6 pasangan hari tersisa harus bergerak searah dengan total mingguan. |
+| [AgenC](https://api.agenc.ag/api/settlements?limit=500) | Compare two 30-day periods of completed tasks paid in SOL. Recalculate both without the creator address that accounted for the most value in the latest period. | The number of tasks from other addresses must move in the same direction as the total value. |
+| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees), [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees), [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Compare two weeks of Solana protocol fees in USD from DefiLlama. Exclude the latest week’s peak day and the same weekday a week earlier. | At least four of the six remaining weekday pairs must move in the same direction as the weekly total. |
 
-**Lolos uji** berarti perubahan awal dan perubahan setelah pengecualian searah, besarnya masing-masing minimal 10%, dan pemeriksaan tambahan terpenuhi. **Klaim rapuh** berarti perubahan awal mencapai 10% tetapi salah satu syarat berikutnya gagal. **Perubahan kecil** berlaku jika perubahan awal kurang dari 10%. **Bukti belum cukup** berlaku bila data tidak lengkap atau salah satu nilai pembanding nol.
-
-Indeks AgenC memuat hingga 500 penyelesaian terbaru. Satu alamat bisa mewakili beberapa orang, dan satu orang bisa memakai beberapa alamat. Hari puncak juga bisa memuat aktivitas sah. Ambang ini membantu memilih klaim yang perlu ditinjau. Penyebab perubahan dan adopsi pengguna perlu diperiksa terpisah. Lihat [metode lengkap](METODE.md).
-
-### Jalankan dari terminal
-
-| Perintah | Hasil |
+| Result | How to read it |
 |---|---|
-| `npm run reality` | Laporan Markdown empat proyek dari data contoh, tanpa internet. |
-| `npm run reality -- --live agenc hylo` | Laporan AgenC dan Hylo hingga hari UTC terakhir yang selesai. Mode langsung mengambil keempat sumber, lalu menyaring laporan. |
+| **Holds up** | The original and adjusted changes are each at least 10% in the same direction, and the additional check passes. |
+| **Fragile claim** | The original change reaches 10%, but the adjustment or additional check weakens the claim. |
+| **Small change** | The original change is less than 10% in either direction. |
+| **Insufficient evidence** | Coverage is incomplete or either comparison starts from zero. |
+
+The AgenC index returns up to 500 recent settlements. An address can represent several people, and one person can use several addresses. Legitimate activity can also drive a peak day. These checks help you decide which claims to revisit. Investigate causes and user adoption separately. See the [full methodology](METODE.md).
+
+### Run a check from the terminal
+
+| Command | Result |
+|---|---|
+| `npm run reality` | Generate an offline Markdown report for all four projects using the sample. |
+| `npm run reality -- --live agenc hylo` | Report on AgenC and Hylo through the last complete UTC day. Live mode retrieves all four sources, then filters the report. |
 
 ## Promise Tracker
 
-1. Catat satu janji spesifik, nama proyek, tautan HTTPS pengumuman, tanggal pengumuman, dan tahap yang ingin dibuktikan. Isi tenggat hanya jika ada target waktu.
-2. Untuk mencari petunjuk, tambahkan repositori GitHub seperti `anza-xyz/agave` dengan nomor PR atau tag rilis, atau masukkan ID program Solana. Jalankan pemeriksaan sumber.
-3. Baca temuan dan periksa kaitannya dengan janji. Catat bukti yang relevan dengan tautan, tanggal peristiwa, tahap, judul, dan penjelasan. Temuan API saja tidak mengubah status target.
+1. Select **Add promise**. Enter a specific commitment, project name, public HTTPS announcement URL, announcement date, and target stage. Add a deadline only if the project gave one.
+2. Open **Set sources**. Add a GitHub repository such as `anza-xyz/agave` with a PR number or release tag, or enter a Solana program ID. Select **Check sources**.
+3. Review each finding against the promise. Select **Record evidence** and include the link, event date, stage, title, and why it matters. Automated findings alone never change a promise’s status.
 
-| Tahap | Cara menilai bukti |
+| Stage | What to verify |
 |---|---|
-| PR digabung | GitHub mengonfirmasi perubahan masuk ke repositori. Periksa cakupan kodenya. |
-| Rilis | Periksa catatan versi dan apakah rilis masih berupa prarilis. |
-| Mainnet | Cari konfirmasi aktivasi fitur. RPC hanya memeriksa apakah program dapat dijalankan saat pengecekan. |
-| Penggunaan fitur | Telusuri instruksi transaksi yang relevan. Dari maksimal 20 transaksi terbaru, transaksi sukses yang mencantumkan alamat program belum membuktikan fitur dipakai. |
+| PR merged | GitHub confirms the change was merged. Read the code to check its scope. |
+| Release | Read the release notes and check whether the version is still a prerelease. |
+| Mainnet | Look for confirmation that the feature is active. The RPC check only establishes whether the program is executable at the time of the check. |
+| Feature usage | Inspect the relevant transaction instructions. Nalar samples up to 20 recent transactions. A successful transaction mentioning the program address alone cannot establish feature usage. |
 
-Contoh [Alpenglow](../examples/promises.json) membedakan [PR pendukung](https://github.com/anza-xyz/agave/pull/15657), [rilis Agave](https://github.com/anza-xyz/agave/releases/tag/v4.3.2), dan [aktivasi Votor](https://solana.com/upgrades/alpenglow). Aktivasi Votor tidak membuktikan bahwa Rotor sudah aktif. Pantau keduanya secara terpisah.
+The [Alpenglow example](../examples/promises.json) separates a [supporting PR](https://github.com/anza-xyz/agave/pull/15657), an [Agave release](https://github.com/anza-xyz/agave/releases/tag/v4.3.2), and [Votor activation](https://solana.com/upgrades/alpenglow). Track Rotor separately because its rollout is independent of Votor.
 
-Status mengikuti bukti aktif paling awal **pada tahap yang ditargetkan**.
+The earliest active evidence **at the target stage** determines the status.
 
-- **Ada bukti target** berarti bukti tercatat tanpa tenggat atau bertanggal paling lambat pada hari tenggat. Tanggal yang lebih lambat menghasilkan status **Bukti setelah target**.
-- Tanpa bukti yang sesuai, statusnya **Dalam pantauan**, **Target hari ini**, atau **Target terlewat** sesuai tanggal. Tenggat yang lewat belum membuktikan kegagalan proyek. Bukti mungkin belum tercatat.
+- **Evidence recorded** means the event happened by the deadline or there was no deadline. A later date yields **Evidence after deadline**.
+- Without matching evidence, the status is **Monitoring**, **Due today**, or **Overdue**. An overdue promise may simply be missing evidence.
 
-Tarik bukti manual yang keliru agar status dihitung ulang. Perubahan tersimpan di `.nalar/promises.json` yang diabaikan Git. Simpan salinan berkas ini jika ingin memindahkan catatan ke komputer lain.
+Use **Withdraw evidence** to correct a manual entry and recalculate the status. Nalar saves changes in `.nalar/promises.json`, which Git ignores. Copy this file to move your records to another machine.

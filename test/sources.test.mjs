@@ -106,9 +106,9 @@ test('invalid fee or missing chain data is isolated and never silently counted a
   assert.deepEqual(result.fees, {})
   assert.deepEqual(result.agenc, { from: '2026-09-17', rows: [] })
   assert.equal(result.errors.length, 3)
-  assert.match(result.errors[0], /Hylo.*protokol/)
+  assert.match(result.errors[0], /Hylo.*protocol/)
   assert.match(result.errors[1], /Raydium.*Solana/)
-  assert.match(result.errors[2], /Orca.*2026-09-17/)
+  assert.match(result.errors[2], /Orca.*Sep 17, 2026/)
 })
 
 test('unsafe coverage, mismatched duplicate records and non-u64 payouts fail just AgenC', async () => {
@@ -135,10 +135,10 @@ test('redacts transport and response data and returns errors in stable order', a
     AgenC: new Error('private'),
   })
   assert.equal(result.errors.length, 4)
-  assert.match(result.errors[0], /Hylo.*15 detik/)
+  assert.match(result.errors[0], /Hylo.*15 seconds/)
   assert.match(result.errors[1], /Raydium.*429/)
   assert.match(result.errors[2], /Orca.*JSON/)
-  assert.match(result.errors[3], /AgenC.*koneksi/)
+  assert.match(result.errors[3], /AgenC.*connection failed/)
   assert.ok(!JSON.stringify(result).includes('private'))
 })
 

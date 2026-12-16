@@ -47,7 +47,9 @@ async function scanOne(p, prior, now, inspect, fetchImpl, releases) {
   const checks = connectors(p)
   const changes = recentChanges(prior, now)
   const state = {
-    status, deadline: p.due, review: fingerprint(proofs), targets: fingerprint(checks), leads: {}, changes,
+    status, deadline: p.due, targets: fingerprint(checks), leads: {}, changes,
+    // Editing display copy must not register as a new review.
+    review: fingerprint(proofs.map(({ stage, date, url, kind }) => ({ stage, date, url, kind }))),
   }
   if (prior) {
     for (const key of ['status', 'deadline', 'review', 'targets']) {
@@ -99,7 +101,7 @@ async function scanOne(p, prior, now, inspect, fetchImpl, releases) {
   const details = proof ? '[' + status + '](' + proof.url + ') · ' + proof.date : status
   const title = '[' + p.project + ' · ' + p.title + '](' + p.source + ')'
   const delta = Object.keys(changes).map(key => labels[key]).join(', ') || (prior ? '—' : 'Baseline')
-  if (p.reference) coverage.push('[Guide](' + p.reference + ')')
+  if (p.reference) coverage.push('[Related source](' + p.reference + ')')
   const row = '| ' + [title, stages[p.target] + ' · ' + details, p.due || 'Unspecified', delta, coverage.join(' · ')].join(' | ') + ' |'
   return { state, row, supported, incomplete, changed: Object.keys(changes).length > 0 }
 }
@@ -121,7 +123,7 @@ export async function scanPromises({ now = new Date(), previous = {}, inspect = 
     state[p.id] = result.state
     rows.push(result.row)
     if (result.state.status === 'Overdue' || result.state.status === 'Due today') {
-      deadlines.push(result.state.status + ' — ' + p.title + ' (' + p.due + ')')
+      deadlines.push(result.state.status + ' — ' + p.project + ' · ' + p.title + ' (' + p.due + ')')
     }
     if (result.supported) supported++
     if (result.changed) changed++

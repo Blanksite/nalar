@@ -35,6 +35,14 @@ The AgenC index returns up to 500 recent settlements. An address can represent s
 
 ## Promise Tracker
 
+The [public watchlist](../config/promises.json) includes one milestone for each project in Reality Check plus three Solana commitments. Search the watchlist by project, title or status. For example, type **Overdue** to find entries whose deadlines passed without recorded evidence at the target stage. Press Enter to open the first match.
+
+The source date can be a proposal, announcement or published release date. Some projects first announced a feature when it shipped. Compare the target with the dated evidence before drawing conclusions about usage. An overdue entry means Nalar still needs evidence and does not establish that the project missed its rollout.
+
+The dashboard adds new public entries when it opens. It keeps your existing local records, evidence and archived entries. **Archive** hides a local copy from the active list. The public monitor has its own copy and never reads your local edits.
+
+### Add your own promise
+
 1. Select **Add promise**. Enter a specific commitment, project name, public HTTPS announcement URL, announcement date, and target stage. Add a deadline only if the project gave one.
 2. Open **Set sources**. Add a GitHub repository such as `anza-xyz/agave` with a PR number or release tag, or enter a Solana program ID. Select **Check sources**.
 3. Review each finding against the promise. Select **Record evidence** and include the link, event date, stage, title, and why it matters. Automated findings alone never change a promise’s status.

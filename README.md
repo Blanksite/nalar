@@ -20,14 +20,16 @@ The public agent reads only public sources. The promises you add in the local da
 
 **Reality Check** shows whether a trend holds up without the busiest day or largest task creator. Search 19 projects, including Jupiter Perpetual Exchange, Meteora DAMM V2, pump.fun, and Jito Liquid Staking. Inspect the daily figures and download a report with sources. The dashboard opens with historical data. Select **Refresh data** for the latest public figures.
 
-**Promise Tracker** connects announcements and deadlines to evidence of progress. Open the Votor example and select **Check sources** to look up the GitHub pull request and release. To track another promise, add the announcement URL and choose a target stage. Use **Set sources** to add a GitHub repository or Solana program. Review the findings before recording evidence. Your records stay on your computer and can be exported.
+**Promise Tracker** starts with [22 public entries](config/promises.json). Each of the 19 projects in Reality Check has a milestone, alongside three Solana network commitments. Search by project, milestone or status. Select **View promise** in Reality Check to open the matching record, or **View project data** to return.
+
+Open Jupiter Perpetual Exchange and select **Check sources** to look up the pull request and release for its CLI command. Other entries rely on a manual review of announcements or usage reports. A recorded release only confirms that stage. Your own promises, evidence and archive choices stay on this computer.
 
 ![Reality Check showing the historical Hylo sample](docs/reality-check.png)
 
 <details>
 <summary>View Promise Tracker</summary>
 
-![Promise Tracker showing the evidence for Votor](docs/promise-tracker.png)
+![Promise Tracker showing the Jupiter Perps CLI release](docs/promise-tracker.png)
 
 </details>
 

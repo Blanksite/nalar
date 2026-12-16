@@ -9,7 +9,7 @@ const date = '2026-12-16'
 const render = markdown => telegramBrief({ date, markdown })
 const report = 'https://github.com/Blanksite/nalar/blob/nalar-reports/daily/2026-12-16.md'
 
-// Reproduce the four-project archive even when the live watchlist grows.
+// Reproduce the original four-project, three-promise archive as the watchlist grows.
 async function fixture({ data = sample, down = false, previous, releases = [] } = {}) {
   const result = await runScan({
     now: new Date(date + 'T01:04:00Z'), previous,
@@ -22,10 +22,22 @@ async function fixture({ data = sample, down = false, previous, releases = [] } 
   const [before, after] = result.brief.split('## Promise Tracker')
   const selected = before.split('\n').filter(line => !line.startsWith('| [') || /^\| \[(AgenC|Hylo|Raydium|Orca)\]/.test(line))
   const current = selected.filter(line => line.startsWith('| [') && !/late|Unavailable \|$/.test(line)).length
-  let markdown = selected.join('\n').replace(/\d+\/\d+ current,/, current + '/4 current,') + '## Promise Tracker' + after
+  const original = after.split('\n').filter(line => !line.startsWith('| [') || line.startsWith('| [Solana · '))
+  let markdown = selected.join('\n').replace(/\d+\/\d+ current,/, current + '/4 current,')
+    .replace(/^\*\*Promise Tracker\*\* · .*$/m, '**Promise Tracker** · 3 promises tracked · 1 with reviewed evidence') +
+    '## Promise Tracker' + original.join('\n')
   if (!down && current === 4) markdown = markdown.replace('**Partial coverage.** Check the source notes below.', 'All configured checks returned data.')
-  return { markdown, state: result.state }
+  return { markdown, full: result.brief, state: result.state }
 }
+
+test('the full public watchlist fits in a single summary without exposing source URLs', async () => {
+  for (const down of [false, true]) {
+    const { full } = await fixture({ down })
+    const text = render(full)
+    assert.ok(text.length < 3800)
+    assert.deepEqual(text.match(/https?:\/\/\S+/g), [report])
+  }
+})
 
 test('formats the four-project daily archive in Indonesian with Jakarta time and one dated link', async () => {
   const { markdown } = await fixture()

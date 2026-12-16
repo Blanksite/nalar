@@ -10,22 +10,29 @@
     "repo": "anza-xyz/agave",
     "pr": 15657,
     "tag": "v4.3.2",
+    "programId": "",
     "proofs": [
       {
         "stage": "code",
         "date": "2026-10-08",
+        "title": "Supporting PR for Alpenglow merged",
+        "detail": "PR #15657 changes how long transactions stay in the buffer. It covers one part of the consensus upgrade.",
         "url": "https://github.com/anza-xyz/agave/pull/15657",
         "kind": "reference"
       },
       {
         "stage": "release",
         "date": "2026-10-15",
+        "title": "Agave v4.3.2 released",
+        "detail": "The release notes list PR #15657.",
         "url": "https://github.com/anza-xyz/agave/releases/tag/v4.3.2",
         "kind": "reference"
       },
       {
         "stage": "mainnet",
         "date": "2026-10-21",
+        "title": "Votor went live in epoch 1064",
+        "detail": "The Solana Foundation confirmed that Alpenglow consensus went live. Rotor has a separate rollout.",
         "url": "https://solana.com/upgrades/alpenglow",
         "kind": "reference"
       }
@@ -39,6 +46,7 @@
     "target": "mainnet",
     "due": "",
     "source": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md",
+    "note": "The Alpenglow guide treats Rotor and Votor as separate rollouts. As of December 16, 2026, Solana had yet to announce a mainnet date for Rotor.",
     "reference": "https://solana.com/upgrades/alpenglow",
     "proofs": []
   },
@@ -50,6 +58,406 @@
     "target": "mainnet",
     "due": "2027-03-31",
     "source": "https://solana.com/news/solana-is-going-post-quantum",
+    "note": "The deadline covers asset protection. Consensus changes follow a separate schedule.",
+    "proofs": []
+  },
+  {
+    "id": "watch-agenc",
+    "project": "AgenC",
+    "title": "Deploy revision 9 of the AgenC marketplace protocol on Solana mainnet",
+    "announced": "2026-11-21",
+    "target": "mainnet",
+    "due": "",
+    "source": "https://agenc.ag/docs/roadmap",
+    "note": "AgenC dates this upgrade to November 21. The deployment and the number of tasks settled under the new version are separate questions.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "mainnet",
+        "date": "2026-11-21",
+        "url": "https://agenc.ag/docs",
+        "title": "AgenC reports revision 9 on mainnet",
+        "detail": "The protocol overview identifies the deployed revision as 9 and describes its 106 instructions. This is the project’s deployment report."
+      }
+    ]
+  },
+  {
+    "id": "watch-hylo",
+    "project": "Hylo",
+    "title": "Reopen xZEC minting and redemptions after the emergency pause",
+    "announced": "2026-12-13",
+    "target": "release",
+    "due": "",
+    "source": "https://x.com/hylo_so/status/2132185322440315248",
+    "reference": "https://t.me/hylo_announcements/174",
+    "note": "Hylo included xZEC in its reopening plan without a firm deadline. This record covers only xZEC. It makes no claim about the other markets or the Earn Pool.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2026-12-15",
+        "url": "https://x.com/hylo_so/status/2132973385911062693",
+        "title": "Hylo reports that xZEC reopened",
+        "detail": "Hylo said users could mint and redeem xZEC again, with volume safeguards in place. The update does not measure actual redemptions."
+      }
+    ]
+  },
+  {
+    "id": "watch-orca",
+    "project": "Orca",
+    "title": "Launch permissioned liquidity pools for regulated assets on Solana",
+    "announced": "2026-05-27",
+    "target": "release",
+    "due": "",
+    "source": "https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/",
+    "reference": "https://blog.orca.so/tag/updates/",
+    "note": "The milestone is availability to issuers. Trading volume and the number of verified investors would require separate data.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2026-05-27",
+        "url": "https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/",
+        "title": "Orca announces permissioned pools",
+        "detail": "Orca says issuers can set eligibility requirements for trading regulated tokens. The announcement names Streamex as the first issuer."
+      }
+    ]
+  },
+  {
+    "id": "watch-raydium",
+    "project": "Raydium",
+    "title": "Reduce the Stable AMM swap account list from 18 to 9",
+    "announced": "2026-06-22",
+    "target": "release",
+    "due": "",
+    "source": "https://docs.raydium.io/products/stable/instructions",
+    "note": "The upgrade applies to Stable AMM swaps. Raydium says older swap account layouts still work.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2026-06-22",
+        "url": "https://docs.raydium.io/products/stable/instructions",
+        "title": "Raydium documents the shorter swap layout",
+        "detail": "The June 22 upgrade removed unused OpenBook accounts from SwapBaseIn and SwapBaseOut. Both instructions now accept a nine-account layout."
+      }
+    ]
+  },
+  {
+    "id": "watch-meteora-damm-v2",
+    "project": "Meteora DAMM V2",
+    "title": "Merge a circuit breaker into the DAMM V2 codebase",
+    "announced": "2026-11-17",
+    "target": "code",
+    "due": "",
+    "source": "https://github.com/MeteoraAg/damm-v2/pull/245",
+    "repo": "MeteoraAg/damm-v2",
+    "pr": 245,
+    "note": "The proposal date is the day the pull request opened. Confirming activation on Solana requires separate deployment evidence.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "code",
+        "date": "2026-11-30",
+        "url": "https://github.com/MeteoraAg/damm-v2/pull/245",
+        "title": "Meteora merges pull request #245",
+        "detail": "The DAMM V2 repository records seven commits merged into main, including the circuit breaker implementation."
+      }
+    ]
+  },
+  {
+    "id": "watch-jupiter-perpetual-exchange",
+    "project": "Jupiter Perpetual Exchange",
+    "title": "Release the Perps command in Jupiter CLI",
+    "announced": "2026-03-13",
+    "target": "release",
+    "due": "",
+    "source": "https://github.com/jup-ag/cli/pull/3",
+    "repo": "jup-ag/cli",
+    "pr": 3,
+    "tag": "v0.2.0",
+    "note": "This milestone covers command-line access to Jupiter Perps. It provides no measure of trading activity.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "code",
+        "date": "2026-03-13",
+        "url": "https://github.com/jup-ag/cli/pull/3",
+        "title": "Jupiter merges the Perps command",
+        "detail": "The Jupiter CLI team merged pull request #3 to add the perps command."
+      },
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2026-03-13",
+        "url": "https://github.com/jup-ag/cli/releases/tag/v0.2.0",
+        "title": "Jupiter publishes CLI v0.2.0",
+        "detail": "The release notes explicitly include pull request #3 and identify the new perps command."
+      }
+    ]
+  },
+  {
+    "id": "watch-pumpfun",
+    "project": "pump.fun",
+    "title": "Switch the bonding curve to eight new standard protocol fee recipients",
+    "announced": "2026-11-20",
+    "target": "mainnet",
+    "due": "2026-11-25",
+    "source": "https://github.com/pump-fun/pump-public-docs/pull/67",
+    "reference": "https://github.com/pump-fun/pump-public-docs/blob/main/docs/FEE_RECIPIENT_ROTATION.md",
+    "repo": "pump-fun/pump-public-docs",
+    "pr": 67,
+    "note": "The published cutoff was November 25. Verify that the old standard recipients stopped working after that date. Missing confirmation does not establish a missed rollout.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "code",
+        "date": "2026-11-20",
+        "url": "https://github.com/pump-fun/pump-public-docs/pull/67",
+        "title": "pump.fun merges the fee rotation notice",
+        "detail": "The documentation lists eight replacement recipients and a November 25 cutoff. The merge confirms publication of the instructions only. Mainnet enforcement still needs evidence."
+      }
+    ]
+  },
+  {
+    "id": "watch-jito-liquid-staking",
+    "project": "Jito Liquid Staking",
+    "title": "JitoSOL holders direct stake to eligible validators",
+    "announced": "2025-10-28",
+    "target": "usage",
+    "due": "",
+    "source": "https://forum.jito.network/t/jip-27-introduce-directed-staking-to-the-jito-stake-pool/903",
+    "repo": "jito-foundation/stakenet",
+    "pr": 185,
+    "note": "JIP-27 proposed letting qualifying holders and selected protocols choose validators. The amount of directed stake shows use of this feature. It cannot tell us how many holders participated.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "code",
+        "date": "2025-11-10",
+        "url": "https://github.com/jito-foundation/stakenet/pull/185",
+        "title": "StakeNet merged directed staking",
+        "detail": "PR #185 added the on-chain logic for allocating the SOL behind a JitoSOL balance to selected validators."
+      },
+      {
+        "kind": "reference",
+        "stage": "usage",
+        "date": "2026-08-06",
+        "url": "https://www.jito.network/blog/when-will-i-get-stake-how-jitosol-delegation-actually-works/",
+        "title": "Jito reported about 380,000 SOL in directed stake",
+        "detail": "The Foundation described a recent pool snapshot of roughly 9.9 million SOL and separated the directed portion from the balance allocated by its algorithm. The date is the publication date."
+      }
+    ]
+  },
+  {
+    "id": "watch-sanctum-reserve",
+    "project": "Sanctum Reserve",
+    "title": "A holder uses the Reserve to unstake without waiting for cooldown",
+    "announced": "2026-05-22",
+    "target": "usage",
+    "due": "",
+    "source": "https://sanctum.so/blog/beginners-guide-to-liquid-staking-crypto",
+    "note": "Sanctum says its Reserve pays SOL immediately and takes over the cooldown. The source date is when Sanctum described the feature. A single withdrawal demonstrates use but cannot establish how often holders rely on it.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "usage",
+        "date": "2026-07-10",
+        "url": "https://files.sanctum.so/2026q3.pdf#page=11",
+        "title": "Sanctum reported a 162,000 SOL withdrawal through the Reserve",
+        "detail": "Page 11 of Sanctum’s Q3 report identifies July 10 as the date one holder unstaked 162,000 SOL through the Reserve. The report attributes about 90% of the Reserve’s quarterly gross profit to this withdrawal."
+      }
+    ]
+  },
+  {
+    "id": "watch-marinade-liquid-staking",
+    "project": "Marinade Liquid Staking",
+    "title": "Deploy the audited mSOL contract upgrade to mainnet",
+    "announced": "2026-07-14",
+    "target": "mainnet",
+    "due": "2026-09-30",
+    "source": "https://marinade.finance/learn/marinade-q2-2026-quarterly-report/",
+    "reference": "https://marinade.finance/learn/marinade-q3-2026-quarterly-report/",
+    "note": "Marinade committed to a mainnet upgrade in Q3 2026. September 30 marks the end of that window. The change covers how the liquid staking program handles stake delegated to delinquent validators.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "mainnet",
+        "date": "2026-07-16",
+        "url": "https://github.com/marinade-finance/liquid-staking-program#deployments",
+        "title": "Marinade deployed liquid staking program v2.1.0",
+        "detail": "The deployment log lists the July 16 upgrade, commit 0f031c4, the transaction and the Neodyme audit. Marinade’s Q3 report independently lists July 16 as the date the upgrade went live."
+      }
+    ]
+  },
+  {
+    "id": "watch-drift-staked-sol",
+    "project": "Drift Staked SOL",
+    "title": "Accept dSOL as collateral on Drift",
+    "announced": "2024-02-09",
+    "target": "release",
+    "due": "",
+    "source": "https://sanctum.so/blog/introducing-dsol-drift-protocol-liquid-staking-token",
+    "note": "Sanctum’s dSOL launch post described Drift’s plan to support dSOL as collateral. It gave no firm date. The later confirmation covers historical availability only. It does not establish current access or borrowing activity.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2024-12-31",
+        "url": "https://www.drift.trade/updates/drift-in-2024-a-year-in-review",
+        "title": "Drift confirmed support for dSOL collateral",
+        "detail": "Drift’s year-end review explicitly includes dSOL among the liquid staking tokens it accepted as collateral in 2024. December 31 is the date of that confirmation. The exact rollout date is unspecified."
+      }
+    ]
+  },
+  {
+    "id": "watch-save",
+    "project": "Save",
+    "title": "Accept saveSOL as collateral for SUSD",
+    "announced": "2024-07-24",
+    "target": "release",
+    "due": "",
+    "source": "https://blog.save.finance/solend-is-now-save-c8a204ce5ea5",
+    "note": "Save announced that saveSOL would back SUSD and gave no launch date. Look for a dated release or market listing that explicitly enables this collateral pair. A saveSOL rewards page alone cannot confirm it.",
+    "proofs": []
+  },
+  {
+    "id": "watch-marginfi-lending",
+    "project": "marginfi Lending",
+    "title": "Report whether a stop-loss or take-profit order triggered",
+    "announced": "2026-10-14",
+    "target": "release",
+    "due": "",
+    "source": "https://github.com/0dotxyz/marginfi-v2/pull/714",
+    "repo": "0dotxyz/marginfi-v2",
+    "pr": 714,
+    "tag": "mrgn-0.1.12a",
+    "note": "The marginfi team proposed an event that identifies which trigger executed an order. The milestone is publication of a version containing that event. Confirming mainnet activation would require separate evidence.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "code",
+        "date": "2026-10-26",
+        "url": "https://github.com/0dotxyz/marginfi-v2/pull/714",
+        "title": "The marginfi team merged the order execution event",
+        "detail": "PR #714 added MarginfiAccountExecuteOrderEvent to record which of the two conditions led to execution."
+      },
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2026-10-28",
+        "url": "https://github.com/0dotxyz/marginfi-v2/releases/tag/mrgn-0.1.12a",
+        "title": "marginfi v0.1.12a includes the order trigger",
+        "detail": "The release notes name the event and describe how off-chain tools can distinguish stop-loss orders from take-profit orders."
+      }
+    ]
+  },
+  {
+    "id": "watch-streamflow",
+    "project": "Streamflow",
+    "title": "Release time-based NFT locks on Solana",
+    "announced": "2026-07-20",
+    "target": "release",
+    "due": "",
+    "source": "https://streamflow.finance/blog/nft-locks",
+    "reference": "https://docs.streamflow.finance/en/articles/15971011-nfts-lock",
+    "note": "The milestone covers setting an unlock date for a Metaplex-native NFT in the Streamflow app. A completed lock would require separate transaction evidence.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2026-07-20",
+        "url": "https://streamflow.finance/blog/nft-locks",
+        "title": "Streamflow announced NFT Locks for Solana",
+        "detail": "The launch post shows how to select an NFT in the app and set its unlock date. Streamflow also published a help article for Metaplex-native NFTs on August 31."
+      }
+    ]
+  },
+  {
+    "id": "watch-phantom-wallet",
+    "project": "Phantom Wallet",
+    "title": "Let users add Solana post-quantum backup keys inside Phantom",
+    "announced": "2026-12-09",
+    "target": "release",
+    "due": "",
+    "source": "https://phantom.com/learn/blog/phantoms-plan-for-post-quantum-security",
+    "note": "Phantom plans to offer this option when Solana enables backup keys. March 31, 2027 is Solana’s target. Phantom gave no separate app release date. Look for wallet release notes confirming that users can add the keys.",
+    "proofs": []
+  },
+  {
+    "id": "watch-debridge",
+    "project": "deBridge",
+    "title": "Release deBridge MCP for cross-chain route discovery on Solana",
+    "announced": "2026-02-16",
+    "target": "release",
+    "due": "",
+    "source": "https://debridge.com/learn/blog/introducing-debridge-mcp-universal-api-for-ai-agents/",
+    "reference": "https://debridge.com/learn/guides/how-ai-agents-trade-crypto-in-2026/",
+    "repo": "debridge-finance/debridge-mcp",
+    "tag": "v0.1.0",
+    "note": "Track the public software release that lets an agent request routes involving Solana. Actual use of those routes requires separate evidence.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2026-02-23",
+        "url": "https://github.com/debridge-finance/debridge-mcp/releases/tag/v0.1.0",
+        "title": "deBridge published MCP v0.1.0",
+        "detail": "The release notes list cross-chain route discovery and include Solana among the supported networks. GitHub marks this version as a full release."
+      }
+    ]
+  },
+  {
+    "id": "watch-dex-screener",
+    "project": "DEX Screener",
+    "title": "Publish DEX Screener 2.10.2 for iOS",
+    "announced": "2026-12-03",
+    "target": "release",
+    "due": "",
+    "source": "https://apps.apple.com/us/app/dex-screener/id1631840457",
+    "note": "The date comes from the US App Store release history. The developer describes general improvements and fixes without naming a Solana-specific change.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2026-12-03",
+        "url": "https://apps.apple.com/us/app/dex-screener/id1631840457",
+        "title": "The App Store lists version 2.10.2",
+        "detail": "The version history for DEX Screener, Inc. lists the December 3 update. This establishes publication on iOS. Downloads and active use remain unmeasured."
+      }
+    ]
+  },
+  {
+    "id": "watch-ondo-yield-assets",
+    "project": "Ondo Yield Assets",
+    "title": "Add support for buying USDY on Solana through Alchemy Pay",
+    "announced": "2025-07-22",
+    "target": "release",
+    "due": "",
+    "source": "https://ondo.finance/blog/alchemy-pay-adds-support-for-usdy",
+    "reference": "https://ondo.finance/blog/ondo-monthly-spotlight-july-2025",
+    "note": "The milestone covers the availability of a fiat payment route for eligible users. Ondo’s release announcement provides no measure of completed purchases.",
+    "proofs": [
+      {
+        "kind": "reference",
+        "stage": "release",
+        "date": "2025-07-22",
+        "url": "https://ondo.finance/blog/alchemy-pay-adds-support-for-usdy",
+        "title": "Ondo announced Alchemy Pay support for USDY on Solana",
+        "detail": "Ondo reported that Alchemy Pay had integrated the Solana version of USDY into its fiat on-ramp. Its July recap confirmed the integration on August 1."
+      }
+    ]
+  },
+  {
+    "id": "watch-solana-name-service",
+    "project": "Solana Name Service",
+    "title": "Begin activating .sol domains on Solana Record Service",
+    "announced": "2026-08-03",
+    "target": "mainnet",
+    "due": "",
+    "source": "https://www.sns.id/blog/migration-faq",
+    "reference": "https://migration.sns.id/",
+    "note": "SNS targets Q4 2026 through Q1 2027 for activation to begin and says the timing may change. Look for confirmation that the new .sol domains resolve on mainnet. Domain delivery is an earlier step, and wallets can add support separately.",
     "proofs": []
   }
 ]

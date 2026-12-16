@@ -10,6 +10,8 @@ const timestamp = value => Number.isFinite(Date.parse(value)) ? timeFormat.forma
 const shortDate = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const date = v => v ? df.format(new Date(v)) : 'No deadline'
 const icons = {
+  clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
+  alert:'M12 6v8M12 18v.1',
   refresh:'M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-14-4M4 14a8 8 0 0 0 14 4',
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   link:'M10 6H5v13h13v-5M13 4h7v7M20 4 10 14',
@@ -28,8 +30,8 @@ const empty = (title,description,action='') => `<section class="panel blank"><h2
 const verdicts = {fragile:'Fragile claim',holds:'Holds up',flat:'Small change',insufficient:'Insufficient evidence'}
 const stages = {code:'PR merged',release:'Release',mainnet:'Mainnet',usage:'Feature usage'}
 const isTracker = () => location.hash === '#promises'
-let sample, report, selected = 'hylo', promises = [], chosen = 'votor', archive = false, logScale, timer
-let busy = false, projectQuery = ''
+let sample, report, selected = 'hylo', promises = [], chosen, archive = false, logScale, timer
+let busy = false, projectQuery = '', promiseQuery = ''
 const active = () => promises.find(p=>p.id===chosen)
 // A live project may be absent from the sample. Keep the user's selection
 // so returning to live data restores it unless they choose another project.
@@ -64,8 +66,6 @@ function draw() {
   if (!report) return
   if (!isTracker()) return drawReality()
   drawTracker()
-  const selectedButton = $('.choice[aria-pressed="true"]')
-  if (selectedButton && innerWidth<=850) $('.list').scrollLeft = selectedButton.offsetLeft - $('.list').offsetLeft
 }
 
 const projectLogo = id => id ? `<img class="symbol" src="/logos/${esc(id)}" alt="" width="36" height="36">` : ''
@@ -81,7 +81,10 @@ function showProjects(scrollTop=0,focus=false) {
   }
   const total = report.items.length
   count.textContent = query ? choices.length+' of '+total : total+(total===1?' project':' projects')
-  list.innerHTML = choices.join('') || '<p class="no-projects">No matching projects</p>'
+  fillList(list,choices,scrollTop,focus,'No matching projects')
+}
+function fillList(list,choices,scrollTop,focus,emptyText) {
+  list.innerHTML = choices.join('') || `<p class="no-projects">${emptyText}</p>`
   list.scrollTop = scrollTop
   const picked = list.querySelector('[aria-pressed="true"]')
   if (!picked) return
@@ -96,6 +99,7 @@ function drawReality() {
   const i = current()
   const scrollTop = $('#project-list')?.scrollTop ?? 0
   const focus = document.activeElement?.matches('[data-action="project"]')
+  const tracked = promises.find(p=>!p.archived && p.project===i?.name)
   const title = heading('Reality Check','See if a trend holds up without its biggest contributor.',
     `<small>${report.mode==='demo'?'Sample data':'Live data'} · ${date(report.end)} UTC</small>` +
     (report.mode==='live'?button('sample','View sample'):'') + button('live','Refresh data','primary','refresh'))
@@ -124,7 +128,9 @@ function drawReality() {
       ${cards?`<details><summary>Calculation details</summary>${i.checks.map(c=>`<p><b>${esc(c.label)}</b> · ${esc(c.note)}</p>`).join('')}
         <p>Data retrieved ${timestamp(i.observedAt)}.</p><table><thead><tr><th>Date (UTC)</th><th>${i.unit}</th></tr></thead>
         <tbody>${i.series.map(s=>`<tr><td>${date(s.date)}</td><td>${s.value.toLocaleString('en-US',{maximumFractionDigits:9})}</td></tr>`).join('')}</tbody></table></details>`:''}
-      <div class="actions">${link(i.source,'Data source')}${button('trackProject','Track a promise','plain push','plus')}${button('download','Download report','secondary','download')}</div>
+      <div class="actions">${link(i.source,'Data source')}
+        ${tracked?button('openPromise','View promise','plain push','',tracked.id):''}
+        ${button('trackProject','Track a promise',tracked?'plain':'plain push','plus')}${button('download','Download report','secondary','download')}</div>
     </section></div>`
   showProjects(scrollTop,focus)
   chart()
@@ -176,17 +182,17 @@ function chart() {
 
 function proofView(proof) {
   return `<div class="evidence">${link(proof.url,proof.title)}
-    ${date(proof.date)} · ${proof.withdrawn?'Withdrawn':proof.kind==='manual'?'Personal note':'Sample reference'}
+    ${date(proof.date)} · ${proof.withdrawn?'Withdrawn':proof.kind==='manual'?'Personal note':'Public reference'}
     <p>${esc(proof.detail)}</p>${!proof.withdrawn&&proof.kind==='manual'?button('withdraw','Withdraw evidence','link','',proof.id):''}</div>`
 }
 function trail(p) {
-  const labels = {announcement:'Announced',...stages}
+  const labels = {announcement:p.sample?'Public source':'Announced',...stages}
   return `<ol class="trail">${Object.entries(labels).map(([stage,label],idx)=>{
     const entries = p.proofs.filter(x=>x.stage===stage)
     const done = stage==='announcement' || entries.some(x=>!x.withdrawn)
     return `<li><span class="step ${done?'done':''}">${done?icon('check'):idx+1}</span>
       <h3>${label} ${stage===p.target?'<small>Target</small>':''}</h3>
-      ${stage==='announcement'?link(p.source,'View announcement'):''}
+      ${stage==='announcement'?link(p.source,p.sample?'View source':'View announcement'):''}
       ${entries.map(proofView).join('')}
       ${done?'':'<p>No evidence recorded yet.</p>'}</li>`
   }).join('')}</ol>`
@@ -215,20 +221,38 @@ function promiseLogo(project) {
   return projectLogo(item?.id ?? brandLogos.get(name))
 }
 
+// Keep locally added promises first and group the three Solana examples at the end.
+const promiseRank = p => !p.sample ? 0 : p.project==='Solana' ? 2 : 1
+const watchlist = () => promises.filter(p=>p.archived===archive).sort((a,b)=>promiseRank(a)-promiseRank(b))
+function showPromises(scrollTop=0,focus=false) {
+  const list=$('#promise-list'), query=searchKey(promiseQuery), visible=watchlist()
+  const matches=visible.filter(p=>searchKey(p.project+' '+p.title+' '+p.status).includes(query))
+  $('#promise-count').textContent=query ? matches.length+' of '+visible.length :
+    visible.length+(visible.length===1?' promise':' promises')
+  const choices=matches.map(p=>`<button class="choice" data-action="select" data-value="${esc(p.id)}" aria-pressed="${p.id===chosen}" title="${esc(p.project)} · ${esc(p.title)} · ${esc(p.status)}">
+    ${promiseLogo(p.project)}<span class="copy"><strong>${esc(p.project)}</strong><small>${esc(p.title)}</small></span>
+    <span class="promise-state ${p.late?'late':p.supported?'confirmed':''}" role="img" aria-label="${esc(p.status)}" title="${esc(p.status)}">${icon(p.late?'alert':p.supported?'check':'clock')}</span></button>`)
+  fillList(list,choices,scrollTop,focus,visible.length?'No matching promises':'')
+}
+
 function drawTracker() {
-  const visible = promises.filter(p=>p.archived===archive)
+  const scrollTop=$('#promise-list')?.scrollTop ?? 0
+  const focus=document.activeElement?.matches('[data-action="select"]')
+  const visible = watchlist()
   const p=visible.find(item=>item.id===chosen) ?? visible[0]
   const related=report.items.find(x=>x.name.toLowerCase()===p?.project.toLowerCase())
   chosen=p?.id
   const tools=button('archiveFilter',archive?'View watchlist':'Archive ('+promises.filter(x=>x.archived).length+')','secondary','archive')+button('add','Add promise','primary','plus')
-  const aside=`<aside><section class="panel side"><div class="row"><h2>${archive?'Archive':'Watchlist'}</h2><span class="count">${visible.length} ${visible.length===1?'promise':'promises'}</span></div><div class="list">
-    ${visible.map(x=>`<button class="choice" data-action="select" data-value="${esc(x.id)}" aria-pressed="${x.id===chosen}">
-      ${promiseLogo(x.project)}<span class="copy"><strong>${esc(x.title)}</strong><small>${esc(x.project)} · ${esc(x.status)}</small></span>${icon('right')}</button>`).join('')}</div></section>${guideCard()}</aside>`
+  const aside=`<aside><section class="panel side">
+    <div class="row"><h2>${archive?'Archive':'Watchlist'}</h2><span class="count" id="promise-count" role="status"></span></div>
+    <label class="project-search">${icon('search')}<input type="search" id="promise-search" aria-label="Search promises or projects" aria-controls="promise-list" placeholder="Search projects or promises" value="${esc(promiseQuery)}" autocomplete="off" spellcheck="false"></label>
+    <div class="list" id="promise-list"></div>
+  </section>${guideCard()}</aside>`
   const detail = p ? `<section class="panel detail">
-    <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.sample?'Sample from public sources, Dec 16, 2026':'Local record'}</div>
+    <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.sample?'Public watchlist':'Local record'}</div>
     <div class="row title-row"><h2>${esc(p.title)}</h2><span class="tag ${p.supported?'holds':p.late?'fragile':'flat'}">${esc(p.status)}</span></div>
-    <div class="row meta"><span><small>Announced</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
-    ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Read the guide'):''}</p>`:''}
+    <div class="row meta"><span><small>${p.sample?'Source date':'Announced'}</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
+    ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Related source'):''}</p>`:''}
     ${related?`<div class="info">Reality Check · ${date(report.end)} ${report.mode==='demo'?'(sample)':''} · ${esc(related.headline)}
       ${button('openCheck','View project data','link','',related.id)}
       <p>Project totals alone can’t show whether people use this feature.</p></div>`:''}
@@ -242,6 +266,7 @@ function drawTracker() {
     <div class="actions">${button('export','Export record','secondary','download')}${archive?'':button('archive','Archive','plain push','archive')}</div>
   </section>`:empty(archive?'Your archive is empty':'No promises yet','Nalar saves your records on this computer.',archive ? button('archiveFilter','View watchlist'):button('add','Add promise','primary','plus'))
   app.innerHTML=heading('Promise Tracker','Track a project’s promises from announcement to real-world use.',tools)+`<div class="layout tracker">${aside}${detail}</div>`
+  showPromises(scrollTop,focus)
 }
 
 function dialog(title,body) {
@@ -300,6 +325,7 @@ function download(filename,body) {
 }
 async function mutate(action, input={}) {
   promises=await request('promises',{...input,id:chosen,action})
+  if (['add','archive','restore'].includes(action)) promiseQuery=''
   if (action==='add') {archive=false;chosen=promises[0].id;location.hash='promises'}
   if (action==='restore') archive=false
   if (modal.open) modal.close()
@@ -327,17 +353,21 @@ document.addEventListener('submit',e=>{
   run(form.querySelector('[type=submit]'),()=>mutate(form.dataset.kind,fields))
 })
 app.addEventListener('input',e=>{
+  if (e.target.id==='promise-search') {
+    promiseQuery=e.target.value
+    return showPromises()
+  }
   if (e.target.id!=='project-search') return
   projectQuery=e.target.value
   showProjects()
 })
 app.addEventListener('keydown',e=>{
-  if (e.target.id!=='project-search' || e.isComposing || busy) return
-  const first=$('#project-list .choice')
-  if (!first) return
-  if (e.key!=='ArrowDown' && !(e.key==='Enter' && projectQuery.trim())) return
+  if (!['project-search','promise-search'].includes(e.target.id) || e.isComposing || busy) return
+  const list=document.getElementById(e.target.getAttribute('aria-controls'))
+  const first=list.querySelector('.choice')
+  if (!first || (e.key!=='ArrowDown' && !(e.key==='Enter' && e.target.value.trim()))) return
   e.preventDefault()
-  $('#project-list').scrollTop=0
+  list.scrollTop=0
   first.focus({preventScroll:true})
   if (e.key==='Enter') first.click()
 })
@@ -359,6 +389,7 @@ document.addEventListener('click',e=>{
     case 'linear':case 'log':logScale=action==='log';return chart()
     case 'project':selected=value;logScale=undefined;break
     case 'trackProject':return addPromise(current().name)
+    case 'openPromise':chosen=value;archive=false;promiseQuery='';location.hash='promises';break
     case 'openCheck':selected=value;projectQuery='';logScale=undefined;location.hash='reality';break
     case 'download':return download('nalar-'+report.mode+'-'+report.end+'.md',report.markdown)
     case 'live':return run(btn,async()=>{showReport(await request('live',{}));notice('Data updated through '+date(report.end)+' UTC.')})
@@ -370,7 +401,7 @@ document.addEventListener('click',e=>{
     case 'review':return record(p,p.observations[Number(value)])
     case 'inspect':case 'restore':case 'archive':return run(btn,()=>mutate(action))
     case 'withdraw':return form('withdraw','Withdraw evidence','<p>This evidence will stay in your history and no longer count toward the promise.</p>','Withdraw evidence',`<input type="hidden" name="proofId" value="${esc(value)}">`)
-    case 'archiveFilter':archive=!archive;break
+    case 'archiveFilter':archive=!archive;promiseQuery='';break
     case 'export':return download('nalar-'+p.id+'.json',JSON.stringify(p,null,2))
     case 'reload':location.reload();return
   }

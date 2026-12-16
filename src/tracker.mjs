@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isIP } from 'node:net'
-import examples from '../examples/promises.json' with { type: 'json' }
+import watchlist from '../config/promises.json' with { type: 'json' }
 import { displayInspection, inspectEvidence, validateTargets } from './evidence.mjs'
 
 export const stages = { code: 'PR merged', release: 'Release', mainnet: 'Mainnet', usage: 'Feature usage' }
@@ -29,7 +29,7 @@ const formerSamples = {
 function displaySample(item) {
   if (item.sample !== true) return item
   const original = formerSamples[item.id]
-  const current = examples.find(p => p.id === item.id && p.source === item.source)
+  const current = watchlist.find(p => p.id === item.id && p.source === item.source)
   if (!original || !current) return item
   const copy = { ...item }
   if (item.title === original.title) copy.title = current.title
@@ -152,6 +152,16 @@ export async function updatePromise(item, action, input, {now=new Date(), inspec
   return p
 }
 
+// Backfill new watchlist entries in memory, including for existing installations.
+// Preserve the user's own records, source settings, evidence and archived choices.
+function withWatchlist(rows) {
+  const missing = watchlist.filter(p => !rows.some(row => row.id === p.id ||
+    (row.title === p.title && row.source === p.source && row.target === p.target)))
+  return [...rows, ...missing.map(p => ({
+    ...structuredClone(p), sample:true, history:[], observations:[], archived:false,
+  }))]
+}
+
 export function tracker(folder, options={}) {
   const file = join(folder,'promises.json')
   let queue = Promise.resolve()
@@ -175,11 +185,11 @@ export function tracker(folder, options={}) {
         validateTargets(p)
         viewPromise(p, now().toISOString().slice(0,10))
       }
-      return rows
+      return withWatchlist(rows)
     }
     catch (error) {
       if (error.code !== 'ENOENT') throw new Error('Could not read the promise archive. Your data is unchanged.')
-      return examples.map(p=>({...structuredClone(p), sample:true, history:[], observations:[], archived:false}))
+      return withWatchlist([])
     }
   }
   const now = () => options.now ?? new Date()

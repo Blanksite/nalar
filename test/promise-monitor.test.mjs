@@ -3,6 +3,7 @@ import test from 'node:test'
 import { scanPromises } from '../src/promise-monitor.mjs'
 import publicRecords from '../config/promises.json' with { type: 'json' }
 import examples from '../examples/promises.json' with { type: 'json' }
+import { projects } from '../src/projects.mjs'
 
 const baseline = '2026-12-16T11:15:00Z'
 const pr = { stage: 'code', date: '2026-10-08', url: 'https://github.com/anza-xyz/agave/pull/15657' }
@@ -11,11 +12,13 @@ const release = {
 }
 const complete = async () => ({ evidence: [pr, release], errors: [] })
 const scan = (at = baseline, previous = {}, inspect = complete, fetchImpl = async () => Response.json([])) =>
-  scanPromises({ now: new Date(at), previous, inspect, fetchImpl })
+  scanPromises({ now: new Date(at), previous, fetchImpl,
+    inspect: (p, options) => p.id === 'votor' ? inspect(p, options) : { evidence: p.proofs, errors: [] },
+  })
 
 test('only reviewed public records seed the tracker and only configured sources run', async () => {
-  for (const p of publicRecords) {
-    const original = examples.find(x => x.id === p.id)
+  for (const original of examples) {
+    const p = publicRecords.find(x => x.id === original.id)
     assert.equal(p.source, original.source)
     assert.equal(p.target, original.target)
     assert.equal(p.due, original.due)
@@ -25,13 +28,26 @@ test('only reviewed public records seed the tracker and only configured sources 
     }
   }
   const calls = []
-  const first = await scan(baseline, {}, async (p, options) => {
-    calls.push([p.id, p.repo, p.pr, p.tag, options.now.toISOString()])
-    return complete()
+  const first = await scanPromises({
+    now: new Date(baseline), fetchImpl: async () => Response.json([]),
+    inspect: async (p, options) => {
+      calls.push([p.id, p.repo, p.pr, p.tag, options.now.toISOString()])
+      return { evidence: p.proofs, errors: [] }
+    },
   })
-  assert.deepEqual(calls, [['votor', 'anza-xyz/agave', 15657, 'v4.3.2', new Date(baseline).toISOString()]])
+  const automated = publicRecords.filter(p => p.repo)
+  assert.ok(automated.length > 1)
+  assert.deepEqual(calls, automated.map(p => [p.id, p.repo, p.pr, p.tag, new Date(baseline).toISOString()]))
   assert.deepEqual(first.errors, [])
-  assert.deepEqual(Object.keys(first.state), ['votor', 'rotor', 'post-quantum'])
+  assert.deepEqual(Object.keys(first.state), publicRecords.map(p => p.id))
+  for (const [slug, name] of Object.entries(projects)) {
+    assert.ok(first.state['watch-' + slug])
+    assert.ok(first.markdown.includes('| [' + name + ' · '))
+  }
+  assert.equal(first.state['watch-pumpfun'].status, 'Overdue')
+  assert.equal(first.state['watch-pumpfun'].leads.code.date, '2026-11-20')
+  assert.equal(first.state['watch-phantom-wallet'].status, 'Monitoring')
+  assert.equal(first.state['watch-marinade-liquid-staking'].status, 'Evidence recorded')
   assert.equal(first.state.votor.status, 'Evidence recorded')
   assert.equal(first.state.rotor.status, 'Monitoring')
   assert.match(first.markdown, /^## Promise Tracker\n/)
@@ -41,6 +57,7 @@ test('only reviewed public records seed the tracker and only configured sources 
   assert.match(first.markdown, /Evidence recorded.*solana\.com\/upgrades\/alpenglow/)
   assert.ok(first.markdown.includes(pr.url) && first.markdown.includes(release.url))
   assert.match(first.summary, /Initial baseline/)
+  assert.match(first.summary, /Overdue — pump\.fun · /)
   assert.doesNotMatch(first.summary, /\n|https:/)
   const next = await scan('2026-12-16T12:15:00Z', JSON.parse(JSON.stringify(first.state)))
   assert.deepEqual(next.state, first.state)
@@ -78,8 +95,8 @@ test('deadlines change on UTC dates and overdue items lead the headline', async 
   const due = await scan('2027-03-31T00:00:00Z', before.state)
   const late = await scan('2027-04-01T00:00:00Z', due.state)
   assert.equal(due.state['post-quantum'].status, 'Due today')
-  assert.match(due.summary, /^Due today — Post-quantum asset protection/)
-  assert.match(late.summary, /^Overdue — Post-quantum asset protection \(2027-03-31\)/)
+  assert.match(due.summary, /^Due today — Solana · Post-quantum asset protection/)
+  assert.match(late.summary, /^Overdue — Solana · Post-quantum asset protection \(2027-03-31\)/)
   assert.equal(late.state['post-quantum'].status, 'Overdue')
   assert.equal(late.state['post-quantum'].changes.status, '2027-04-01T00:00:00.000Z')
   assert.match(late.markdown, /Overdue.*2027-03-31.*Status.*Agave releases/)

@@ -3,6 +3,8 @@ import { mkdtemp, readFile, readdir, rmdir, unlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { projects } from '../src/projects.mjs'
+import watchlist from '../config/promises.json' with { type:'json' }
 import { createPromise, tracker, updatePromise, viewPromise } from '../src/tracker.mjs'
 
 const now = new Date('2026-12-16T19:30:00Z')
@@ -264,4 +266,39 @@ test('an unreadable existing archive cannot be replaced with samples or new data
     await assert.rejects(store.change('add', claim), /Could not read/)
     assert.equal(await readFile(file, 'utf8'), invalid)
   }
+})
+
+test('the dashboard includes all monitored products and preserves existing private records on upgrade', async t => {
+  const { folder, file, store } = await scratch(t)
+  const initial = await store.list()
+  assert.equal(initial.length, watchlist.length)
+  assert.equal(new Set(initial.map(p => p.id)).size, watchlist.length)
+  for (const [slug, project] of Object.entries(projects)) {
+    const record = initial.find(p => p.id === 'watch-' + slug)
+    assert.equal(record.project, project)
+    assert.equal(record.archived, false)
+    assert.ok(record.note && record.title && record.source.startsWith('https://'))
+    assert.ok(record.proofs.every(x => x.kind === 'reference' && x.title && x.detail &&
+      x.date >= record.announced && x.date <= today && x.url.startsWith('https://')))
+    assert.equal(record.supported, record.proofs.some(x => x.stage === record.target))
+    createPromise(record, today)
+  }
+  const personal = make({})
+  const old = initial.filter(p => p.project === 'Solana')
+  old[0].archived = true
+  old[0].title = 'My saved title'
+  const before = JSON.stringify([personal, ...old])
+  await writeFile(file, before)
+  const upgraded = await store.list()
+  assert.equal(upgraded.length, watchlist.length + 1)
+  assert.equal(upgraded[0].id, personal.id)
+  assert.equal(upgraded[1].title, old[0].title)
+  assert.equal(upgraded[1].archived, true)
+  assert.equal(await readFile(file, 'utf8'), before)
+  const id = 'watch-agenc'
+  await store.change('archive', { id })
+  const reopened = await tracker(folder, { now }).list()
+  assert.equal(reopened.length, upgraded.length)
+  assert.equal(reopened.find(p => p.id === id).archived, true)
+  assert.equal(reopened.filter(p => p.id === id).length, 1)
 })

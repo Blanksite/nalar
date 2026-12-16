@@ -1,12 +1,12 @@
 # Nalar · Latest scan
 
-Checked Dec 16, 2026 at 18:25 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 16, 2026 at 18:31 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 0 projects revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h
 
-Over the last 24 hours, Nalar ran 9 checks across 3 distinct hours. 3 had limited coverage.
+Over the last 24 hours, Nalar ran 10 checks across 3 distinct hours. 4 had limited coverage.
 
 ## Reality Check
 

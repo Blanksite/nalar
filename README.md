@@ -1,10 +1,25 @@
-# Nalar
+# <img src="assets/nalar.png" width="52" alt="Wajah kancil"> Nalar
 
 **Kalimat mana dari laporan Solana kemarin yang perlu direvisi hari ini?**
 
 Nalar memeriksa ulang klaim pertumbuhan untuk penulis riset dan pengelola komunitas. Setiap laporan memuat perubahan angka, hasil saat satu faktor dominan dikeluarkan, dan ambang yang bisa diperiksa saat data berikutnya masuk.
 
-[Contoh laporan](examples/HARIAN.md) · [Perbandingan Nansen dan Surf](docs/PESAING.md) · [Simulasi 28 hari](examples/REPLAY.md) · [Cara menghitung](docs/METODE.md)
+[Panduan aplikasi](docs/FITUR.md) · [Contoh laporan](examples/HARIAN.md) · [Perbandingan Nansen dan Surf](docs/PESAING.md) · [Simulasi 28 hari](examples/REPLAY.md) · [Cara menghitung](docs/METODE.md)
+
+## Dua cara memeriksa proyek
+
+**Reality Check** menguji apakah perubahan masih bertahan setelah satu faktor dominan dikeluarkan. Buka grafik Hylo, AgenC, Orca atau Raydium, lihat sebaran aktivitas dan unduh laporan bersumber. Aplikasi mulai dengan data contoh. Pilih **Perbarui data** untuk mengambil data publik terbaru.
+
+**Promise Tracker** mencatat janji, tenggat, dan bukti dari pengumuman hingga penggunaan fitur. Buka contoh Votor dan pilih **Periksa sumber** untuk mengecek PR dan rilis GitHub. Untuk proyek lain, masukkan tautan pengumuman dan tentukan bukti target. Periksa sumber GitHub atau program Solana dari **Atur sumber**. Catat bukti yang sesuai setelah meninjau kaitannya dengan janji. Catatan pribadi disimpan lokal dan dapat diekspor.
+
+![Reality Check di Nalar dengan data contoh Hylo](docs/reality-check.png)
+
+<details>
+<summary>Lihat Promise Tracker</summary>
+
+![Promise Tracker menampilkan tahapan bukti Votor](docs/promise-tracker.png)
+
+</details>
 
 ## Satu contoh
 
@@ -25,11 +40,15 @@ Butuh Node.js 24 atau lebih baru. Tidak perlu memasang paket, menautkan wallet, 
 ```sh
 git clone https://github.com/Blanksite/nalar.git
 cd nalar
-npm run demo
+npm start
 ```
+
+Buka [Reality Check](http://127.0.0.1:4177/#reality) atau [Promise Tracker](http://127.0.0.1:4177/#promises). Gunakan Ctrl+C untuk menghentikan server. Untuk memakai port lain, atur variabel lingkungan `PORT`. Jalankan satu server per direktori data.
 
 | Perintah | Hasil |
 |---|---|
+| `npm start` | Antarmuka lokal di browser. |
+| `npm run reality` | Reality Check dari contoh lokal. Tambahkan `-- --live` untuk data terbaru. |
 | `npm run demo` | Laporan dari data contoh 16 Desember 2026, tanpa internet. |
 | `npm run replay` | Simulasi 112 pemeriksaan pada 4 proyek selama 28 hari. |
 | `npm run brief` | Laporan terbaru memakai API publik AgenC dan DefiLlama. |
@@ -55,4 +74,6 @@ Untuk pemeriksaan terkini, berikan hasil `npm run brief`. Agen tidak menjalankan
 - [Rancangan uji kebiasaan selama 14 hari](docs/UJI-PENGGUNA.md)
 - [Metode, keterbatasan, dan penanganan kegagalan data](docs/METODE.md)
 
-Versi awal ini memakai aturan transparan untuk dua jenis metrik. Belum ada pemantauan latar belakang, penarikan postingan X, pengiriman Telegram, maupun transaksi dana. Data terindeks dapat berubah. Kesimpulan berbasis konsentrasi perlu diperiksa lebih lanjut sebelum dipakai sebagai klaim tentang adopsi.
+Versi ini memakai aturan transparan untuk dua jenis metrik. Belum ada pemantauan latar belakang, penarikan postingan X, pengiriman Telegram, maupun transaksi dana. Data terindeks dapat berubah. Kesimpulan berbasis konsentrasi perlu diperiksa lebih lanjut sebelum dipakai sebagai klaim tentang adopsi.
+
+[Ikon kancil](assets/README.md) · [Lisensi Plus Jakarta Sans](web/OFL.txt)

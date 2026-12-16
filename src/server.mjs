@@ -1,0 +1,95 @@
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { join, extname } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { collect } from './sources.mjs'
+import { day } from './checks.mjs'
+import { reality, renderReality } from './reality.mjs'
+import { tracker } from './tracker.mjs'
+import demo from '../examples/observations.json' with { type:'json' }
+
+const root = fileURLToPath(new URL('../',import.meta.url))
+const assets = new Map(['index.html','style.css','app.js','jakarta.woff2'].map(n=>['/'+n,'web/'+n]))
+assets.set('/','web/index.html')
+assets.set('/nalar.png','assets/nalar.png')
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8','.woff2':'font/woff2','.png':'image/png'}
+
+export function overview(data, mode) {
+  const end = day(data.observedAt.slice(0,10),-1)
+  const items = ['hylo','agenc','orca','raydium'].map(id=>reality(data,id,end))
+  return { end, observedAt:data.observedAt, mode, items, errors:data.errors, markdown:renderReality(items) }
+}
+
+async function jsonBody(req) {
+  let bytes = 0
+  const parts = []
+  for await (const part of req) {
+    bytes += part.length
+    if (bytes > 16384) throw new Error('Formulir melebihi 16 KiB.')
+    parts.push(part)
+  }
+  try {
+    const input = JSON.parse(Buffer.concat(parts).toString('utf8'))
+    if (input && typeof input === 'object' && !Array.isArray(input)) return input
+  } catch {}
+  throw new Error('Data formulir tidak valid.')
+}
+
+export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect, now}={}) {
+  const store = tracker(folder,{inspect,now})
+  let refresh
+  const server = createServer(async(req,res)=>{
+    const port = server.address().port
+    const host = req.headers.host
+    const url = req.url
+    res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('Cache-Control','no-store')
+    res.setHeader('Referrer-Policy','no-referrer')
+    res.setHeader('Cross-Origin-Resource-Policy','same-origin')
+    res.setHeader('Content-Security-Policy',"default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'")
+    function reply(code, value) {
+      res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'})
+      res.end(JSON.stringify(value))
+    }
+    if (!['127.0.0.1:'+port,'localhost:'+port].includes(host) ||
+        (req.headers.origin && req.headers.origin !== 'http://'+host)) return reply(403,{error:'Asal permintaan ditolak.'})
+    try {
+      if (req.method === 'GET' && assets.has(url)) {
+        const path = assets.get(url)
+        const body = await readFile(join(root,path))
+        res.writeHead(200,{'Content-Type':mime[extname(path)]})
+        return res.end(body)
+      }
+      if (req.method === 'GET' && url === '/api/demo') return reply(200,overview(demo,'demo'))
+      if (req.method === 'GET' && url === '/api/promises') return reply(200,await store.list())
+      if (req.method === 'POST') {
+        if (req.headers['x-nalar-local'] !== '1' || req.headers['content-type'] !== 'application/json')
+          return reply(403,{error:'Permintaan harus berasal dari Nalar.'})
+        const input = await jsonBody(req)
+        if (url === '/api/live') {
+          refresh ??= Promise.resolve().then(()=>gather()).then(d=>overview(d,'live')).catch(()=>null).finally(()=>{refresh=null})
+          const result = await refresh
+          if (!result || result.errors.length === 4) return reply(502,{error:'Semua sumber gagal dimuat. Periksa internet dan coba lagi.'})
+          return reply(200,result)
+        }
+        if (url === '/api/promises') return reply(200,await store.change(input.action,input))
+      }
+      return reply(404,{error:'Halaman tidak ditemukan.'})
+    } catch (e) {
+      const hidden = e.code || e instanceof TypeError || e instanceof SyntaxError
+      return reply(hidden?500:400,{error:hidden?'Tidak dapat memproses permintaan. Periksa data dan izin penyimpanan.':e.message})
+    }
+  })
+  return server
+}
+
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT ?? 4177)
+  const server = buildServer()
+  server.on('error',err=>{
+    console.error(err.code === 'EADDRINUSE' ? 'Port sedang dipakai. Atur PORT atau hentikan Nalar yang sudah berjalan.' : err.message)
+    process.exitCode = 1
+  })
+  server.listen(port,'127.0.0.1',()=>console.log('Nalar berjalan di http://127.0.0.1:'+server.address().port))
+}

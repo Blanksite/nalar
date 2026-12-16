@@ -1,11 +1,13 @@
 {
   "name": "nalar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Periksa ulang klaim pertumbuhan proyek Solana.",
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
+    "start": "node src/server.mjs",
+    "reality": "node src/reality-cli.mjs",
     "demo": "node src/cli.mjs --demo",
     "brief": "node src/cli.mjs --live",
     "replay": "node src/replay.mjs",

@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { mkdtemp, readFile, rm, rmdir } from 'node:fs/promises'
+import { request } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import demo from '../examples/observations.json' with { type: 'json' }
+import { buildServer } from '../src/server.mjs'
+
+const now = new Date('2026-12-16T06:30:00.000Z')
+const add = {
+  action: 'add', project: 'Contoh', title: 'Terbitkan versi pertama',
+  announced: '2026-12-01', due: '2026-12-20', source: 'https://example.org/announcement',
+  target: 'release', repo: 'example/demo', tag: 'v1.0.0',
+}
+const proof = {
+  stage: 'release', title: 'Versi pertama', url: 'https://example.org/release',
+  date: '2026-12-10', detail: 'Catatan rilis memuat fitur yang dijanjikan.',
+}
+
+// Only the local HTTP transport is real. No test contacts a data or evidence provider.
+async function local(t, { gather = async () => demo, inspect = async () => ({
+  observedAt: now.toISOString(), evidence: [proof], errors: [],
+}) } = {}) {
+  const folder = await mkdtemp(join(tmpdir(), 'nalar-server-'))
+  const server = buildServer({ folder, gather, inspect, now })
+  t.after(async () => {
+    if (server.listening) await new Promise(resolve => server.close(resolve))
+    await rm(join(folder, 'promises.json'), { force: true })
+    await rmdir(folder)
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const { port } = server.address()
+  const host = '127.0.0.1:' + port
+  const headers = { origin: 'http://' + host, 'x-nalar-local': '1', 'content-type': 'application/json' }
+
+  // node:http lets us preserve the exact request path and Host header.
+  async function send(path, { method = 'GET', headers, body } = {}) {
+    const req = request({ hostname: '127.0.0.1', port, path, method, headers, agent: false })
+    const response = once(req, 'response')
+    req.end(body)
+    const [res] = await response
+    const parts = []
+    for await (const part of res) parts.push(part)
+    const bytes = Buffer.concat(parts)
+    const json = res.headers['content-type']?.startsWith('application/json') ? JSON.parse(bytes) : null
+    return { status: res.statusCode, headers: res.headers, bytes, json }
+  }
+  const post = (path, input) => send(path, { method: 'POST', headers, body: JSON.stringify(input) })
+  return { send, post, host, headers }
+}
+
+test('demo returns a dated Markdown report, four project checks and local-only response headers', async t => {
+  const gather = t.mock.fn(async () => demo)
+  const { send } = await local(t, { gather })
+  const { status, headers, json } = await send('/api/demo')
+  assert.equal(status, 200)
+  assert.match(headers['content-type'], /^application\/json/)
+  assert.equal(headers['cache-control'], 'no-store')
+  assert.equal(headers['x-content-type-options'], 'nosniff')
+  assert.equal(headers['cross-origin-resource-policy'], 'same-origin')
+  assert.equal(headers['referrer-policy'], 'no-referrer')
+  assert.match(headers['content-security-policy'], /frame-ancestors 'none'/)
+  assert.equal(json.mode, 'demo')
+  assert.equal(json.observedAt, demo.observedAt)
+  assert.equal(json.end, '2026-12-15')
+  assert.deepEqual(json.items.map(item => item.id).sort(), ['agenc', 'hylo', 'orca', 'raydium'])
+  assert.match(json.markdown, /^# Nalar · Uji klaim/)
+  assert.equal(gather.mock.callCount(), 0)
+})
+
+test('live mode reports partial coverage and retries after a total provider failure', async t => {
+  const observedAt = '2026-12-15T00:00:00.100Z'
+  const empty = { observedAt, fees: {}, agenc: null, errors: ['Hylo', 'Orca', 'AgenC', 'Raydium'] }
+  const partial = { ...demo, observedAt, agenc: null, errors: ['AgenC — koneksi gagal.'] }
+  const replies = [empty, partial, demo]
+  const { post } = await local(t, { gather: async () => replies.shift() })
+  const failed = await post('/api/live', {})
+  assert.equal(failed.status, 502)
+  assert.ok(failed.json.error)
+  const { status, json } = await post('/api/live', {})
+  assert.equal(status, 200)
+  assert.equal(json.mode, 'live')
+  assert.equal(json.end, '2026-12-14')
+  assert.deepEqual(json.errors, partial.errors)
+  assert.equal(json.items.find(row => row.id === 'agenc').verdict, 'insufficient')
+  const recovered = await post('/api/live', {})
+  assert.equal(recovered.status, 200)
+  assert.deepEqual(recovered.json.errors, [])
+  assert.equal(recovered.json.end, '2026-12-15')
+})
+
+test('a rejected gather returns a sanitized gateway error and does not poison the next refresh', async t => {
+  const gather = t.mock.fn(async () => demo)
+  gather.mock.mockImplementationOnce(async () => { throw new Error('private details') })
+  const { post } = await local(t, { gather })
+  const result = await post('/api/live', {})
+  assert.equal(result.status, 502)
+  assert.ok(result.json.error)
+  assert.doesNotMatch(result.bytes.toString(), /private details|Error:|\.mjs/)
+  assert.equal((await post('/api/live', {})).status, 200)
+})
+
+test('promises persist across requests and observed evidence requires manual confirmation', async t => {
+  const { send, post } = await local(t)
+  const before = await send('/api/promises')
+  assert.equal(before.status, 200)
+  const change = input => post('/api/promises', input)
+  const added = await change(add)
+  assert.equal(added.status, 200)
+  assert.equal(added.json.length, before.json.length + 1)
+  const { id } = added.json.find(p => p.title === add.title)
+  assert.deepEqual((await send('/api/promises')).json, added.json)
+  assert.equal((await change(add)).status, 400)
+  const edit = async input => {
+    const result = await change({ id, ...input })
+    assert.equal(result.status, 200)
+    return result.json.find(p => p.id === id)
+  }
+  const checked = await edit({ action: 'inspect' })
+  assert.equal(checked.observations[0].seenAt, now.toISOString())
+  assert.equal(checked.supported, false)
+  const confirmed = await edit({ action: 'proof', ...proof })
+  assert.equal(confirmed.supported, true)
+  const withdrawn = await edit({ action: 'withdraw', proofId: confirmed.proofs[0].id })
+  assert.equal(withdrawn.supported, false)
+  assert.equal((await edit({ action: 'archive' })).archived, true)
+  const restored = await edit({ action: 'restore' })
+  assert.equal(restored.archived, false)
+  assert.deepEqual((await send('/api/promises')).json.find(p => p.id === id), restored)
+})
+
+test('host, origin, JSON and local header checks run before any live request', async t => {
+  const gather = t.mock.fn(async () => demo)
+  const { send, host, headers } = await local(t, { gather })
+  const other = 'http://example.org'
+  assert.equal((await send('/api/demo', { headers: { host: 'example.org' } })).status, 403)
+  assert.equal((await send('/api/demo', { headers: { host, origin: other } })).status, 403)
+  for (const invalid of [
+    { ...headers, origin: other }, { ...headers, origin: 'null' }, { 'content-type': 'application/json' },
+    { ...headers, 'x-nalar-local': '0' }, { ...headers, 'content-type': 'text/plain' },
+  ]) {
+    const res = await send('/api/live', { method: 'POST', headers: invalid, body: '{}' })
+    assert.equal(res.status, 403)
+  }
+  for (const body of ['{', 'null', '[]', JSON.stringify({ text: 'é'.repeat(8192) })]) {
+    const res = await send('/api/live', { method: 'POST', headers, body })
+    assert.equal(res.status, 400)
+  }
+  assert.equal((await send('/api/live')).status, 404)
+  assert.equal(gather.mock.callCount(), 0)
+})
+
+test('unlisted assets and arbitrary paths stay inaccessible', async t => {
+  const { send } = await local(t)
+  for (const path of ['/kancil.png', '/src/server.mjs', '/.nalar/promises.json', '/package.json',
+    '/assets/nalar.png', '/../package.json', '/web/../package.json', '/%2e%2e/package.json']) {
+    assert.equal((await send(path)).status, 404, path)
+  }
+})
+
+test('public assets are served with the correct bytes and MIME types', async t => {
+  const { send } = await local(t)
+  for (const [route, file, mime] of [
+    ['/nalar.png', '../assets/nalar.png', 'image/png'],
+    ['/style.css', '../web/style.css', 'text/css'],
+  ]) {
+    const result = await send(route)
+    assert.equal(result.status, 200, route)
+    assert.equal(result.headers['content-type'].split(';')[0], mime)
+    assert.ok(result.bytes.length > 0)
+    assert.deepEqual(result.bytes, await readFile(new URL(file, import.meta.url)))
+  }
+})

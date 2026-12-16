@@ -1,12 +1,12 @@
 # Nalar · Latest scan
 
-Checked Dec 16, 2026 at 17:34 WIB (Asia/Jakarta). All configured checks returned data.
+Checked Dec 16, 2026 at 17:54 WIB (Asia/Jakarta). All configured checks returned data.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 0 projects revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h
 
-Over the last 24 hours, Nalar ran 5 checks across 2 distinct hours. 0 had limited coverage.
+Over the last 24 hours, Nalar ran 6 checks across 2 distinct hours. 0 had limited coverage.
 
 ## Reality Check
 
@@ -74,6 +74,11 @@ Automatic matches use specific official statements or market data for Save, Phan
 Other official checks verify previously reviewed evidence. A changed or inaccessible source leaves that review intact. Missing evidence after a deadline means the target remains unverified.
 Rotor and post-quantum checks search the latest 20 Agave release titles and notes, including pre-releases, from each announcement date. Mentions need manual review. A missing match says nothing about deployment.
 The first scan sets a baseline. Changes use the time first observed. Cached findings could not be rechecked this time.
+
+### Automatically detected promises
+
+19/19 announcement sources checked · 0 new in the last 24 hours · 0 detected in total.
+
 
 ---
 

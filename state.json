@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scannedAt": "2026-12-16T09:50:49.900Z",
+  "scannedAt": "2026-12-16T10:17:27.756Z",
   "lastBrief": "2026-12-16",
   "scans": [
     {
@@ -13,6 +13,10 @@
     },
     {
       "at": "2026-12-16T09:50:49.900Z",
+      "partial": false
+    },
+    {
+      "at": "2026-12-16T10:17:27.756Z",
       "partial": false
     }
   ],
@@ -716,7 +720,6 @@
     "votor": {
       "status": "Evidence recorded",
       "deadline": "",
-      "review": "f097efd67a48aa35",
       "targets": "5e64015118b2c77d",
       "leads": {
         "code": {
@@ -727,25 +730,211 @@
           "prerelease": false
         }
       },
-      "changes": {}
+      "changes": {},
+      "review": "f097efd67a48aa35"
     },
     "rotor": {
       "status": "Monitoring",
       "deadline": "",
-      "review": "4f53cda18c2baa0c",
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
+      "review": "4f53cda18c2baa0c",
       "mentions": []
     },
     "post-quantum": {
       "status": "Monitoring",
       "deadline": "2027-03-31",
-      "review": "4f53cda18c2baa0c",
       "targets": "4f53cda18c2baa0c",
       "leads": {},
       "changes": {},
+      "review": "4f53cda18c2baa0c",
       "mentions": []
+    },
+    "watch-agenc": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "09fcecb357543069"
+    },
+    "watch-hylo": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "9eddc49289d6b601"
+    },
+    "watch-orca": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "7535e645908c19ce"
+    },
+    "watch-raydium": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "8b2ba699d52b0bcb"
+    },
+    "watch-meteora-damm-v2": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "666c646f1cdcdd44",
+      "leads": {
+        "code": {
+          "date": "2026-11-30"
+        }
+      },
+      "changes": {},
+      "review": "47a0a6a5a01cbbc0"
+    },
+    "watch-jupiter-perpetual-exchange": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "1c419c0f54dcac4f",
+      "leads": {
+        "code": {
+          "date": "2026-03-13"
+        },
+        "release": {
+          "date": "2026-03-13",
+          "prerelease": false
+        }
+      },
+      "changes": {},
+      "review": "30ca798f619f1f87"
+    },
+    "watch-pumpfun": {
+      "status": "Overdue",
+      "deadline": "2026-11-25",
+      "targets": "650380def24d4a60",
+      "leads": {
+        "code": {
+          "date": "2026-11-20"
+        }
+      },
+      "changes": {},
+      "review": "f591597daf8450db"
+    },
+    "watch-jito-liquid-staking": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "dede647c49c54293",
+      "leads": {
+        "code": {
+          "date": "2025-11-10"
+        }
+      },
+      "changes": {},
+      "review": "fae5b10ad210b40f"
+    },
+    "watch-sanctum-reserve": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "df1791e2ff1261c0"
+    },
+    "watch-marinade-liquid-staking": {
+      "status": "Evidence recorded",
+      "deadline": "2026-09-30",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "88790156abc3f8e9"
+    },
+    "watch-drift-staked-sol": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "5d55a76f54a410bb"
+    },
+    "watch-save": {
+      "status": "Monitoring",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "4f53cda18c2baa0c"
+    },
+    "watch-marginfi-lending": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "1277a6242102f535",
+      "leads": {
+        "code": {
+          "date": "2026-10-26"
+        },
+        "release": {
+          "date": "2026-10-28",
+          "prerelease": false
+        }
+      },
+      "changes": {},
+      "review": "562ac0bca58a20f8"
+    },
+    "watch-streamflow": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "80c569cbe8266456"
+    },
+    "watch-phantom-wallet": {
+      "status": "Monitoring",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "4f53cda18c2baa0c"
+    },
+    "watch-debridge": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "12c8a50d00ac5c6e",
+      "leads": {
+        "release": {
+          "date": "2026-02-23",
+          "prerelease": false
+        }
+      },
+      "changes": {},
+      "review": "6032fe5f5c20ea38"
+    },
+    "watch-dex-screener": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "ac131fc499b58e24"
+    },
+    "watch-ondo-yield-assets": {
+      "status": "Evidence recorded",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "ee3f0e60c3ff6737"
+    },
+    "watch-solana-name-service": {
+      "status": "Monitoring",
+      "deadline": "",
+      "targets": "4f53cda18c2baa0c",
+      "leads": {},
+      "changes": {},
+      "review": "4f53cda18c2baa0c"
     }
   }
 }

@@ -172,8 +172,8 @@ export async function updatePromise(item, action, input, {now=new Date(), inspec
 
 // Backfill new watchlist entries in memory, including for existing installations.
 // Preserve the user's own records, source settings, evidence and archived choices.
-function withWatchlist(rows) {
-  const missing = watchlist.filter(p => !rows.some(row => row.id === p.id ||
+function withWatchlist(rows, discoveries) {
+  const missing = [...watchlist,...discoveries].filter(p => !rows.some(row => row.id === p.id ||
     (row.title === p.title && row.source === p.source && row.target === p.target)))
   return [...rows, ...missing.map(p => ({
     ...structuredClone(p), sample:true, history:[], observations:[], archived:false,
@@ -182,7 +182,8 @@ function withWatchlist(rows) {
 
 export function tracker(folder, options={}) {
   const file = join(folder,'promises.json')
-  let hosted = new Map()
+  const hosted = new Map()
+  let discoveries = []
   let queue = Promise.resolve()
   async function load() {
     try {
@@ -204,18 +205,19 @@ export function tracker(folder, options={}) {
         validateTargets(p)
         viewPromise(p, now().toISOString().slice(0,10))
       }
-      return withWatchlist(rows)
+      return withWatchlist(rows, discoveries)
     }
     catch (error) {
       if (error.code !== 'ENOENT') throw new Error('Could not read the promise archive. Your data is unchanged.')
-      return withWatchlist([])
+      return withWatchlist([], discoveries)
     }
   }
   const now = () => options.now ?? new Date()
   const view = list => list.map(p=>viewPromise(p, now().toISOString().slice(0,10), hosted.get(p.id)))
   return {
     list:async()=>view(await load()),
-    sync(checks) {
+    sync(checks, additions) {
+      if (additions) discoveries = additions
       for (const [id,entry] of checks) {
         if (entry.at > (hosted.get(id)?.at ?? '')) hosted.set(id,entry)
       }

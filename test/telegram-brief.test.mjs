@@ -14,6 +14,7 @@ async function fixture({ data = sample, down = false, previous, releases = [] } 
   const result = await runScan({
     now: new Date(date + 'T01:04:00Z'), previous,
     gather: async ({ now }) => ({ ...data, observedAt: now.toISOString() }),
+    discover: async () => ({state:{version:1,entries:[],feeds:{}},errors:[]}),
     watch: options => scanPromises({
       ...options, probe:async p=>({ result:down?'unavailable':p.proofs.length?'matched':'pending' }),
       inspect: async p => down ? { evidence: [], errors: ['private'] } : { evidence: p.proofs, errors: [] },

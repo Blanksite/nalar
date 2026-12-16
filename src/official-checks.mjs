@@ -1,3 +1,5 @@
+import { discoveryView } from './discovery.mjs'
+import { read, plain } from './public-read.mjs'
 import { createHash } from 'node:crypto'
 import records from '../config/promises.json' with { type: 'json' }
 import { marketWatches } from './watch-market.mjs'
@@ -21,39 +23,6 @@ function ruleFor(p) {
 }
 
 export const watchesOfficial = p => Boolean(ruleFor(p))
-
-async function read(url, fetchImpl, limit, timeout, accept='*/*') {
-  const response = await fetchImpl(url, {
-    redirect:'error', credentials:'omit', signal:AbortSignal.timeout(timeout),
-    headers:{ Accept:accept, 'User-Agent':'Nalar/1.0 (+https://github.com/Blanksite/nalar)'},
-  })
-  if (response.status !== 200 || response.redirected || !response.body || Number(response.headers.get('content-length')) > limit) {
-    await response.body?.cancel()
-    throw new Error('Source unavailable')
-  }
-  let size = 0
-  const parts = []
-  for await (const part of response.body) {
-    size += part.byteLength
-    if (size > limit) throw new Error('Source too large')
-    parts.push(part)
-  }
-  if (!size) throw new Error('Empty source')
-  return Buffer.concat(parts, size)
-}
-
-function visibleText(bytes) {
-  const html = new TextDecoder('utf-8',{fatal:true}).decode(bytes)
-  const entities = { amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ', rsquo:'’', lsquo:'‘', rarr:'→', ndash:'–', mdash:'—' }
-  return html.replace(/<!--[\s\S]*?-->/g,' ')
-    .replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ')
-    .replace(/<[^>]*>/g,' ')
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, code) => {
-      if (code[0] !== '#') return Object.hasOwn(entities,code) ? entities[code] : all
-      const n = code[1].toLowerCase()==='x' ? parseInt(code.slice(2),16) : Number(code.slice(1))
-      return n <= 0x10ffff ? String.fromCodePoint(n) : ' '
-    }).replace(/\s+/g,' ').trim()
-}
 
 const validTime = (t, start, end) => typeof t === 'string' && Number.isFinite(Date.parse(t)) &&
   new Date(t).toISOString() === t && t >= start && t <= end
@@ -80,7 +49,7 @@ export async function checkOfficial(p, { now=new Date(), fetchImpl=fetch, previo
   for (const [index, source] of rule.sources.entries()) {
     try {
       const raw = await read(source.url, fetchImpl, source.maxBytes ?? 2*1024*1024, source.binary ? 35000 : 15000)
-      const text = source.binary ? '' : visibleText(raw)
+      const text = source.binary ? '' : plain(new TextDecoder('utf-8',{fatal:true}).decode(raw))
       if (!source.binary && (!text || /just a moment\.\.\.|vercel security checkpoint|captcha challenge/i.test(text.slice(0,250)))) continue
       const hit = source.match(text, raw)
       if (hit === true) return { key:rule.key, result:'matched', firstSeen:last?.firstSeen ?? stamp, index }
@@ -118,13 +87,13 @@ function parseCheckpoint(raw, now) {
     if (entry) results.set(id, { ...entry, at:data.scannedAt })
   }
   if (!results.size) throw new Error('Missing checks')
-  return results
+  return { checks:results, discovery:discoveryView(data.discovery, data.scannedAt) }
 }
 
 // The Contents API has a shorter cache lifetime. Use GitHub's raw host if
 // the API rate limits this IP or the returned checkpoint is incomplete.
 // The same fixed request covers every project. No local record is uploaded.
-export async function readPublicChecks({ fetchImpl=fetch, now=new Date() }={}) {
+export async function readPublicSnapshot({ fetchImpl=fetch, now=new Date() }={}) {
   const api = 'https://api.github.com/repos/Blanksite/nalar/contents/state.json?ref=nalar-reports'
   const raw = 'https://raw.githubusercontent.com/Blanksite/nalar/refs/heads/nalar-reports/state.json'
   const load = async url => parseCheckpoint(await read(url,fetchImpl,512*1024,8000,'application/vnd.github.raw+json'),now)
@@ -133,4 +102,8 @@ export async function readPublicChecks({ fetchImpl=fetch, now=new Date() }={}) {
   } catch {
     return load(raw)
   }
+}
+
+export async function readPublicChecks(options) {
+  return (await readPublicSnapshot(options)).checks
 }

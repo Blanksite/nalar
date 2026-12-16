@@ -31,7 +31,7 @@ const verdicts = {fragile:'Fragile claim',holds:'Holds up',flat:'Small change',i
 const stages = {code:'PR merged',release:'Release',mainnet:'Mainnet',usage:'Feature usage'}
 const isTracker = () => location.hash === '#promises'
 let sample, report, selected = 'hylo', promises = [], chosen, archive = false, logScale, timer
-let syncing = false, syncFailed = false, nextSync = 0
+let discovery, syncing = false, syncFailed = false, nextSync = 0
 let busy = false, projectQuery = '', promiseQuery = ''
 const active = () => promises.find(p=>p.id===chosen)
 // A live project may be absent from the sample. Keep the user's selection
@@ -101,7 +101,7 @@ function drawReality() {
   const i = current()
   const scrollTop = $('#project-list')?.scrollTop ?? 0
   const focus = document.activeElement?.matches('[data-action="project"]')
-  const tracked = promises.find(p=>!p.archived && p.project===i?.name)
+  const tracked = watchlistForProject(i?.name)
   const title = heading('Reality Check','See if a trend holds up without its biggest contributor.',
     `<small>${report.mode==='demo'?'Sample data':'Live data'} · ${date(report.end)} UTC</small>` +
     (report.mode==='live'?button('sample','View sample'):'') + button('live','Refresh data','primary','refresh'))
@@ -190,6 +190,7 @@ async function syncPublicChecks() {
   try {
     const result=await request('official',{})
     syncFailed=!result.available
+    if (result.discovery) discovery=result.discovery
     if (promises===before && !busy) promises=result.promises
   } catch {
     syncFailed=true
@@ -264,16 +265,28 @@ function promiseLogo(project) {
   return projectLogo(item?.id ?? brandLogos.get(name))
 }
 
-// Keep locally added promises first and group the three Solana examples at the end.
-const promiseRank = p => !p.sample ? 0 : p.project==='Solana' ? 2 : 1
-const watchlist = () => promises.filter(p=>p.archived===archive).sort((a,b)=>promiseRank(a)-promiseRank(b))
+// Put newly discovered promises together and keep private additions above them.
+const promiseRank = p => !p.sample ? 0 : p.discoveredAt ? 1 : p.project==='Solana' ? 3 : 2
+const byPromise = (a,b) => promiseRank(a)-promiseRank(b) || (b.discoveredAt??'').localeCompare(a.discoveredAt??'')
+const watchlist = () => promises.filter(p=>p.archived===archive).sort(byPromise)
+const watchlistForProject = name => promises.filter(p=>!p.archived && p.project===name).sort(byPromise)[0]
+
+function discoverySummary(visible) {
+  if (archive || !discovery) return ''
+  const count=visible.filter(p=>p.discoveredAt).length
+  const stale=syncFailed || Date.now()-Date.parse(discovery.at)>3*60*60_000
+  return `<div class="discovery">
+    <span title="${timestamp(discovery.at)}">${icon('clock')}${discovery.checked}/${discovery.total} feeds${stale?' · Last known':''}</span>
+    ${count?button('detected',count+' auto-detected','link'):'<small>No new promises</small>'}
+  </div>`
+}
 function showPromises(scrollTop=0,focus=false) {
   const list=$('#promise-list'), query=searchKey(promiseQuery), visible=watchlist()
-  const matches=visible.filter(p=>searchKey(p.project+' '+p.title+' '+p.status).includes(query))
+  const matches=visible.filter(p=>searchKey(p.project+' '+p.title+' '+p.status+(p.discoveredAt?' auto-detected':'')).includes(query))
   $('#promise-count').textContent=query ? matches.length+' of '+visible.length :
     visible.length+(visible.length===1?' promise':' promises')
   const choices=matches.map(p=>`<button class="choice" data-action="select" data-value="${esc(p.id)}" aria-pressed="${p.id===chosen}" title="${esc(p.project)} · ${esc(p.title)} · ${esc(p.status)}">
-    ${promiseLogo(p.project)}<span class="copy"><strong>${esc(p.project)}</strong><small>${esc(p.title)}</small></span>
+    ${promiseLogo(p.project)}<span class="copy"><strong>${p.discoveredAt?'<span class="detected">Auto</span>':''}${esc(p.project)}</strong><small>${esc(p.title)}</small></span>
     <span class="promise-state ${p.late?'late':p.supported?'confirmed':''}" role="img" aria-label="${esc(p.status)}" title="${esc(p.status)}">${icon(p.late?'alert':p.supported?'check':'clock')}</span></button>`)
   fillList(list,choices,scrollTop,focus,visible.length?'No matching promises':'')
 }
@@ -289,12 +302,14 @@ function drawTracker() {
   const aside=`<aside><section class="panel side">
     <div class="row"><h2>${archive?'Archive':'Watchlist'}</h2><span class="count" id="promise-count" role="status"></span></div>
     <label class="project-search">${icon('search')}<input type="search" id="promise-search" aria-label="Search promises or projects" aria-controls="promise-list" placeholder="Search projects or promises" value="${esc(promiseQuery)}" autocomplete="off" spellcheck="false"></label>
+    ${discoverySummary(visible)}
     <div class="list" id="promise-list"></div>
   </section>${guideCard()}</aside>`
   const detail = p ? `<section class="panel detail">
-    <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.sample?'Public watchlist':'Local record'}</div>
+    <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.discoveredAt?'Auto-detected':p.sample?'Public watchlist':'Local record'}</div>
     <div class="row title-row"><h2>${esc(p.title)}</h2><span class="tag ${p.supported?'holds':p.late?'fragile':'flat'}">${esc(p.status)}</span></div>
-    <div class="row meta"><span><small>${p.sample?'Source date':'Announced'}</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
+    <div class="row meta"><span><small>${p.undated?'First seen':p.sample?'Source date':'Announced'}</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
+    ${p.discoveredAt?`<p class="info">Detected ${timestamp(p.discoveredAt)}. Nalar inferred the target from the announcement. ${link(p.source,'Read the source')}</p>`:''}
     ${officialStatus(p)}
     ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Related source'):''}</p>`:''}
     ${related?`<div class="info">Reality Check · ${date(report.end)} ${report.mode==='demo'?'(sample)':''} · ${esc(related.headline)}
@@ -322,6 +337,7 @@ function guide() {
   <p>Nalar excludes the peak day and the same weekday a week earlier. For AgenC, it excludes the largest task creator from both periods. A trend holds up if the change is at least 10% in the same direction before and after that adjustment. At least four of the other six weekdays must follow the trend. For AgenC, the task count from other creators must follow it.</p>
   <p>The logarithmic chart uses log₁₀(1 + value) so you can see quieter days alongside large spikes. Open <b>Calculation details</b> for the original values.</p>
   <p><b>Promise Tracker</b> saves a commitment, its target stage, and a link to the announcement. Use <b>Set sources</b> to add a public GitHub repository with a PR number or release tag, or a Solana program ID. Select <b>Check sources</b> and review the findings before recording evidence.</p>
+  <p>Nalar scans project updates hourly. The first scan establishes a starting point. New commitments appear as <b>Auto-detected</b>. This label means an announcement matched a rule. Delivery still needs separate evidence.</p>
   <p>The public monitor checks official sources hourly. Nalar can match a specific release or activation for Save, Phantom and SNS. The automatic date shows when the source first matched. Other public source checks confirm earlier evidence.</p>
   <p>Only evidence recorded at the target stage counts toward the promise. A program address in a transaction alone doesn’t prove someone used the feature. Deadlines use UTC.</p>
   <p><b>Daily brief</b> opens the public report on GitHub. Nalar checks the public watchlist hourly and publishes each day’s brief after 08:00 Jakarta time. You can also ${link('https://github.com/Blanksite/nalar/blob/nalar-reports/latest.md','view the latest scan')}.</p>
@@ -439,6 +455,7 @@ document.addEventListener('click',e=>{
     case 'download':return download('nalar-'+report.mode+'-'+report.end+'.md',report.markdown)
     case 'live':return run(btn,async()=>{showReport(await request('live',{}));notice('Data updated through '+date(report.end)+' UTC.')})
     case 'sample':return showReport(sample)
+    case 'detected':promiseQuery='auto-detected';chosen=watchlist().find(p=>p.discoveredAt)?.id;break
     case 'select':chosen=value;break
     case 'add':return addPromise()
     case 'targets':return targets(p)

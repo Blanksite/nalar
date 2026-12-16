@@ -1,0 +1,174 @@
+import { projects } from './projects.mjs'
+import { read } from './public-read.mjs'
+import { digest, extract } from './intent.mjs'
+import { marketFeeds } from './feeds-market.mjs'
+import { stakingFeeds } from './feeds-staking.mjs'
+import { productFeeds } from './feeds-products.mjs'
+
+export const feeds = { ...marketFeeds, ...stakingFeeds, ...productFeeds }
+const validDay = s => typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
+  Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s
+const validTime = (s,end) => typeof s==='string' && s <= end && Number.isFinite(Date.parse(s)) && new Date(s).toISOString()===s
+const decode = bytes => new TextDecoder('utf8',{fatal:true}).decode(bytes)
+
+// Publisher-supplied links are display-only. Restrict shared hosts to their
+// exact project paths. Article requests below are rebuilt from pinned prefixes.
+function sourceURL(value, feed) {
+  if (typeof value!=='string' || !/^(https:\/\/|\/)/i.test(value) || value.length>750) return
+  const url = URL.parse(value,feed.url)
+  const origin = new URL(feed.url)
+  if (!url || url.protocol!=='https:' || url.username || url.password || url.port ||
+    ![origin.hostname,...(feed.hosts ?? [])].includes(url.hostname)) return
+  if (url.hostname==='t.me') {
+    const channel=origin.pathname.split('/')[2]
+    if (url.pathname.split('/')[1].toLowerCase()!==channel?.toLowerCase() || !/^\/\w+\/\d+$/.test(url.pathname)) return
+  }
+  if (url.hostname==='github.com') {
+    const parts = origin.pathname.split('/').filter(Boolean)
+    const base = '/'+parts.slice(parts[0]==='repos'?1:0,parts[0]==='repos'?3:2).join('/').toLowerCase()
+    if (url.pathname.toLowerCase()!==base && !url.pathname.toLowerCase().startsWith(base+'/')) return
+  }
+  url.search=''
+  if (/[<>()\[\]|\\\s]/.test(url.href)) return
+  return url.href
+}
+
+function articleURL(feed, url) {
+  if (!url.startsWith(feed.articlePrefix)) return
+  const slug = url.slice(feed.articlePrefix.length)
+  if (/^[a-z0-9][a-z0-9-]{0,220}\/?$/i.test(slug)) return feed.articlePrefix+slug
+}
+
+// Only data verified by these rules crosses the public checkpoint boundary.
+// The tracker never inherits a proof, private field, deadline or status from a post.
+function record(entry, stamp) {
+  if (typeof entry?.slug!=='string' || !Object.hasOwn(projects,entry.slug) || !validTime(entry.at,stamp)) return
+  const {slug,title,at,published}=entry
+  if (published!=='' && (!validDay(published) || published>at.slice(0,10))) return
+  const source=sourceURL(entry.source,feeds[slug])
+  if (!source || source!==entry.source || typeof title!=='string' || title.length>180) return
+  const match=extract(title,slug).find(x=>x.title===title)
+  if (!match) return
+  const announced=published || at.slice(0,10)
+  if (match.due && match.due<announced) return
+  return { ...match, project:projects[slug], source, announced, discoveredAt:at,
+    undated:!published, proofs:[] }
+}
+
+export function discoveryView(data, stamp) {
+  if (data?.version!==1 || !Array.isArray(data.entries)) return
+  const records = new Map()
+  for (const entry of data.entries) {
+    const item = record(entry,stamp)
+    if (item && !records.has(item.id)) records.set(item.id,item)
+  }
+  const checked = Object.keys(projects).filter(id=>data.feeds?.[id]?.checkedAt===stamp).length
+  const items = [...records.values()].sort((a,b)=>b.discoveredAt.localeCompare(a.discoveredAt))
+  return { items, checked, total:Object.keys(projects).length, at:stamp }
+}
+
+function priorFeed(previous, key, stamp) {
+  if (previous?.key!==key || !validTime(previous.since,stamp) || !validTime(previous.checkedAt,stamp) ||
+    !Array.isArray(previous.seen) || !previous.seen.every(s=>typeof s==='string' && /^[\da-f]{20}$/.test(s))) return
+  return { key, since:previous.since, checkedAt:previous.checkedAt, seen:previous.seen.slice(0,160) }
+}
+
+async function readFeed(url,fetchImpl,limit) {
+  try {
+    return await read(url,fetchImpl,limit,15000)
+  } catch (error) {
+    if (error.name!=='TimeoutError' && !['UND_ERR_CONNECT_TIMEOUT','ECONNRESET','EAI_AGAIN'].includes(error.cause?.code)) throw error
+    return read(url,fetchImpl,limit,15000)
+  }
+}
+
+async function inspect(slug, previous, stamp, fetchImpl) {
+  const feed=feeds[slug]
+  const key=digest(feed.url+'|'+(feed.articlePrefix??''))
+  const prior=priorFeed(previous,key,stamp)
+  const entries=[]
+  try {
+    const raw=await readFeed(feed.url,fetchImpl,feed.maxBytes ?? 2*1024*1024)
+    const posts=feed.parse(decode(raw))
+    if (!Array.isArray(posts)) throw new Error('Unreadable announcement list')
+    const seen=new Set(prior?.seen)
+    const current=new Set()
+    let valid=0, partial=false, downloads=0
+    // Index pages may include an unsorted archive. Prefer recent, dated posts.
+    const latest=posts.slice().sort((a,b)=>(b.date || '').localeCompare(a.date || '')).slice(0,60)
+    for (const post of latest) {
+      const source=sourceURL(post?.url,feed)
+      if (!source || !post.text || typeof post.text!=='string' ||
+        (post.date && (!validDay(post.date) || post.date>stamp.slice(0,10)))) continue
+      valid++
+      const link=feed.articlePrefix && articleURL(feed,source)
+      const fingerprint=digest(link || source+'|'+post.text)
+      if (current.has(fingerprint)) continue
+      let text=post.text
+      if (prior && !seen.has(fingerprint) && (!post.date || post.date>=prior.since.slice(0,10)) && link) {
+        // Only new posts on a fixed host and path, never links inside a post.
+        if (downloads++ >= 3) { partial=true; continue }
+        try {
+          const html=decode(await readFeed(link,fetchImpl,3*1024*1024))
+          const article=feed.article(html)
+          if (!article || typeof article!=='string') throw new Error('No article')
+          text+='. '+article
+        } catch { partial=true; continue }
+      }
+      current.add(fingerprint)
+      if (seen.has(fingerprint) || (prior && post.date && post.date<prior.since.slice(0,10))) continue
+      for (const candidate of extract(text,slug)) {
+        const signature=candidate.id.slice(5)
+        current.add(signature)
+        if (prior && !seen.has(signature)) entries.push({slug,title:candidate.title,source,published:post.date || '',at:stamp})
+      }
+    }
+    if (posts.length && !valid) throw new Error('No validated article links')
+    const state={key,since:prior?.since ?? stamp,checkedAt:partial?prior.checkedAt:stamp,
+      seen:[...new Set([...current,...seen])].slice(0,160)}
+    return {state,entries,partial}
+  } catch {
+    return {state:prior,entries:[],partial:true}
+  }
+}
+
+export async function discoverPromises({now=new Date(),previous,fetchImpl=fetch}={}) {
+  const stamp=now.toISOString()
+  const items=new Map()
+  const remember=entry=>{
+    const item=record(entry,stamp)
+    if (item && !items.has(item.id)) items.set(item.id,{
+      slug:entry.slug,title:item.title,source:item.source,published:entry.published,at:item.discoveredAt,
+    })
+  }
+  if (previous?.version===1 && Array.isArray(previous.entries)) previous.entries.forEach(remember)
+  const slugs=Object.keys(projects)
+  const queue=slugs.entries(), results=[]
+  await Promise.all(Array.from({length:4},async()=>{
+    for (const [i,slug] of queue) results[i]=await inspect(slug,previous?.feeds?.[slug],stamp,fetchImpl)
+  }))
+  const errors=[]
+  const states={}
+  for (const [i,slug] of slugs.entries()) {
+    const result=results[i]
+    if (result.state) states[slug]=result.state
+    result.entries.forEach(remember)
+    if (result.partial) errors.push(projects[slug]+' announcement check incomplete. Nalar will retry.')
+  }
+  return {state:{version:1,feeds:states,entries:[...items.values()]},errors}
+}
+
+export function renderDiscovery(data, stamp) {
+  const view=discoveryView(data,stamp)
+  if (!view) return ''
+  const recent = item => Date.parse(stamp)-Date.parse(item.discoveredAt)<86400000
+  const fresh=view.items.filter(recent).length
+  const intro=view.checked+'/'+view.total+' announcement sources checked · '+fresh+' new in the last 24 hours · '+view.items.length+' detected in total.'
+  const lines=view.items.map(item=>{
+    const title=item.title.replace(/([_*~])/g,'\\$1')
+    const timing=item.due ? ' · '+(item.due<stamp.slice(0,10)?'Past deadline ':'Due ')+item.due : ''
+    return '- '+(recent(item)?'**New** · ':'')+item.project+' · ['+title+']('+item.source+') · First seen '+item.discoveredAt.slice(0,10)+timing
+  })
+  return ['### Automatically detected promises','',intro,'',...lines,
+    ...(lines.length ? ['', 'These announcements are leads. Detection does not establish delivery.'] : [])].join('\n')
+}

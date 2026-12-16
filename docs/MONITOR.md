@@ -21,9 +21,28 @@ Check the time at the top of the report before sharing. [GitHub may delay or ski
 - **Promise Tracker** reads [the reviewed public list](../config/promises.json). The list covers 19 project milestones and three Solana network commitments. Each scan evaluates deadlines in UTC, compares reviewed evidence and checks configured GitHub pull requests and release tags. The two Agave keyword searches cover Rotor and post-quantum mentions in the latest 20 releases. A release mention is a lead for review. An overdue entry is missing qualifying evidence.
 - **Memory** retains the latest good comparison, daily baselines, changes to recorded evidence, and the latest detected revision per project over 24 hours. The first observation sets a baseline. A change between polls can go undetected. Counting scans shows actual coverage, including when sources were incomplete.
 
+## Promise discovery
+
+The [hourly scan](../src/discovery.mjs) sets a baseline the first time it reads each source successfully. It skips existing posts and older dated stories. Later scans look for new commitments and keep earlier detections if a source fails. The report shows coverage, names incomplete checks and flags discoveries from the last 24 hours. A successful check means the source was readable. Some publishers post infrequently.
+
+| Projects | Public sources |
+| --- | --- |
+| [AgenC, Orca, Meteora DAMM v2 and pump.fun](../src/feeds-market.mjs) | Roadmap, blog RSS, changelog and developer notices respectively. |
+| [Hylo, Raydium and Jupiter Perps](../src/feeds-market.mjs) | Public Telegram announcement pages, including visible excerpts from the project's own X account. Jupiter commitments must mention Perps or perpetuals. Reading these pages needs no Telegram account. |
+| [Jito and marginfi](../src/feeds-staking.mjs) | GitHub release notes for StakeNet and marginfi v2. |
+| [Sanctum, Marinade, Drift and Save](../src/feeds-staking.mjs) | Blog, learning articles, project updates and RSS respectively. |
+| [Streamflow, Phantom, deBridge, Ondo and Solana Name Service](../src/feeds-products.mjs) | Project blog pages or RSS. |
+| [DEX Screener](../src/feeds-products.mjs) | iOS version history and release notes only. |
+
+The [English rules](../src/intent.mjs) look for explicit future actions and roadmap items. They skip common speculation, cancellations and questions. A detection carries a short statement, source link, publication date when known and first observation time. Only explicit calendar dates with a year can set a deadline. The same normalized commitment from one project gets one entry across reposts. Paraphrases can still duplicate a commitment. A new deadline on a repost does not overwrite the original.
+
+**Auto-detected** entries start without delivery evidence. Rules can misread a statement or miss an announcement on another channel, a truncated preview or a post that disappears between scans. The tracker does not monitor all of X. Archive any unwanted detection locally.
+
+Each source has a fixed address. For six blogs with index pages, Nalar also reads up to three new articles per project per scan, retrying the rest later. It constructs each address from an approved HTTPS prefix and a single validated article slug. It follows no redirects or links inside articles.
+
 ## Official source checks
 
-The monitor runs [13 project-specific checks](../src/official-checks.mjs) each hour, including when the dashboard is closed. These rules operate on fixed public URLs. Submitted announcement URLs and links found inside documents never become request targets.
+The monitor runs [13 project-specific checks](../src/official-checks.mjs) each hour, including when the dashboard is closed. These rules use fixed public URLs. Entering a link in a private tracker record never adds it to the public scan.
 
 | Coverage | What Nalar checks |
 | --- | --- |
@@ -41,7 +60,7 @@ The local dashboard reads the public checkpoint when Promise Tracker opens and r
 
 ## Public and private data
 
-The only outputs on the separate `nalar-reports` branch are the hourly `latest.md`, the most recent daily `README.md`, dated `daily/YYYY-MM-DD.md` files, a compact `state.json` checkpoint, and, after pairing, `dispatch.json` with only the delivery day and status. The checkpoint contains public aggregates, timestamps, status labels, release signals, and fingerprints used to detect changes. Every branch file and its Git history are public.
+The only outputs on the separate `nalar-reports` branch are the hourly `latest.md`, the most recent daily `README.md`, dated `daily/YYYY-MM-DD.md` files, a compact `state.json` checkpoint, and, after pairing, `dispatch.json` with only the delivery day and status. The checkpoint contains public aggregates, timestamps, status labels, release signals, detected statements and their sources, and fingerprints used to detect changes. Every branch file and its Git history are public.
 
 The runner starts with a clean checkout of `main`. It never reads your local `.nalar/promises.json` or your private report history. Avoid putting personal notes, private project URLs, or credentials in the public watchlist. The monitor does not move funds or require a wallet, a personal token, or an AI API key.
 

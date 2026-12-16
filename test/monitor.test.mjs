@@ -11,6 +11,7 @@ import sample from '../examples/watchlist.json' with { type: 'json' }
 const args = time => ({
   now: new Date(time),
   gather: async ({now}) => ({...sample, observedAt: now.toISOString()}),
+  discover: async () => ({state:{version:1,entries:[],feeds:{}},errors:[]}),
   watch: options => scanPromises({
     ...options, probe:async p=>({ result:p.proofs.length?'matched':'pending' }), inspect: async p => ({evidence:p.proofs,errors:[]}),
     fetchImpl: async () => Response.json([]),

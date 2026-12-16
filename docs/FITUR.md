@@ -41,6 +41,12 @@ The source date can be a proposal, announcement or published release date. Some 
 
 The dashboard adds new public entries when it opens. It keeps your existing local records, evidence and archived entries. **Archive** hides a local copy from the active list. The public monitor has its own copy and never reads your local edits.
 
+### Newly detected promises
+
+GitHub Actions checks [one announcement source per project](MONITOR.md#promise-discovery) hourly, even when your computer is off. The tracker syncs when opened and every five minutes while visible. The feed count shows how many sources the latest scan could read. Select the **auto-detected** count to see those entries, newest first. Clear the search to return to the full list.
+
+Use **Read the source** to check the wording. **First seen** replaces the source date when the publisher provides no date. Nalar infers a target stage and leaves the deadline blank for phrases such as “next quarter.” **Archive** keeps a false positive out of your list after the next sync. The morning brief and latest scan list detections separately from the reviewed watchlist.
+
 ### Automatic checks
 
 When you open Promise Tracker, Nalar retrieves the latest public scan from GitHub. For the 13 projects with official source checks, **Hourly check** shows the result, time and source. Results older than three hours are marked as the last known result. You can run **Check sources** again locally at any time.

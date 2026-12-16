@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { collect } from './sources.mjs'
 import { day, projects } from './checks.mjs'
 import { reality, renderReality } from './reality.mjs'
-import { readPublicChecks } from './official-checks.mjs'
+import { readPublicSnapshot } from './official-checks.mjs'
 import { tracker } from './tracker.mjs'
 import demo from '../examples/watchlist.json' with { type:'json' }
 
@@ -46,11 +46,16 @@ async function jsonBody(req) {
 
 export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect, now, fetchImpl=fetch}={}) {
   const store = tracker(folder,{inspect,now,fetchImpl})
-  let refresh, sync, nextSync = 0
+  let refresh, sync, discovery, nextSync = 0
   async function syncPublicChecks() {
     if (Date.now() < nextSync) return true
-    sync ??= readPublicChecks({fetchImpl,now}).then(results=>{
-      store.sync(results)
+    sync ??= readPublicSnapshot({fetchImpl,now}).then(results=>{
+      const { checks } = results
+      if (results.discovery) {
+        const {items, checked, total, at} = results.discovery
+        discovery = { checked, total, at, count:items.length }
+        store.sync(checks, items)
+      } else store.sync(checks)
       nextSync = Date.now() + 5*60_000
       return true
     }).catch(()=>false).finally(()=>{sync=null})
@@ -87,7 +92,7 @@ export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect
         const input = await jsonBody(req)
         if (url === '/api/official') {
           const available = await syncPublicChecks()
-          return reply(200,{available, promises:await store.list()})
+          return reply(200,{available, discovery, promises:await store.list()})
         }
         if (url === '/api/live') {
           refresh ??= Promise.resolve().then(()=>gather()).then(d=>overview(d,'live')).catch(()=>null).finally(()=>{refresh=null})

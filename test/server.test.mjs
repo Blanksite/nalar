@@ -227,3 +227,31 @@ test('dashboard sync reads a single fixed public checkpoint and retains private 
   assert.equal(options.body,undefined)
   assert.equal(options.credentials,'omit')
 })
+
+test('new public promises sync once, retain the source, and stay archived across refreshes',async t=>{
+  const scanTime = new Date(now.getTime()-3600000)
+  const row = publicRecords.find(p=>p.id==='watch-phantom-wallet')
+  const official = await checkOfficial(row,{now:scanTime,fetchImpl:async()=>new Response('Phantom plans to support Solana backup keys.')})
+  const entry={slug:'orca',title:'We will release new vaults on 2027-02-15',source:'https://blog.orca.so/vaults/',
+    published:'2026-12-16',at:scanTime.toISOString()}
+  const snapshot={version:1,scannedAt:entry.at,promises:{[row.id]:{official}},
+    discovery:{version:1,entries:[entry,entry],feeds:{orca:{checkedAt:entry.at}}}}
+  const {post,send}=await local(t,{fetchImpl:async()=>Response.json(snapshot)})
+  const sync=async()=>(await post('/api/official',{})).json
+  const before=(await send('/api/promises')).json
+  const result=await sync()
+  const found=result.promises.find(p=>p.discoveredAt)
+  assert.equal(result.promises.length,before.length+1)
+  assert.equal(result.discovery.checked,1)
+  assert.equal(result.discovery.at,entry.at)
+  assert.equal(result.discovery.count,1)
+  assert.equal(found.source,entry.source)
+  assert.equal(found.status,'Monitoring')
+  assert.equal(found.due,'2027-02-15')
+  assert.equal(found.canInspect,false)
+  assert.equal(found.supported,false)
+  await post('/api/promises',{action:'archive',id:found.id})
+  const next=await sync()
+  assert.equal(next.promises.filter(p=>p.discoveredAt).length,1)
+  assert.equal(next.promises.find(p=>p.id===found.id).archived,true)
+})

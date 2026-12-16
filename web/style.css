@@ -146,6 +146,11 @@ td:last-child,th:last-child{text-align:right}
 .blank p{color:var(--sub);margin:8px 0 16px}
 .tracker h2{overflow-wrap:anywhere}
 .tracker .list{max-height:501px}
+.discovery,.discovery>span{display:flex;align-items:center;gap:5px}
+.discovery{justify-content:space-between;flex-wrap:wrap;margin:0 7px 9px;color:var(--sub);font-size:12px}
+.discovery .link,.discovery small{font-size:12px;padding:0}
+.discovery svg:not(.plot){width:14px;height:14px}
+.detected{margin-right:5px;font-size:10px;vertical-align:middle;color:#075740;background:var(--mint);border-radius:4px;padding:1px 4px}
 .promise-state{display:grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;color:#526a69}
 .promise-state svg:not(.plot){width:15px;height:15px;stroke-width:2}
 .promise-state.confirmed{background:#dcf2e9;color:#08705b}

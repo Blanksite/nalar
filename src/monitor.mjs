@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { collect } from './sources.mjs'
 import { scanReality } from './reality-monitor.mjs'
+import { discoverPromises, renderDiscovery } from './discovery.mjs'
 import { scanPromises } from './promise-monitor.mjs'
 import { formatDay } from './checks.mjs'
 
@@ -32,16 +33,17 @@ function validate(state, now) {
 }
 
 // Only the public watchlist is read. A local Promise Tracker database is never an input.
-export async function runScan({ now = new Date(), previous = null, gather = collect, watch = scanPromises } = {}) {
+export async function runScan({ now = new Date(), previous = null, gather = collect, watch = scanPromises, discover = discoverPromises } = {}) {
   validate(previous, now)
   const at = now.toISOString()
   const [date, time] = jakarta.format(now).split(' ')
-  const [data, promises] = await Promise.all([
+  const [data, promises, discovery] = await Promise.all([
     gather({ now }),
     watch({ now, previous: previous?.promises ?? {} }),
+    discover({ now, previous: previous?.discovery }),
   ])
   const reality = scanReality({ data, previous: previous?.reality ?? {} })
-  const issues = [...reality.errors, ...promises.errors]
+  const issues = [...reality.errors, ...promises.errors, ...discovery.errors]
   const scans = (previous?.scans ?? [])
     .filter(s => Date.parse(s.at) > now.getTime() - dayMs)
     .map(s => ({ at: new Date(s.at).toISOString(), partial: s.partial }))
@@ -54,17 +56,20 @@ export async function runScan({ now = new Date(), previous = null, gather = coll
   const due = time >= '08:00' && lastBrief !== date
   const state = {
     version: 1, scannedAt: at, lastBrief: due ? date : lastBrief,
-    scans: scans.slice(-96), reality: reality.state, promises: promises.state,
+    scans: scans.slice(-96), reality: reality.state, promises: promises.state, discovery: discovery.state,
   }
   const context = [
     'Checked ' + formatDay(date) + ' at ' + time + ' WIB (Asia/Jakarta). ' +
       (issues.length ? '**Partial coverage.** Check the source notes below.' : 'All configured checks returned data.'),
-    '', '**Reality Check** · ' + reality.summary, '', '**Promise Tracker** · ' + promises.summary,
+    '', '**Reality Check** · ' + reality.summary, '', '**Promise Tracker** · ' + promises.summary +
+      (discovery.state.entries.length ? ' · ' + discovery.state.entries.length + ' additional auto-detected' : ''),
     '', 'Over the last 24 hours, Nalar ran ' + scans.length + (scans.length === 1 ? ' check' : ' checks') +
       ' across ' + hours + (hours === 1 ? ' distinct hour' : ' distinct hours') +
       '. ' + partial + ' had limited coverage.',
     '', reality.markdown, '', promises.markdown,
     ...promises.errors.map(error => '\n- ' + error),
+    '', renderDiscovery(discovery.state, at),
+    ...discovery.errors.map(error => '\n- ' + error),
     '', '---', '',
     '[Latest scan](' + reports + 'latest.md) · [Daily archive](https://github.com/Blanksite/nalar/tree/nalar-reports/daily) · ' +
       '[Public watchlist](https://github.com/Blanksite/nalar/blob/main/config/promises.json) · ' +

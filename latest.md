@@ -1,12 +1,12 @@
 # Nalar · Latest scan
 
-Checked Dec 16, 2026 at 18:22 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 16, 2026 at 18:25 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 0 projects revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h
 
-Over the last 24 hours, Nalar ran 8 checks across 3 distinct hours. 2 had limited coverage.
+Over the last 24 hours, Nalar ran 9 checks across 3 distinct hours. 3 had limited coverage.
 
 ## Reality Check
 
@@ -79,8 +79,10 @@ The first scan sets a baseline. Changes use the time first observed. Cached find
 
 19/19 announcement sources checked · 0/20 public X profiles checked · 0 new in the last 24 hours · 0 detected in total.
 
+Last successful check for 20 unavailable X profiles was at or after 2026-12-16 11:21 UTC.
 
-- X profiles unavailable for a_g_e_n_c, hylo_so, orca_so, Raydium, MeteoraAG, JupiterExchange, Pumpfun, jito, sanctumso, MarinadeFinance, VelocityDEX, save_finance, marginfi, project0, streamflow_fi, phantom, debridge, dexscreener, Ondo, sns. Nalar will retry.
+
+- X profiles unavailable for all accounts (HTTP 403). Nalar will retry.
 
 ---
 

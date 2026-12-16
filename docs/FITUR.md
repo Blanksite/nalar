@@ -6,7 +6,7 @@ Use **Reality Check** to see how much a trend depends on one contributor. Use **
 
 Run `npm start` in the project folder with Node.js 24 or later. Keep that terminal open and visit [the dashboard](http://127.0.0.1:4177) in your browser. Press **Ctrl+C** in the terminal to stop the server.
 
-The dashboard runs on this computer only. Refreshing data and checking public sources require an internet connection. Checks run on demand. All dates use UTC. A new day starts at 07:00 in Jakarta.
+The dashboard runs on this computer only. Refreshing data and checking public sources require an internet connection. Local checks run on demand. **Daily brief** opens the [public monitor’s report](https://github.com/Blanksite/nalar/blob/nalar-reports/README.md). It runs [on GitHub Actions](MONITOR.md) and never reads your local promises. All dates use UTC. A new day starts at 07:00 in Jakarta.
 
 ## Reality Check
 

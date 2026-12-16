@@ -21,7 +21,11 @@ nav{gap:32px;height:100%}
 nav a{position:relative;text-decoration:none;font-size:14px;font-weight:650;color:var(--sub);gap:8px;height:100%}
 nav a[aria-current],nav a:hover{color:var(--green)}
 nav a[aria-current]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:5px 5px 0 0;background:var(--green)}
-.help{margin-left:auto}
+.quick{display:flex;align-items:center;gap:14px;margin-left:auto}
+.brief{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;font-weight:700;text-decoration:none;min-height:41px}
+.brief:hover{text-decoration:underline}
+.brief svg:not(.plot){width:16px;height:16px}
+@media(max-width:850px){.quick{gap:4px}}
 button.plain,.secondary,.primary{display:inline-flex;justify-content:center;gap:8px;font-size:13px;font-weight:700;min-height:41px;padding:9px 15px;text-decoration:none;line-height:1.4}
 button.plain{color:var(--sub);padding:8px 9px}
 button.plain:hover{background:#e8f0ea;color:var(--ink)}
@@ -180,8 +184,10 @@ form .actions{margin:0}
   .tracker .choice{min-width:210px}.metric-title{min-height:0}.metrics{row-gap:18px}.brand{font-size:23px}.brand img{width:38px;height:38px}
   nav{gap:16px}.help{padding-right:0!important}.metric strong{font-size:21px}
 }
-@media(max-width:650px){
+@media(max-width:740px){
   .topline{height:auto;flex-wrap:wrap;justify-content:space-between;padding-top:10px;gap:5px}
+  .brief{font-size:12px}
+  @media(max-width:350px){.brief svg:not(.plot),button.help svg:not(.plot){display:none}}
   nav{order:3;width:100%;gap:18px;height:49px;justify-content:space-around}nav a{font-size:13px;gap:6px}
   nav svg:not(.plot){width:17px;height:17px}
   .section-heading{margin-bottom:15px}.detail{padding:18px 16px}.row{flex-wrap:wrap;gap:9px}

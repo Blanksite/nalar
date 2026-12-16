@@ -4,6 +4,14 @@
 
 Nalar helps researchers and community teams check growth claims and track project promises. Each report shows how the numbers change when you remove one dominant contributor and what to look for in the next update.
 
+[**Read the daily brief**](https://github.com/Blanksite/nalar/blob/nalar-reports/README.md) · [Latest scan](https://github.com/Blanksite/nalar/blob/nalar-reports/latest.md) · [Daily archive](https://github.com/Blanksite/nalar/tree/nalar-reports/daily) · [Monitor status](https://github.com/Blanksite/nalar/actions/workflows/nalar.yml)
+
+## Every morning
+
+GitHub Actions checks the [public watchlist](config/promises.json) and four Solana data feeds every hour at minute 17. The first successful run after **08:00 in Jakarta** publishes one dated brief, normally at 08:17 WIB (01:17 UTC). Later scans keep the latest figures and evidence up to date. The monitor runs independently of your computer. [How the monitor works](docs/MONITOR.md)
+
+The public agent reads only public sources. The promises you add in the local dashboard stay on your computer.
+
 [App guide](docs/FITUR.md) · [Sample report](examples/HARIAN.md) · [Nansen and Surf comparison](docs/PESAING.md) · [28-day replay](examples/REPLAY.md) · [Methodology](docs/METODE.md)
 
 ## Two ways to check a project
@@ -49,6 +57,7 @@ Open [Reality Check](http://127.0.0.1:4177/#reality) or [Promise Tracker](http:/
 |---|---|
 | `npm start` | Start the local dashboard. |
 | `npm run reality` | Run Reality Check on the local sample. Append `-- --live` for the latest data. |
+| `npm run monitor` | Run one live scan locally and save the checkpoint and reports in `.nalar/monitor/`. |
 | `npm run demo` | Generate an offline report using the December 16, 2026 snapshot. |
 | `npm run replay` | Replay 112 checks across four projects over 28 days. |
 | `npm run brief` | Generate a fresh report from the public AgenC and DefiLlama APIs. |
@@ -74,6 +83,6 @@ The [28-day replay](examples/REPLAY.md) recorded 27 changes in classification, w
 - [14-day user study plan](docs/UJI-PENGGUNA.md)
 - [Methods, limitations, and data failures](docs/METODE.md)
 
-This version applies transparent rules to two kinds of metrics. Checks run on demand. Nalar does not fetch X posts, send Telegram messages, or move funds. Providers may revise indexed data. Investigate concentrated activity before using it to make claims about adoption.
+This version applies transparent rules to two kinds of metrics. The public monitor runs hourly. You can also check sources on demand in the local dashboard. Nalar does not fetch X posts, send Telegram messages, or move funds. Providers may revise indexed data. Investigate concentrated activity before using it to make claims about adoption.
 
 [Mouse-deer icon](assets/README.md) · [Plus Jakarta Sans license](web/OFL.txt)

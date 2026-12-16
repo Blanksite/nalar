@@ -204,7 +204,8 @@ function guide() {
   <p>The logarithmic chart uses log₁₀(1 + value) so you can see quieter days alongside large spikes. Open <b>Calculation details</b> for the original values.</p>
   <p><b>Promise Tracker</b> saves a commitment, its target stage, and a link to the announcement. Use <b>Set sources</b> to add a public GitHub repository with a PR number or release tag, or a Solana program ID. Select <b>Check sources</b> and review the findings before recording evidence.</p>
   <p>Only evidence recorded at the target stage counts toward the promise. A program address in a transaction alone doesn’t prove someone used the feature. Deadlines use UTC.</p>
-  <p>Nalar stores promises locally. It never accesses your wallet, signs transactions, or sends messages.</p>`)
+  <p><b>Daily brief</b> opens the public report on GitHub. Nalar checks the public watchlist hourly and publishes each day’s brief after 08:00 Jakarta time. You can also ${link('https://github.com/Blanksite/nalar/blob/nalar-reports/latest.md','view the latest scan')}.</p>
+  <p>Promises you add here stay on this computer. Nalar never accesses your wallet or signs transactions.</p>`)
 }
 const field = (name,label,placeholder='',value='',attr='required') =>
   `<label>${label}<input name="${name}" placeholder="${esc(placeholder)}" value="${esc(value)}" ${attr}></label>`

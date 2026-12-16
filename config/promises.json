@@ -1,0 +1,55 @@
+[
+  {
+    "id": "votor",
+    "project": "Solana",
+    "title": "Votor activation on mainnet",
+    "announced": "2025-07-25",
+    "target": "mainnet",
+    "due": "",
+    "source": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md",
+    "repo": "anza-xyz/agave",
+    "pr": 15657,
+    "tag": "v4.3.2",
+    "proofs": [
+      {
+        "stage": "code",
+        "date": "2026-10-08",
+        "url": "https://github.com/anza-xyz/agave/pull/15657",
+        "kind": "reference"
+      },
+      {
+        "stage": "release",
+        "date": "2026-10-15",
+        "url": "https://github.com/anza-xyz/agave/releases/tag/v4.3.2",
+        "kind": "reference"
+      },
+      {
+        "stage": "mainnet",
+        "date": "2026-10-21",
+        "url": "https://solana.com/upgrades/alpenglow",
+        "kind": "reference"
+      }
+    ]
+  },
+  {
+    "id": "rotor",
+    "project": "Solana",
+    "title": "Rotor to replace Turbine",
+    "announced": "2025-07-25",
+    "target": "mainnet",
+    "due": "",
+    "source": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md",
+    "reference": "https://solana.com/upgrades/alpenglow",
+    "proofs": []
+  },
+  {
+    "id": "post-quantum",
+    "project": "Solana",
+    "title": "Post-quantum asset protection",
+    "announced": "2026-12-03",
+    "target": "mainnet",
+    "due": "2027-03-31",
+    "source": "https://solana.com/news/solana-is-going-post-quantum",
+    "proofs": []
+  }
+]

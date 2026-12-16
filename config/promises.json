@@ -318,7 +318,7 @@
     "target": "release",
     "due": "",
     "source": "https://blog.save.finance/solend-is-now-save-c8a204ce5ea5",
-    "note": "Save announced that saveSOL would back SUSD and gave no launch date. Look for a dated release or market listing that explicitly enables this collateral pair. A saveSOL rewards page alone cannot confirm it.",
+    "note": "Save announced that saveSOL would back SUSD and gave no launch date. Nalar checks Save’s market listings and announcements for explicit support for this collateral pair.",
     "proofs": []
   },
   {
@@ -381,7 +381,7 @@
     "target": "release",
     "due": "",
     "source": "https://phantom.com/learn/blog/phantoms-plan-for-post-quantum-security",
-    "note": "Phantom plans to offer this option when Solana enables backup keys. March 31, 2027 is Solana’s target. Phantom gave no separate app release date. Look for wallet release notes confirming that users can add the keys.",
+    "note": "Phantom plans to offer this option when Solana enables backup keys. March 31, 2027 is Solana’s target. Phantom gave no separate app release date. Nalar checks Phantom’s blog for confirmation that users can add the keys in the wallet.",
     "proofs": []
   },
   {
@@ -457,7 +457,7 @@
     "due": "",
     "source": "https://www.sns.id/blog/migration-faq",
     "reference": "https://migration.sns.id/",
-    "note": "SNS targets Q4 2026 through Q1 2027 for activation to begin and says the timing may change. Look for confirmation that the new .sol domains resolve on mainnet. Domain delivery is an earlier step, and wallets can add support separately.",
+    "note": "SNS targets Q4 2026 through Q1 2027 for activation to begin and says the timing may change. Nalar checks SNS’s migration FAQ and developer guide for activation of the new .sol domains. Domain delivery alone does not establish that they resolve.",
     "proofs": []
   }
 ]

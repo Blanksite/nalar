@@ -22,10 +22,10 @@ function ruleFor(p) {
 
 export const watchesOfficial = p => Boolean(ruleFor(p))
 
-async function read(url, fetchImpl, limit, timeout) {
+async function read(url, fetchImpl, limit, timeout, accept='*/*') {
   const response = await fetchImpl(url, {
     redirect:'error', credentials:'omit', signal:AbortSignal.timeout(timeout),
-    headers:{'User-Agent':'Nalar/1.0 (+https://github.com/Blanksite/nalar)'},
+    headers:{ Accept:accept, 'User-Agent':'Nalar/1.0 (+https://github.com/Blanksite/nalar)'},
   })
   if (response.status !== 200 || response.redirected || !response.body || Number(response.headers.get('content-length')) > limit) {
     await response.body?.cancel()
@@ -108,10 +108,7 @@ export function officialView(p, check, end) {
   return { at:check.at, result:entry.result, firstSeen:entry.firstSeen, url, confirmed }
 }
 
-// Fetch one public checkpoint for all projects, without sending project
-// selections, local IDs, annotations or account data.
-export async function readPublicChecks({ fetchImpl=fetch, now=new Date() }={}) {
-  const raw = await read('https://raw.githubusercontent.com/Blanksite/nalar/nalar-reports/state.json', fetchImpl, 512*1024, 12000)
+function parseCheckpoint(raw, now) {
   const data = JSON.parse(raw.toString('utf8'))
   const stamp = now.toISOString()
   if (data?.version !== 1 || !validTime(data.scannedAt, '2025-01-01', stamp)) throw new Error('Invalid report')
@@ -122,4 +119,18 @@ export async function readPublicChecks({ fetchImpl=fetch, now=new Date() }={}) {
   }
   if (!results.size) throw new Error('Missing checks')
   return results
+}
+
+// The Contents API has a shorter cache lifetime. Use GitHub's raw host if
+// the API rate limits this IP or the returned checkpoint is incomplete.
+// The same fixed request covers every project. No local record is uploaded.
+export async function readPublicChecks({ fetchImpl=fetch, now=new Date() }={}) {
+  const api = 'https://api.github.com/repos/Blanksite/nalar/contents/state.json?ref=nalar-reports'
+  const raw = 'https://raw.githubusercontent.com/Blanksite/nalar/refs/heads/nalar-reports/state.json'
+  const load = async url => parseCheckpoint(await read(url,fetchImpl,512*1024,8000,'application/vnd.github.raw+json'),now)
+  try {
+    return await load(api)
+  } catch {
+    return load(raw)
+  }
 }

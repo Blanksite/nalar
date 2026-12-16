@@ -222,7 +222,8 @@ test('dashboard sync reads a single fixed public checkpoint and retains private 
   assert.equal((await send('/api/promises')).json.find(p=>p.id===row.id).proofs.length,1)
   assert.equal(read.mock.callCount(),1)
   const [url,options]=read.mock.calls[0].arguments
-  assert.equal(url,'https://raw.githubusercontent.com/Blanksite/nalar/nalar-reports/state.json')
+  assert.equal(url,'https://api.github.com/repos/Blanksite/nalar/contents/state.json?ref=nalar-reports')
+  assert.equal(options.headers.Accept,'application/vnd.github.raw+json')
   assert.equal(options.body,undefined)
   assert.equal(options.credentials,'omit')
 })

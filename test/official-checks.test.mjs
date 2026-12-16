@@ -101,6 +101,16 @@ test('hosted data only supplies validated results, never URLs or arbitrary evide
   const fetchImpl=async()=>Response.json(checkpoint)
   const entries=await readPublicChecks({now,fetchImpl})
   assert.equal(entries.size,1)
+  for (const first of [new Response('',{status:429}),Response.json({version:1,scannedAt:now.toISOString(),promises:{}})]) {
+    const calls=[]
+    const recovered = await readPublicChecks({now,fetchImpl:async url=>{
+      calls.push(url)
+      return calls.length===1 ? first : Response.json(checkpoint)
+    }})
+    assert.equal(calls.length,2)
+    assert.equal(calls[1],'https://raw.githubusercontent.com/Blanksite/nalar/refs/heads/nalar-reports/state.json')
+    assert.deepEqual(recovered,entries)
+  }
   assert.deepEqual(entries.get(phantom.id),{...official,at:checkpoint.scannedAt})
   for(const invalid of [{firstSeen:'2030-01-02T00:00:00.000Z'},{key:'untrusted'},{index:91},{result:'forged'}]) {
     checkpoint.promises[phantom.id].official={...official,...invalid}

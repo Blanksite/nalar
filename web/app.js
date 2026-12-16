@@ -15,9 +15,6 @@ const icons = {
   link:'M10 6H5v13h13v-5M13 4h7v7M20 4 10 14',
   right:'m9 6 6 6-6 6', close:'m6 6 12 12M18 6 6 18', plus:'M12 4v16M4 12h16',
   download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4', check:'m4 12 5 5 11-11',
-  hylo:'M5 5v14M19 5v14M5 16 19 8M5 11l14-7',
-  agenc:'M3 19 12 4l9 15h-7l-3-6-4 6H3Z', orca:'M3 16c5-11 10-12 18-9-5 1-4 11-13 10M9 12l3-1',
-  raydium:'M11 3 4 7v10l8 4 8-5V8l-4-2M9 16V9h4a2 2 0 0 1 0 4H9m4 0 3 3',
   archive:'M3 4h18v4H3zM5 8v12h14V8m-9 4h4',
 }
 const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`
@@ -71,29 +68,16 @@ function draw() {
   if (selectedButton && innerWidth<=850) $('.list').scrollLeft = selectedButton.offsetLeft - $('.list').offsetLeft
 }
 
-function projectSymbol({id,name},used) {
-  if (['hylo','agenc','orca','raydium'].includes(id)) return `<span class="symbol ${id}">${icon(id)}</span>`
-  const words = name.replace(/([a-z])([A-Z])/g,'$1 $2').toUpperCase().match(/[A-Z0-9]+/g) ?? [id.toUpperCase()]
-  const first = words[0][0]
-  const letters = (words[1]?.[0] ?? '') + words.join('').slice(1) + id.toUpperCase().replace(/-/g,'').slice(1)
-  let initials = first + ([...letters].find(letter=>!used.has(first+letter)) ?? '')
-  if (used.has(initials)) initials += used.size
-  used.add(initials)
-  let tone = 0
-  for (const c of id) tone = (tone*31 + c.charCodeAt(0)) % 8
-  return `<span class="symbol monogram tone-${tone}" aria-hidden="true">${esc(initials)}</span>`
-}
+const projectLogo = id => id ? `<img class="symbol" src="/logos/${esc(id)}" alt="" width="36" height="36">` : ''
 const searchKey = value => value.toLowerCase().replace(/[\s._-]+/g,'')
 function showProjects(scrollTop=0,focus=false) {
   const list = $('#project-list'), count = $('#project-count'), query = searchKey(projectQuery)
-  const activeId = current().id, used = new Set()
+  const activeId = current().id
   const choices = []
   for (const x of report.items) {
-    // Assign initials before filtering so they stay consistent during search.
-    const symbol = projectSymbol(x,used)
     if (!searchKey(x.name).includes(query) && !searchKey(x.id).includes(query)) continue
     choices.push(`<button class="choice" aria-pressed="${x.id===activeId}" data-action="project" data-value="${esc(x.id)}" title="${esc(x.name)}">
-      ${symbol}<span class="copy"><strong>${esc(x.name)}</strong><small>${x.unit==='SOL'?'Tasks · 30 days':'Fees · 7 days'}</small></span>${icon('right')}</button>`)
+      ${projectLogo(x.id)}<span class="copy"><strong>${esc(x.name)}</strong><small>${x.unit==='SOL'?'Tasks · 30 days':'Fees · 7 days'}</small></span>${icon('right')}</button>`)
   }
   const total = report.items.length
   count.textContent = query ? choices.length+' of '+total : total+(total===1?' project':' projects')
@@ -128,7 +112,7 @@ function drawReality() {
       <label class="project-search">${icon('search')}<input type="search" id="project-search" aria-label="Search projects" aria-controls="project-list" placeholder="Search projects" value="${esc(projectQuery)}" autocomplete="off" spellcheck="false"></label>
       <div class="list${report.items.length<=4?' compact':''}" id="project-list"></div></section>${guideCard()}</aside>
     <section class="panel detail" aria-label="Check results">
-      <div class="row"><h2>${esc(i.name)}</h2><span class="tag ${i.verdict}">${verdicts[i.verdict]}</span></div>
+      <div class="row"><h2 class="project-name">${projectLogo(i.id)}${esc(i.name)}</h2><span class="tag ${i.verdict}">${verdicts[i.verdict]}</span></div>
       <p class="claim">“${esc(i.claim)}”</p>
       ${cards ? `<div class="metrics">${cards}</div>
         <div class="row chart-title"><div><h3>${i.unit==='SOL'?'Completed task value':'Daily fees'} (${i.unit})</h3>
@@ -215,6 +199,22 @@ function findings(p) {
     ${p.observations.map((o,n)=>`<div class="evidence">${link(o.url,o.title)}${date(o.date)} · ${esc(o.detail)}
         ${p.proofs.some(x=>x.stage===o.stage && x.url===o.url && !x.withdrawn)?'<p>Already recorded</p>':button('review','Review and record','link','',n)}</div>`).reverse().join('')}</details>`
 }
+
+// A protocol and its tracked product share a logo, but only the product
+// name should link a promise to a specific Reality Check.
+const brandLogos = new Map([
+  ['solana','solana'], ['sns','solana-name-service'], ['meteora','meteora-damm-v2'],
+  ['jupiter','jupiter-perpetual-exchange'], ['jito','jito-liquid-staking'],
+  ['sanctum','sanctum-reserve'], ['marinade','marinade-liquid-staking'],
+  ['drift','drift-staked-sol'], ['marginfi','marginfi-lending'],
+  ['phantom','phantom-wallet'], ['ondo','ondo-yield-assets'], ['ondofinance','ondo-yield-assets'],
+])
+function promiseLogo(project) {
+  const name = searchKey(project)
+  const item = report.items.find(x=>searchKey(x.name)===name || searchKey(x.id)===name)
+  return projectLogo(item?.id ?? brandLogos.get(name))
+}
+
 function drawTracker() {
   const visible = promises.filter(p=>p.archived===archive)
   const p=visible.find(item=>item.id===chosen) ?? visible[0]
@@ -223,9 +223,9 @@ function drawTracker() {
   const tools=button('archiveFilter',archive?'View watchlist':'Archive ('+promises.filter(x=>x.archived).length+')','secondary','archive')+button('add','Add promise','primary','plus')
   const aside=`<aside><section class="panel side"><div class="row"><h2>${archive?'Archive':'Watchlist'}</h2><span class="count">${visible.length} ${visible.length===1?'promise':'promises'}</span></div><div class="list">
     ${visible.map(x=>`<button class="choice" data-action="select" data-value="${esc(x.id)}" aria-pressed="${x.id===chosen}">
-      <span class="copy"><strong>${esc(x.title)}</strong><small>${esc(x.project)} · ${esc(x.status)}</small></span>${icon('right')}</button>`).join('')}</div></section>${guideCard()}</aside>`
+      ${promiseLogo(x.project)}<span class="copy"><strong>${esc(x.title)}</strong><small>${esc(x.project)} · ${esc(x.status)}</small></span>${icon('right')}</button>`).join('')}</div></section>${guideCard()}</aside>`
   const detail = p ? `<section class="panel detail">
-    <div class="subline">${esc(p.project)} · ${p.sample?'Sample from public sources, Dec 16, 2026':'Local record'}</div>
+    <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.sample?'Sample from public sources, Dec 16, 2026':'Local record'}</div>
     <div class="row title-row"><h2>${esc(p.title)}</h2><span class="tag ${p.supported?'holds':p.late?'fragile':'flat'}">${esc(p.status)}</span></div>
     <div class="row meta"><span><small>Announced</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
     ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Read the guide'):''}</p>`:''}

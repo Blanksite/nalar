@@ -88,4 +88,4 @@ The [28-day replay](examples/REPLAY.md) recorded 27 changes in classification, w
 
 This version applies transparent rules to two kinds of metrics. The public monitor runs hourly. You can also check sources on demand in the local dashboard. Nalar can send a private Telegram digest after pairing. It does not fetch X posts or move funds. Providers may revise indexed data. Investigate concentrated activity before using it to make claims about adoption.
 
-[Mouse-deer icon](assets/README.md) · [Plus Jakarta Sans license](web/OFL.txt)
+[Mouse-deer icon](assets/README.md) · [Project logos and sources](assets/projects/README.md) · [Plus Jakarta Sans license](web/OFL.txt)

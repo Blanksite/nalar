@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { mkdtemp, readFile, rm, rmdir } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, rmdir } from 'node:fs/promises'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -159,7 +159,8 @@ test('host, origin, JSON and local header checks run before any live request', a
 test('unlisted assets and arbitrary paths stay inaccessible', async t => {
   const { send } = await local(t)
   for (const path of ['/kancil.png', '/src/server.mjs', '/.nalar/promises.json', '/package.json',
-    '/assets/nalar.png', '/../package.json', '/web/../package.json', '/%2e%2e/package.json']) {
+    '/logos/unknown', '/logos/README.md', '/logos/../nalar.png', '/logos/%2e%2e/package.json',
+    '/assets/projects/hylo.png', '/assets/nalar.png', '/../package.json', '/web/../package.json', '/%2e%2e/package.json']) {
     assert.equal((await send(path)).status, 404, path)
   }
 })
@@ -175,5 +176,22 @@ test('public assets are served with the correct bytes and MIME types', async t =
     assert.equal(result.headers['content-type'].split(';')[0], mime)
     assert.ok(result.bytes.length > 0)
     assert.deepEqual(result.bytes, await readFile(new URL(file, import.meta.url)))
+  }
+})
+
+test('every project and Solana have one locally served logo', async t => {
+  const { send } = await local(t)
+  const directory = new URL('../assets/projects/', import.meta.url)
+  const files = await readdir(directory)
+  const types = { png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp' }
+  for (const id of [...Object.keys(projects), 'solana']) {
+    const matches = files.filter(file => file.startsWith(id + '.'))
+    assert.equal(matches.length, 1, id)
+    const file = matches[0]
+    const result = await send('/logos/' + id)
+    assert.equal(result.status, 200, id)
+    assert.equal(result.headers['content-type'], types[file.split('.').at(-1)])
+    assert.ok(result.bytes.length > 0)
+    assert.deepEqual(result.bytes, await readFile(new URL(file, directory)))
   }
 })

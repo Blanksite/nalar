@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -13,7 +14,13 @@ const assets = new Map(['index.html','style.css','app.js','jakarta.woff2'].map(n
 assets.set('/','web/index.html')
 assets.set('/nalar.png','assets/nalar.png')
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
-  '.css':'text/css; charset=utf-8','.woff2':'font/woff2','.png':'image/png'}
+  '.css':'text/css; charset=utf-8','.woff2':'font/woff2','.png':'image/png',
+  '.webp':'image/webp','.svg':'image/svg+xml'}
+
+for (const file of readdirSync(join(root,'assets/projects'))) {
+  const id = /^([a-z0-9-]+)\.(?:png|webp|svg)$/.exec(file)?.[1]
+  if (id === 'solana' || Object.hasOwn(projects,id)) assets.set('/logos/'+id,'assets/projects/'+file)
+}
 
 export function overview(data, mode) {
   const end = day(data.observedAt.slice(0,10),-1)
@@ -58,6 +65,7 @@ export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect
       if (req.method === 'GET' && assets.has(url)) {
         const path = assets.get(url)
         const body = await readFile(join(root,path))
+        if (url.startsWith('/logos/')) res.setHeader('Cache-Control','private, max-age=86400')
         res.writeHead(200,{'Content-Type':mime[extname(path)]})
         return res.end(body)
       }

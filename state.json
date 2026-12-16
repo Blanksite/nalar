@@ -1,10 +1,14 @@
 {
   "version": 1,
-  "scannedAt": "2026-12-16T09:35:04.868Z",
+  "scannedAt": "2026-12-16T09:35:47.609Z",
   "lastBrief": "2026-12-16",
   "scans": [
     {
       "at": "2026-12-16T09:35:04.868Z",
+      "partial": false
+    },
+    {
+      "at": "2026-12-16T09:35:47.609Z",
       "partial": false
     }
   ],

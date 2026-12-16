@@ -18,8 +18,26 @@ Check the time at the top of the report before sharing. [GitHub may delay or ski
 
 - **Reality Check** compares the value of settled AgenC tasks across 30-day periods and weekly Solana fees for [18 products](../src/projects.mjs). It includes 19 projects and products overall. It checks the same periods again without the dominant contributor and reports breadth. The table also shows how the same calculation looked one day earlier. [Calculation rules](FITUR.md)
 - **Coverage** is per project. When a fee source lags, the monitor labels the most recent complete comparison and displays its actual end date. It marks missing data as unavailable. The next scan retries the public sources. The monitor never substitutes the historical demo.
-- **Promise Tracker** reads [the reviewed public list](../config/promises.json). The list covers 19 project milestones and three Solana network commitments. Each scan evaluates deadlines in UTC, compares reviewed evidence and checks configured GitHub pull requests and release tags. The two Agave keyword searches cover Rotor and post-quantum mentions in the latest 20 releases. Rows labeled **Manual review only** rely on public references reviewed by a person. The monitor never fetches arbitrary announcement URLs. A release mention is a lead for editorial review. A missed deadline means qualifying evidence is still missing. Only a reviewed reference at the target stage can satisfy a promise.
+- **Promise Tracker** reads [the reviewed public list](../config/promises.json). The list covers 19 project milestones and three Solana network commitments. Each scan evaluates deadlines in UTC, compares reviewed evidence and checks configured GitHub pull requests and release tags. The two Agave keyword searches cover Rotor and post-quantum mentions in the latest 20 releases. A release mention is a lead for review. An overdue entry is missing qualifying evidence.
 - **Memory** retains the latest good comparison, daily baselines, changes to recorded evidence, and the latest detected revision per project over 24 hours. The first observation sets a baseline. A change between polls can go undetected. Counting scans shows actual coverage, including when sources were incomplete.
+
+## Official source checks
+
+The monitor runs [13 project-specific checks](../src/official-checks.mjs) each hour, including when the dashboard is closed. These rules operate on fixed public URLs. Submitted announcement URLs and links found inside documents never become request targets.
+
+| Coverage | What Nalar checks |
+| --- | --- |
+| [AgenC, Hylo, Orca and Raydium](../src/watch-market.mjs) | Specific deployment, reopening and release details in the projects’ announcements and documentation. |
+| [Sanctum, Marinade and Drift](../src/watch-staking.mjs) | A SHA-256 match against the reviewed Sanctum report, the mSOL deployment log and Drift’s dated collateral confirmation. |
+| [Streamflow, DEX Screener and Ondo](../src/watch-products.mjs) | The NFT lock release, the exact iOS version with its date and the USDY integration on Solana. |
+| [Save](../src/watch-staking.mjs) | A public Save market that names the collateral pair and lists the expected assets, or an explicit release statement in the official feed. |
+| [Phantom and Solana Name Service](../src/watch-rollouts.mjs) | Explicit release language for Solana backup keys inside Phantom, or activation of SRS-based .sol resolution. Plans, schedules and domain delivery alone do not qualify. |
+
+For the first ten records, a match confirms that the source still contains the reviewed evidence. A changed PDF, a missing passage or a failed request leaves that historical evidence intact. Nalar retries on the next scan.
+
+For the three open targets, a positive result creates an **Automatic match** with a source link and first observation date. A subsequent outage keeps the last match with an unavailable warning. If the source stops matching, the item returns to monitoring and the report flags the change. A target can go undetected if a publisher changes its wording or posts only on an unmonitored channel.
+
+The local dashboard reads the public checkpoint when Promise Tracker opens and refreshes it every five minutes while visible. It displays the newer of the hosted and local checks. Only expected IDs, rule fingerprints, outcomes and dates are accepted. Links are rebuilt from the checked-in source list.
 
 ## Public and private data
 

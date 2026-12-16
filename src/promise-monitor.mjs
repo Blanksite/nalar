@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import promises from '../config/promises.json' with { type: 'json' }
 import { inspectEvidence, validateTargets } from './evidence.mjs'
 import { stages, viewPromise } from './tracker.mjs'
+import { checkOfficial, watchesOfficial } from './official-checks.mjs'
 import { readReleases, releaseSignals, watchesReleases } from './release-watch.mjs'
 
 const day = 86_400_000
@@ -38,12 +39,14 @@ function recentChanges(previous, now) {
   return changes
 }
 
-async function scanOne(p, prior, now, inspect, fetchImpl, releases) {
+async function scanOne(p, prior, now, inspect, fetchImpl, releases, probe) {
   validateTargets(p)
   const stamp = now.toISOString()
   const today = stamp.slice(0, 10)
   const proofs = p.proofs.filter(x => x.kind === 'reference' && !x.withdrawn && validDate(x.date, p.announced, today))
-  const { status, supported } = viewPromise({ ...p, proofs }, today)
+  const official = watchesOfficial(p) ? await probe(p, { now, fetchImpl, previous:prior?.official }) : null
+  const view = viewPromise({ ...p, proofs }, today, official ? { ...official, at:stamp } : undefined)
+  const { status, automatic } = view
   const checks = connectors(p)
   const changes = recentChanges(prior, now)
   const state = {
@@ -59,6 +62,21 @@ async function scanOne(p, prior, now, inspect, fetchImpl, releases) {
 
   const coverage = []
   let incomplete = false
+  if (official) {
+    state.official = official
+    const { result } = official
+    const messages = {
+      matched: 'Matched the published evidence',
+      pending: 'Monitoring for confirmation',
+      changed: 'Source no longer matches',
+      unavailable: 'Check unavailable',
+    }
+    incomplete = result === 'unavailable' || result === 'changed'
+    if (prior?.official && prior.official.result !== result) changes.targets = stamp
+    const link = '[Official source](' + (automatic?.url ?? p.source) + ')'
+    const first = automatic?.confirmed ? (result === 'unavailable' ? ' · cached match' : '') + ' · first seen ' + automatic.firstSeen.slice(0,10) : ''
+    coverage.push(link + ' · ' + messages[result] + first)
+  }
   if (checks.length) {
     let result
     try {
@@ -67,7 +85,7 @@ async function scanOne(p, prior, now, inspect, fetchImpl, releases) {
       // A failed probe cannot retract a previous finding or a reviewed proof.
     }
     const observations = Array.isArray(result?.evidence) ? result.evidence : []
-    incomplete = !Array.isArray(result?.errors) || result.errors.length > 0
+    incomplete ||= !Array.isArray(result?.errors) || result.errors.length > 0
     for (const [key, label, url] of checks) {
       const last = prior?.targets === state.targets && prior.leads?.[key]
       const saved = validDate(last?.date, p.announced, today)
@@ -96,17 +114,18 @@ async function scanOne(p, prior, now, inspect, fetchImpl, releases) {
     if (signal.changed) changes.mention = stamp
     coverage.push(...signal.coverage)
     if (!releases) incomplete = true
-  } else if (!checks.length) coverage.push('Manual review only')
+  } else if (!official && !checks.length) coverage.push('No configured checks')
   const proof = proofs.filter(x => x.stage === p.target).sort((a, b) => a.date.localeCompare(b.date))[0]
-  const details = proof ? '[' + status + '](' + proof.url + ') · ' + proof.date : status
+  const details = status === 'Automatic match' ? '[Automatic match](' + automatic.url + ') · ' + automatic.firstSeen.slice(0,10) :
+    proof ? '[' + status + '](' + proof.url + ') · ' + proof.date : status
   const title = '[' + p.project + ' · ' + p.title + '](' + p.source + ')'
   const delta = Object.keys(changes).map(key => labels[key]).join(', ') || (prior ? '—' : 'Baseline')
   if (p.reference) coverage.push('[Related source](' + p.reference + ')')
   const row = '| ' + [title, stages[p.target] + ' · ' + details, p.due || 'Unspecified', delta, coverage.join(' · ')].join(' | ') + ' |'
-  return { state, row, supported, incomplete, changed: Object.keys(changes).length > 0 }
+  return { state, row, supported:Boolean(proof), incomplete, changed: Object.keys(changes).length > 0 }
 }
 
-export async function scanPromises({ now = new Date(), previous = {}, inspect = inspectEvidence, fetchImpl = fetch } = {}) {
+export async function scanPromises({ now = new Date(), previous = {}, inspect = inspectEvidence, fetchImpl = fetch, probe = checkOfficial } = {}) {
   const state = {}
   const errors = []
   const rows = []
@@ -115,29 +134,42 @@ export async function scanPromises({ now = new Date(), previous = {}, inspect = 
   const releases = list.some(watchesReleases) ? readReleases(fetchImpl).catch(() => null) : null
   const deadlines = []
   let supported = 0
+  let automatic = 0
   let changed = 0
   let hasBaseline = false
-  for (const p of list) {
+  // Bound parallel downloads while preserving the configured order in the report.
+  const results = []
+  const queue = list.entries()
+  await Promise.all(Array.from({ length:4 }, async () => {
+    for (const [i,p] of queue) {
+      results[i] = await scanOne(p, previous?.[p.id], now, inspect, fetchImpl,
+        watchesReleases(p) ? await releases : null, probe)
+    }
+  }))
+  for (const [i,p] of list.entries()) {
     if (previous?.[p.id]) hasBaseline = true
-    const result = await scanOne(p, previous?.[p.id], now, inspect, fetchImpl, watchesReleases(p) ? await releases : null)
+    const result = results[i]
     state[p.id] = result.state
     rows.push(result.row)
     if (result.state.status === 'Overdue' || result.state.status === 'Due today') {
       deadlines.push(result.state.status + ' — ' + p.project + ' · ' + p.title + ' (' + p.due + ')')
     }
     if (result.supported) supported++
+    if (result.state.status === 'Automatic match') automatic++
     if (result.changed) changed++
-    if (result.incomplete) errors.push(p.title + ' — automated checks incomplete. Review the public sources.')
+    if (result.incomplete) errors.push(p.project + ' — automated checks incomplete. The next scan will retry.')
   }
   const summary = (deadlines.length ? deadlines.join(' · ') + ' · ' : '') +
     rows.length + ' promises tracked · ' + supported + ' with reviewed evidence · ' +
+    (automatic ? automatic + ' with automatic matches · ' : '') +
     (hasBaseline ? changed + ' with changes observed in 24h' : 'Initial baseline') +
     (errors.length ? ' · ' + errors.length + ' with incomplete checks' : '')
   const markdown = [
     '## Promise Tracker', '',
     '| Commitment | Target and status | Deadline (UTC) | Changes (24h) | Coverage |',
     '|---|---|---|---|---|', ...rows, '',
-    'Only reviewed evidence can satisfy a target. Without it, a promise becomes overdue at 00:00 UTC the day after its deadline.',
+    'Automatic matches use specific official statements or market data for Save, Phantom and SNS. The date is when Nalar first saw the match. It may differ from the rollout date.',
+    'Other official checks verify previously reviewed evidence. A changed or inaccessible source leaves that review intact. Missing evidence after a deadline means the target remains unverified.',
     'Rotor and post-quantum checks search the latest 20 Agave release titles and notes, including pre-releases, from each announcement date. Mentions need manual review. A missing match says nothing about deployment.',
     'The first scan sets a baseline. Changes use the time first observed. Cached findings could not be rechecked this time.',
   ].join('\n')

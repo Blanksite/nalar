@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { collect } from './sources.mjs'
 import { day, projects } from './checks.mjs'
 import { reality, renderReality } from './reality.mjs'
+import { readPublicChecks } from './official-checks.mjs'
 import { tracker } from './tracker.mjs'
 import demo from '../examples/watchlist.json' with { type:'json' }
 
@@ -43,9 +44,18 @@ async function jsonBody(req) {
   throw new Error('Invalid form data.')
 }
 
-export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect, now}={}) {
-  const store = tracker(folder,{inspect,now})
-  let refresh
+export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect, now, fetchImpl=fetch}={}) {
+  const store = tracker(folder,{inspect,now,fetchImpl})
+  let refresh, sync, nextSync = 0
+  async function syncPublicChecks() {
+    if (Date.now() < nextSync) return true
+    sync ??= readPublicChecks({fetchImpl,now}).then(results=>{
+      store.sync(results)
+      nextSync = Date.now() + 5*60_000
+      return true
+    }).catch(()=>false).finally(()=>{sync=null})
+    return sync
+  }
   const server = createServer(async(req,res)=>{
     const port = server.address().port
     const host = req.headers.host
@@ -75,6 +85,10 @@ export function buildServer({folder=join(root,'.nalar'), gather=collect, inspect
         if (req.headers['x-nalar-local'] !== '1' || req.headers['content-type'] !== 'application/json')
           return reply(403,{error:'Requests must come from Nalar.'})
         const input = await jsonBody(req)
+        if (url === '/api/official') {
+          const available = await syncPublicChecks()
+          return reply(200,{available, promises:await store.list()})
+        }
         if (url === '/api/live') {
           refresh ??= Promise.resolve().then(()=>gather()).then(d=>overview(d,'live')).catch(()=>null).finally(()=>{refresh=null})
           const result = await refresh

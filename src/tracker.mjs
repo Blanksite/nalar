@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isIP } from 'node:net'
 import watchlist from '../config/promises.json' with { type: 'json' }
+import { checkOfficial, officialView, watchesOfficial } from './official-checks.mjs'
 import { displayInspection, inspectEvidence, validateTargets } from './evidence.mjs'
 
 export const stages = { code: 'PR merged', release: 'Release', mainnet: 'Mainnet', usage: 'Feature usage' }
@@ -98,19 +99,29 @@ export function createPromise(input, today) {
     source: link(input.source), announced, due, target: stage(input.target), ...targets(input),
     proofs: [], observations: [], history: [], archived:false }
 }
-export function viewPromise(item, today) {
+export function viewPromise(item, today, hosted) {
+  const sourceCheck = hosted?.at > (item.sourceCheck?.at ?? '') ? hosted : item.sourceCheck
+  const automatic = officialView(item, sourceCheck, today + 'T23:59:59.999Z')
   const proof = item.proofs.filter(p=>p.stage===item.target && !p.withdrawn).sort((a,b)=>a.date.localeCompare(b.date))[0]
   const late = Boolean(item.due && (proof?.date ?? today) > item.due)
   const status = proof ? (late ? 'Evidence after deadline' : 'Evidence recorded') :
+    automatic?.confirmed ? 'Automatic match' :
     late ? 'Overdue' : item.due === today ? 'Due today' : 'Monitoring'
   const view = displayInspection(displaySample(item))
   if (item.history) view.history = item.history.map(h => ({ ...h, message: historyMessage(h.message) }))
-  return { ...view, status, late, supported:Boolean(proof), canInspect:Boolean(item.pr || item.tag || item.programId) }
+  const monitored = watchesOfficial(item)
+  if (automatic?.confirmed && !proof) {
+    view.proofs = [...view.proofs, { kind:'automatic', stage:item.target, url:automatic.url,
+      date:automatic.firstSeen.slice(0,10), title:'Official source match',
+      detail:'First observed by Nalar on this date. The actual rollout may have happened earlier.' }]
+  }
+  return { ...view, status, late, supported:Boolean(proof || automatic?.confirmed), monitored,
+    automatic, canInspect:Boolean(monitored || item.pr || item.tag || item.programId) }
 }
 
 // A matched API object is a lead. Even a successful transaction does not prove
 // adoption of a specific feature. A human must connect that fact to the claim.
-export async function updatePromise(item, action, input, {now=new Date(), inspect=inspectEvidence}={}) {
+export async function updatePromise(item, action, input, {now=new Date(), inspect=inspectEvidence, fetchImpl=fetch, hosted}={}) {
   const at = now.toISOString()
   const current = at.slice(0,10)
   const p = structuredClone(item)
@@ -134,8 +145,15 @@ export async function updatePromise(item, action, input, {now=new Date(), inspec
     p.lastCheck = null
     log('Monitoring sources updated.')
   } else if (action === 'inspect') {
-    if (!(p.pr || p.tag || p.programId)) throw new Error('Add a PR, release tag, or program ID first.')
-    const result = await inspect(p, {now})
+    const direct = p.pr || p.tag || p.programId
+    const monitored = watchesOfficial(p)
+    if (!direct && !monitored) throw new Error('Add a PR, release tag, or program ID first.')
+    const result = direct ? await inspect(p, {now, fetchImpl}) : { observedAt:at, errors:[], evidence:[] }
+    if (monitored) {
+      const previous = hosted?.at > (p.sourceCheck?.at ?? '') ? hosted : p.sourceCheck
+      p.sourceCheck = { ...await checkOfficial(p, { now, fetchImpl, previous }), at }
+      if (p.sourceCheck.result === 'unavailable') result.errors.push('Could not reach the official source.')
+    }
     let found = 0
     for (const observation of result.evidence) {
       if (!p.observations.some(x=>x.stage===observation.stage && x.date===observation.date && x.url===observation.url)) {
@@ -164,6 +182,7 @@ function withWatchlist(rows) {
 
 export function tracker(folder, options={}) {
   const file = join(folder,'promises.json')
+  let hosted = new Map()
   let queue = Promise.resolve()
   async function load() {
     try {
@@ -193,9 +212,14 @@ export function tracker(folder, options={}) {
     }
   }
   const now = () => options.now ?? new Date()
-  const view = list => list.map(p=>viewPromise(p, now().toISOString().slice(0,10)))
+  const view = list => list.map(p=>viewPromise(p, now().toISOString().slice(0,10), hosted.get(p.id)))
   return {
     list:async()=>view(await load()),
+    sync(checks) {
+      for (const [id,entry] of checks) {
+        if (entry.at > (hosted.get(id)?.at ?? '')) hosted.set(id,entry)
+      }
+    },
     change(action,input) {
       // Serialize read-modify-write calls from multiple tabs and publish atomically.
       const run = queue.then(async()=>{
@@ -211,7 +235,7 @@ export function tracker(folder, options={}) {
         else {
           const index = list.findIndex(p=>p.id===input.id)
           if (index < 0) throw new Error('Promise not found.')
-          list[index] = await updatePromise(list[index], action,input,{...options, now:now()})
+          list[index] = await updatePromise(list[index], action,input,{...options, now:now(), hosted:hosted.get(input.id)})
         }
         await mkdir(folder,{recursive:true})
         const tmp = file + '.' + randomUUID()

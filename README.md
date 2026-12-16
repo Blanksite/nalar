@@ -22,7 +22,7 @@ The public agent reads only public sources. The promises you add in the local da
 
 **Promise Tracker** starts with [22 public entries](config/promises.json). Each of the 19 projects in Reality Check has a milestone, alongside three Solana network commitments. Search by project, milestone or status. Select **View promise** in Reality Check to open the matching record, or **View project data** to return.
 
-Open Jupiter Perpetual Exchange and select **Check sources** to look up the pull request and release for its CLI command. Other entries rely on a manual review of announcements or usage reports. A recorded release only confirms that stage. Your own promises, evidence and archive choices stay on this computer.
+All 22 public entries have scheduled checks. [Thirteen source checks](docs/MONITOR.md#official-source-checks) revisit project announcements, market listings, documentation and reports. For Save, Phantom and Solana Name Service, a specific confirmation can trigger **Automatic match**. The other ten checks revisit existing evidence. The dashboard reads the latest public results when you open Promise Tracker. Your private records and archive choices stay on this computer.
 
 ![Reality Check showing the historical Hylo sample](docs/reality-check.png)
 

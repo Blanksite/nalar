@@ -31,6 +31,7 @@ const verdicts = {fragile:'Fragile claim',holds:'Holds up',flat:'Small change',i
 const stages = {code:'PR merged',release:'Release',mainnet:'Mainnet',usage:'Feature usage'}
 const isTracker = () => location.hash === '#promises'
 let sample, report, selected = 'hylo', promises = [], chosen, archive = false, logScale, timer
+let syncing = false, syncFailed = false, nextSync = 0
 let busy = false, projectQuery = '', promiseQuery = ''
 const active = () => promises.find(p=>p.id===chosen)
 // A live project may be absent from the sample. Keep the user's selection
@@ -66,6 +67,7 @@ function draw() {
   if (!report) return
   if (!isTracker()) return drawReality()
   drawTracker()
+  syncPublicChecks()
 }
 
 const projectLogo = id => id ? `<img class="symbol" src="/logos/${esc(id)}" alt="" width="36" height="36">` : ''
@@ -180,9 +182,50 @@ function chart() {
   })
 }
 
+// Only the fixed public report is retrieved. Local records are never sent.
+async function syncPublicChecks() {
+  if (!report || !isTracker() || syncing || busy || Date.now() < nextSync || document.hidden) return
+  syncing=true
+  const before=promises
+  try {
+    const result=await request('official',{})
+    syncFailed=!result.available
+    if (promises===before && !busy) promises=result.promises
+  } catch {
+    syncFailed=true
+  } finally {
+    syncing=false
+    nextSync=Date.now()+(syncFailed?60_000:5*60_000)
+    if (isTracker() && !busy && !modal.open && !document.activeElement?.matches('#promise-search')) {
+      const open=[...document.querySelectorAll('.tracker details')].map(d=>d.open)
+      drawTracker()
+      document.querySelectorAll('.tracker details').forEach((d,i)=>{if (i<open.length) d.open=open[i]})
+    }
+  }
+}
+setInterval(syncPublicChecks,60_000)
+document.addEventListener('visibilitychange',syncPublicChecks)
+
+function officialStatus(p) {
+  if (!p.monitored) return ''
+  const check=p.automatic
+  const stale=check && Date.now()-Date.parse(check.at)>3*60*60_000
+  const message={
+    matched:check?.confirmed?'Official source confirms the target':'Source matches the recorded evidence',
+    pending:'Waiting for confirmation',
+    changed:'The source has changed. Nalar will check again.',
+    unavailable:'Source unavailable. Nalar will retry.',
+  }[check?.result]
+  const label=check?message:syncFailed || nextSync?'Latest scan unavailable':'Loading latest scan…'
+  const warning=stale || syncFailed || ['changed','unavailable'].includes(check?.result)
+  return `<div class="auto-check${warning?' delayed':''}" role="status">
+    ${icon('clock')}<div><strong>Hourly check</strong> · ${label}
+    ${check?`<small>${stale || syncFailed?'Last known result · ':''}${timestamp(check.at)} · ${link(check.url,'Source')}</small>`:''}
+    </div></div>`
+}
 function proofView(proof) {
   return `<div class="evidence">${link(proof.url,proof.title)}
-    ${date(proof.date)} · ${proof.withdrawn?'Withdrawn':proof.kind==='manual'?'Personal note':'Public reference'}
+    ${date(proof.date)} · ${proof.withdrawn?'Withdrawn':proof.kind==='manual'?'Personal note':proof.kind==='automatic'?'Automatic match':'Public reference'}
     <p>${esc(proof.detail)}</p>${!proof.withdrawn&&proof.kind==='manual'?button('withdraw','Withdraw evidence','link','',proof.id):''}</div>`
 }
 function trail(p) {
@@ -198,7 +241,7 @@ function trail(p) {
   }).join('')}</ol>`
 }
 function findings(p) {
-  if (!p.lastCheck && !p.observations.length) return ''
+  if (!p.observations.length && (!p.lastCheck || (p.monitored && !p.lastCheck.errors.length))) return ''
   return `<details ${p.lastCheck?'open':''}><summary>Source findings (${p.observations.length})</summary>
     <p>Read each source before recording a finding as evidence. Only evidence you confirm affects the status.</p>
     ${p.lastCheck?`<p>Last checked ${timestamp(p.lastCheck.observedAt)}</p>${p.lastCheck.errors.map(e=>`<p class="warn">${esc(e)}</p>`).join('')}`:''}
@@ -252,6 +295,7 @@ function drawTracker() {
     <div class="subline">${promiseLogo(p.project)}${esc(p.project)} · ${p.sample?'Public watchlist':'Local record'}</div>
     <div class="row title-row"><h2>${esc(p.title)}</h2><span class="tag ${p.supported?'holds':p.late?'fragile':'flat'}">${esc(p.status)}</span></div>
     <div class="row meta"><span><small>${p.sample?'Source date':'Announced'}</small>${date(p.announced)}</span><span><small>Deadline</small>${date(p.due)}</span><span><small>Target stage</small>${stages[p.target]}</span></div>
+    ${officialStatus(p)}
     ${p.note?`<p class="info">${esc(p.note)} ${p.reference ? link(p.reference,'Related source'):''}</p>`:''}
     ${related?`<div class="info">Reality Check · ${date(report.end)} ${report.mode==='demo'?'(sample)':''} · ${esc(related.headline)}
       ${button('openCheck','View project data','link','',related.id)}
@@ -278,6 +322,7 @@ function guide() {
   <p>Nalar excludes the peak day and the same weekday a week earlier. For AgenC, it excludes the largest task creator from both periods. A trend holds up if the change is at least 10% in the same direction before and after that adjustment. At least four of the other six weekdays must follow the trend. For AgenC, the task count from other creators must follow it.</p>
   <p>The logarithmic chart uses log₁₀(1 + value) so you can see quieter days alongside large spikes. Open <b>Calculation details</b> for the original values.</p>
   <p><b>Promise Tracker</b> saves a commitment, its target stage, and a link to the announcement. Use <b>Set sources</b> to add a public GitHub repository with a PR number or release tag, or a Solana program ID. Select <b>Check sources</b> and review the findings before recording evidence.</p>
+  <p>The public monitor checks official sources hourly. Nalar can match a specific release or activation for Save, Phantom and SNS. The automatic date shows when the source first matched. Other public source checks confirm earlier evidence.</p>
   <p>Only evidence recorded at the target stage counts toward the promise. A program address in a transaction alone doesn’t prove someone used the feature. Deadlines use UTC.</p>
   <p><b>Daily brief</b> opens the public report on GitHub. Nalar checks the public watchlist hourly and publishes each day’s brief after 08:00 Jakarta time. You can also ${link('https://github.com/Blanksite/nalar/blob/nalar-reports/latest.md','view the latest scan')}.</p>
   <p>Promises you add here stay on this computer. Nalar never accesses your wallet or signs transactions.</p>`)
@@ -330,7 +375,7 @@ async function mutate(action, input={}) {
   if (action==='restore') archive=false
   if (modal.open) modal.close()
   draw()
-  if (action==='inspect') notice('Check complete. Review the findings and any errors below.')
+  if (action==='inspect') notice(active()?.monitored?'Source check finished.':'Check complete. Review the findings and any errors below.')
   else notice('Saved on this computer.')
 }
 async function run(btn,fn) {

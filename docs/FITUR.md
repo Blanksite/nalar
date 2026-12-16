@@ -41,11 +41,17 @@ The source date can be a proposal, announcement or published release date. Some 
 
 The dashboard adds new public entries when it opens. It keeps your existing local records, evidence and archived entries. **Archive** hides a local copy from the active list. The public monitor has its own copy and never reads your local edits.
 
+### Automatic checks
+
+When you open Promise Tracker, Nalar retrieves the latest public scan from GitHub. For the 13 projects with official source checks, **Hourly check** shows the result, time and source. Results older than three hours are marked as the last known result. You can run **Check sources** again locally at any time.
+
+For Save, Phantom and Solana Name Service, **Automatic match** means that a specific statement or market configuration matched the [published criteria](MONITOR.md#official-source-checks). The date marks the first observation. The public monitor verifies the other ten records against their existing evidence and flags changed or unavailable sources for retry.
+
 ### Add your own promise
 
 1. Select **Add promise**. Enter a specific commitment, project name, public HTTPS announcement URL, announcement date, and target stage. Add a deadline only if the project gave one.
 2. Open **Set sources**. Add a GitHub repository such as `anza-xyz/agave` with a PR number or release tag, or enter a Solana program ID. Select **Check sources**.
-3. Review each finding against the promise. Select **Record evidence** and include the link, event date, stage, title, and why it matters. Automated findings alone never change a promise’s status.
+3. Review each finding against the promise. Select **Record evidence** and include the link, event date, stage, title, and why it matters. For personal promises, only recorded evidence changes the status.
 
 | Stage | What to verify |
 |---|---|
@@ -56,7 +62,7 @@ The dashboard adds new public entries when it opens. It keeps your existing loca
 
 The [Alpenglow example](../examples/promises.json) separates a [supporting PR](https://github.com/anza-xyz/agave/pull/15657), an [Agave release](https://github.com/anza-xyz/agave/releases/tag/v4.3.2), and [Votor activation](https://solana.com/upgrades/alpenglow). Track Rotor separately because its rollout is independent of Votor.
 
-The earliest active evidence **at the target stage** determines the status.
+For recorded evidence, the earliest active item **at the target stage** determines the status.
 
 - **Evidence recorded** means the event happened by the deadline or there was no deadline. A later date yields **Evidence after deadline**.
 - Without matching evidence, the status is **Monitoring**, **Due today**, or **Overdue**. An overdue promise may simply be missing evidence.

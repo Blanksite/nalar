@@ -7,6 +7,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import demo from '../examples/watchlist.json' with { type: 'json' }
 import { projects } from '../src/projects.mjs'
+import { checkOfficial } from '../src/official-checks.mjs'
+import publicRecords from '../config/promises.json' with { type:'json' }
 import { buildServer } from '../src/server.mjs'
 
 const now = new Date('2026-12-16T06:30:00.000Z')
@@ -21,11 +23,11 @@ const proof = {
 }
 
 // Only the local HTTP transport is real. No test contacts a data or evidence provider.
-async function local(t, { gather = async () => demo, inspect = async () => ({
+async function local(t, { fetchImpl, gather = async () => demo, inspect = async () => ({
   observedAt: now.toISOString(), evidence: [proof], errors: [],
 }) } = {}) {
   const folder = await mkdtemp(join(tmpdir(), 'nalar-server-'))
-  const server = buildServer({ folder, gather, inspect, now })
+  const server = buildServer({ folder, gather, inspect, now, fetchImpl })
   t.after(async () => {
     if (server.listening) await new Promise(resolve => server.close(resolve))
     await rm(join(folder, 'promises.json'), { force: true })
@@ -194,4 +196,33 @@ test('every project and Solana have one locally served logo', async t => {
     assert.ok(result.bytes.length > 0)
     assert.deepEqual(result.bytes, await readFile(new URL(file, directory)))
   }
+})
+
+test('dashboard sync reads a single fixed public checkpoint and retains private choices', async t => {
+  const row = publicRecords.find(p => p.id==='watch-phantom-wallet')
+  const official = await checkOfficial(row,{now, fetchImpl:async()=>new Response('Solana post-quantum backup keys are now available in Phantom.')})
+  const read = t.mock.fn(async () => Response.json({
+    version:1, scannedAt:now.toISOString(), promises:{[row.id]:{official}},
+  }))
+  const { post, send } = await local(t,{fetchImpl:read})
+  const before = await post('/api/promises',add)
+  await post('/api/promises',{action:'archive',id:row.id})
+  assert.equal(read.mock.callCount(),0)
+  const results = await Promise.all([post('/api/official',{}),post('/api/official',{})])
+  for (const result of results) {
+    assert.equal(result.json.available,true)
+    const view = result.json.promises.find(p => p.id===row.id)
+    assert.equal(view.archived,true)
+    assert.equal(view.status,'Automatic match')
+    assert.equal(view.automatic.at,now.toISOString())
+    assert.equal(result.json.promises[0].id,before.json[0].id)
+  }
+  const restored=await post('/api/promises',{action:'restore',id:row.id})
+  assert.equal(restored.json.find(p=>p.id===row.id).proofs.length,1)
+  assert.equal((await send('/api/promises')).json.find(p=>p.id===row.id).proofs.length,1)
+  assert.equal(read.mock.callCount(),1)
+  const [url,options]=read.mock.calls[0].arguments
+  assert.equal(url,'https://raw.githubusercontent.com/Blanksite/nalar/nalar-reports/state.json')
+  assert.equal(options.body,undefined)
+  assert.equal(options.credentials,'omit')
 })

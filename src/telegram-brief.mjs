@@ -93,7 +93,10 @@ function promiseLine([title, target, deadline, delta, coverage], index) {
   requireData(!due || validDay(due))
   const limit = due ? ' ' + localDay(due) + ' UTC' : ''
   let text = '• ' + name + ' — '
-  if (status === 'Evidence recorded' || status === 'Evidence after deadline') {
+  if (status === 'Automatic match') {
+    requireData(validDay(proof))
+    text += 'sumber resmi cocok saat diperiksa pada ' + localDay(proof)
+  } else if (status === 'Evidence recorded' || status === 'Evidence after deadline') {
     requireData(validDay(proof))
     text += 'bukti ' + (stage === 'Mainnet' ? 'mainnet ' : '') + localDay(proof) + ' sudah ditinjau'
     if (status === 'Evidence after deadline') text += ', setelah tenggat' + limit

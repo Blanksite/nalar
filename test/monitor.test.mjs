@@ -12,7 +12,7 @@ const args = time => ({
   now: new Date(time),
   gather: async ({now}) => ({...sample, observedAt: now.toISOString()}),
   watch: options => scanPromises({
-    ...options, inspect: async p => ({evidence:p.proofs,errors:[]}),
+    ...options, probe:async p=>({ result:p.proofs.length?'matched':'pending' }), inspect: async p => ({evidence:p.proofs,errors:[]}),
     fetchImpl: async () => Response.json([]),
   }),
 })

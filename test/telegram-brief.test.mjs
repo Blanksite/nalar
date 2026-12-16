@@ -15,7 +15,8 @@ async function fixture({ data = sample, down = false, previous, releases = [] } 
     now: new Date(date + 'T01:04:00Z'), previous,
     gather: async ({ now }) => ({ ...data, observedAt: now.toISOString() }),
     watch: options => scanPromises({
-      ...options, inspect: async p => down ? { evidence: [], errors: ['private'] } : { evidence: p.proofs, errors: [] },
+      ...options, probe:async p=>({ result:down?'unavailable':p.proofs.length?'matched':'pending' }),
+      inspect: async p => down ? { evidence: [], errors: ['private'] } : { evidence: p.proofs, errors: [] },
       fetchImpl: async () => down ? new Response('', { status: 503 }) : Response.json(releases),
     }),
   })

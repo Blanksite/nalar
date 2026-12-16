@@ -11,8 +11,9 @@ const release = {
   stage: 'release', date: '2026-10-15', url: 'https://github.com/anza-xyz/agave/releases/tag/v4.3.2', prerelease: false,
 }
 const complete = async () => ({ evidence: [pr, release], errors: [] })
+const probe = async p => ({ result: p.proofs.length ? 'matched' : 'pending' })
 const scan = (at = baseline, previous = {}, inspect = complete, fetchImpl = async () => Response.json([])) =>
-  scanPromises({ now: new Date(at), previous, fetchImpl,
+  scanPromises({ now: new Date(at), previous, fetchImpl, probe,
     inspect: (p, options) => p.id === 'votor' ? inspect(p, options) : { evidence: p.proofs, errors: [] },
   })
 
@@ -29,7 +30,7 @@ test('only reviewed public records seed the tracker and only configured sources 
   }
   const calls = []
   const first = await scanPromises({
-    now: new Date(baseline), fetchImpl: async () => Response.json([]),
+    now: new Date(baseline), probe, fetchImpl: async () => Response.json([]),
     inspect: async (p, options) => {
       calls.push([p.id, p.repo, p.pr, p.tag, options.now.toISOString()])
       return { evidence: p.proofs, errors: [] }
@@ -37,7 +38,7 @@ test('only reviewed public records seed the tracker and only configured sources 
   })
   const automated = publicRecords.filter(p => p.repo)
   assert.ok(automated.length > 1)
-  assert.deepEqual(calls, automated.map(p => [p.id, p.repo, p.pr, p.tag, new Date(baseline).toISOString()]))
+  assert.deepEqual(calls.sort(), automated.map(p => [p.id, p.repo, p.pr, p.tag, new Date(baseline).toISOString()]).sort())
   assert.deepEqual(first.errors, [])
   assert.deepEqual(Object.keys(first.state), publicRecords.map(p => p.id))
   for (const [slug, name] of Object.entries(projects)) {

@@ -12,7 +12,7 @@ const now = new Date('2026-12-16T01:17:00Z')
 const date = '2026-12-16'
 const output = await runScan({
   now, gather:async () => ({ ...sample, observedAt:now.toISOString() }),
-  watch:opts => scanPromises({ ...opts, inspect:async p => ({evidence:p.proofs,errors:[]}), fetchImpl:async()=>Response.json([]) }),
+  watch:opts => scanPromises({ ...opts, probe:async p=>({ result:p.proofs.length?'matched':'pending' }), inspect:async p => ({evidence:p.proofs,errors:[]}), fetchImpl:async()=>Response.json([]) }),
 })
 
 function scenario(initial) {

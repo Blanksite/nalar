@@ -1,0 +1,68 @@
+name: Nalar monitor
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: nalar-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.repository == 'Blanksite/nalar' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check monitoring rules
+        run: npm test
+      - name: Restore the previous public checkpoint
+        run: |
+          set -euo pipefail
+          store="$RUNNER_TEMP/nalar-reports"
+          echo "NALAR_REPORT_DIR=$store" >> "$GITHUB_ENV"
+          git init -q --initial-branch=nalar-reports "$store"
+          cd "$store"
+          git remote add origin https://github.com/Blanksite/nalar.git
+          existing=$(git ls-remote --refs origin refs/heads/nalar-reports)
+          if [[ -n "$existing" ]]; then
+            git fetch --no-tags --depth=1 origin refs/heads/nalar-reports
+            git update-ref refs/heads/nalar-reports FETCH_HEAD
+            # Keep archived files in the index without checking out or executing branch contents.
+            git read-tree HEAD
+            git show HEAD:state.json > state.json
+          fi
+      - name: Check live data and prepare the brief
+        run: |
+          node src/monitor.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the public scan and any new daily report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$NALAR_REPORT_DIR"
+          git add -- state.json latest.md
+          if [[ -f README.md ]]; then
+            archive="daily/$(jq -er '.lastBrief' state.json).md"
+            [[ "$archive" =~ ^daily/[0-9]{4}-[0-9]{2}-[0-9]{2}\.md$ ]]
+            if git cat-file -e "HEAD:$archive" 2>/dev/null; then
+              echo "An archive entry already exists for this date." >&2
+              exit 1
+            fi
+            git add -- README.md "$archive"
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Nalar scan $(date -u +%FT%RZ)"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push origin HEAD:refs/heads/nalar-reports

@@ -1,12 +1,12 @@
 # Nalar · Latest scan
 
-Checked Dec 16, 2026 at 17:54 WIB (Asia/Jakarta). All configured checks returned data.
+Checked Dec 16, 2026 at 18:21 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 0 projects revised in 24h.
 
-**Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h
+**Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h · 9 with incomplete checks
 
-Over the last 24 hours, Nalar ran 6 checks across 2 distinct hours. 0 had limited coverage.
+Over the last 24 hours, Nalar ran 7 checks across 3 distinct hours. 1 had limited coverage.
 
 ## Reality Check
 
@@ -47,25 +47,25 @@ Fee changes compare two weeks, then exclude the peak day and the same weekday a 
 
 | Commitment | Target and status | Deadline (UTC) | Changes (24h) | Coverage |
 |---|---|---|---|---|
-| [Solana · Votor activation on mainnet](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · [Evidence recorded](https://solana.com/upgrades/alpenglow) · 2026-10-21 | Unspecified | — | [PR #15657](https://github.com/anza-xyz/agave/pull/15657) merged 2026-10-08 · [v4.3.2](https://github.com/anza-xyz/agave/releases/tag/v4.3.2) published 2026-10-15 |
-| [Solana · Rotor to replace Turbine](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · Monitoring | Unspecified | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (20 checked) · [Related source](https://solana.com/upgrades/alpenglow) |
-| [Solana · Post-quantum asset protection](https://solana.com/news/solana-is-going-post-quantum) | Mainnet · Monitoring | 2027-03-31 | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (2 checked) |
+| [Solana · Votor activation on mainnet](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · [Evidence recorded](https://solana.com/upgrades/alpenglow) · 2026-10-21 | Unspecified | — | [PR #15657](https://github.com/anza-xyz/agave/pull/15657) merged 2026-10-08 (cached) · [v4.3.2](https://github.com/anza-xyz/agave/releases/tag/v4.3.2) published 2026-10-15 (cached) |
+| [Solana · Rotor to replace Turbine](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · Monitoring | Unspecified | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · Check unavailable · [Related source](https://solana.com/upgrades/alpenglow) |
+| [Solana · Post-quantum asset protection](https://solana.com/news/solana-is-going-post-quantum) | Mainnet · Monitoring | 2027-03-31 | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · Check unavailable |
 | [AgenC · Deploy revision 9 of the AgenC marketplace protocol on Solana mainnet](https://agenc.ag/docs/roadmap) | Mainnet · [Evidence recorded](https://agenc.ag/docs) · 2026-11-21 | Unspecified | — | [Official source](https://agenc.ag/docs) · Matched the published evidence |
 | [Hylo · Reopen xZEC minting and redemptions after the emergency pause](https://x.com/hylo_so/status/2132185322440315248) | Release · [Evidence recorded](https://x.com/hylo_so/status/2132973385911062693) · 2026-12-15 | Unspecified | — | [Official source](https://x.com/hylo_so/status/2132973385911062693) · Matched the published evidence · [Related source](https://t.me/hylo_announcements/174) |
 | [Orca · Launch permissioned liquidity pools for regulated assets on Solana](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) | Release · [Evidence recorded](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · 2026-05-27 | Unspecified | — | [Official source](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · Matched the published evidence · [Related source](https://blog.orca.so/tag/updates/) |
 | [Raydium · Reduce the Stable AMM swap account list from 18 to 9](https://docs.raydium.io/products/stable/instructions) | Release · [Evidence recorded](https://docs.raydium.io/products/stable/instructions) · 2026-06-22 | Unspecified | — | [Official source](https://docs.raydium.io/products/stable/instructions) · Matched the published evidence |
-| [Meteora DAMM V2 · Merge a circuit breaker into the DAMM V2 codebase](https://github.com/MeteoraAg/damm-v2/pull/245) | PR merged · [Evidence recorded](https://github.com/MeteoraAg/damm-v2/pull/245) · 2026-11-30 | Unspecified | — | [PR #245](https://github.com/MeteoraAg/damm-v2/pull/245) merged 2026-11-30 |
-| [Jupiter Perpetual Exchange · Release the Perps command in Jupiter CLI](https://github.com/jup-ag/cli/pull/3) | Release · [Evidence recorded](https://github.com/jup-ag/cli/releases/tag/v0.2.0) · 2026-03-13 | Unspecified | — | [PR #3](https://github.com/jup-ag/cli/pull/3) merged 2026-03-13 · [v0.2.0](https://github.com/jup-ag/cli/releases/tag/v0.2.0) published 2026-03-13 |
-| [pump.fun · Switch the bonding curve to eight new standard protocol fee recipients](https://github.com/pump-fun/pump-public-docs/pull/67) | Mainnet · Overdue | 2026-11-25 | — | [PR #67](https://github.com/pump-fun/pump-public-docs/pull/67) merged 2026-11-20 · [Related source](https://github.com/pump-fun/pump-public-docs/blob/main/docs/FEE_RECIPIENT_ROTATION.md) |
-| [Jito Liquid Staking · JitoSOL holders direct stake to eligible validators](https://forum.jito.network/t/jip-27-introduce-directed-staking-to-the-jito-stake-pool/903) | Feature usage · [Evidence recorded](https://www.jito.network/blog/when-will-i-get-stake-how-jitosol-delegation-actually-works/) · 2026-08-06 | Unspecified | — | [PR #185](https://github.com/jito-foundation/stakenet/pull/185) merged 2025-11-10 |
+| [Meteora DAMM V2 · Merge a circuit breaker into the DAMM V2 codebase](https://github.com/MeteoraAg/damm-v2/pull/245) | PR merged · [Evidence recorded](https://github.com/MeteoraAg/damm-v2/pull/245) · 2026-11-30 | Unspecified | — | [PR #245](https://github.com/MeteoraAg/damm-v2/pull/245) merged 2026-11-30 (cached) |
+| [Jupiter Perpetual Exchange · Release the Perps command in Jupiter CLI](https://github.com/jup-ag/cli/pull/3) | Release · [Evidence recorded](https://github.com/jup-ag/cli/releases/tag/v0.2.0) · 2026-03-13 | Unspecified | — | [PR #3](https://github.com/jup-ag/cli/pull/3) merged 2026-03-13 (cached) · [v0.2.0](https://github.com/jup-ag/cli/releases/tag/v0.2.0) published 2026-03-13 (cached) |
+| [pump.fun · Switch the bonding curve to eight new standard protocol fee recipients](https://github.com/pump-fun/pump-public-docs/pull/67) | Mainnet · Overdue | 2026-11-25 | — | [PR #67](https://github.com/pump-fun/pump-public-docs/pull/67) merged 2026-11-20 (cached) · [Related source](https://github.com/pump-fun/pump-public-docs/blob/main/docs/FEE_RECIPIENT_ROTATION.md) |
+| [Jito Liquid Staking · JitoSOL holders direct stake to eligible validators](https://forum.jito.network/t/jip-27-introduce-directed-staking-to-the-jito-stake-pool/903) | Feature usage · [Evidence recorded](https://www.jito.network/blog/when-will-i-get-stake-how-jitosol-delegation-actually-works/) · 2026-08-06 | Unspecified | — | [PR #185](https://github.com/jito-foundation/stakenet/pull/185) merged 2025-11-10 (cached) |
 | [Sanctum Reserve · A holder uses the Reserve to unstake without waiting for cooldown](https://sanctum.so/blog/beginners-guide-to-liquid-staking-crypto) | Feature usage · [Evidence recorded](https://files.sanctum.so/2026q3.pdf#page=11) · 2026-07-10 | Unspecified | — | [Official source](https://files.sanctum.so/2026q3.pdf) · Matched the published evidence |
 | [Marinade Liquid Staking · Deploy the audited mSOL contract upgrade to mainnet](https://marinade.finance/learn/marinade-q2-2026-quarterly-report/) | Mainnet · [Evidence recorded](https://github.com/marinade-finance/liquid-staking-program#deployments) · 2026-07-16 | 2026-09-30 | — | [Official source](https://raw.githubusercontent.com/marinade-finance/liquid-staking-program/main/README.md) · Matched the published evidence · [Related source](https://marinade.finance/learn/marinade-q3-2026-quarterly-report/) |
 | [Drift Staked SOL · Accept dSOL as collateral on Drift](https://sanctum.so/blog/introducing-dsol-drift-protocol-liquid-staking-token) | Release · [Evidence recorded](https://www.drift.trade/updates/drift-in-2024-a-year-in-review) · 2024-12-31 | Unspecified | — | [Official source](https://www.drift.trade/updates/drift-in-2024-a-year-in-review) · Matched the published evidence |
 | [Save · Accept saveSOL as collateral for SUSD](https://blog.save.finance/solend-is-now-save-c8a204ce5ea5) | Release · Monitoring | Unspecified | — | [Official source](https://api.solend.fi/v1/markets/configs?scope=all&deployment=production) · Monitoring for confirmation |
-| [marginfi Lending · Report whether a stop-loss or take-profit order triggered](https://github.com/0dotxyz/marginfi-v2/pull/714) | Release · [Evidence recorded](https://github.com/0dotxyz/marginfi-v2/releases/tag/mrgn-0.1.12a) · 2026-10-28 | Unspecified | — | [PR #714](https://github.com/0dotxyz/marginfi-v2/pull/714) merged 2026-10-26 · [mrgn-0.1.12a](https://github.com/0dotxyz/marginfi-v2/releases/tag/mrgn-0.1.12a) published 2026-10-28 |
+| [marginfi Lending · Report whether a stop-loss or take-profit order triggered](https://github.com/0dotxyz/marginfi-v2/pull/714) | Release · [Evidence recorded](https://github.com/0dotxyz/marginfi-v2/releases/tag/mrgn-0.1.12a) · 2026-10-28 | Unspecified | — | [PR #714](https://github.com/0dotxyz/marginfi-v2/pull/714) merged 2026-10-26 (cached) · [mrgn-0.1.12a](https://github.com/0dotxyz/marginfi-v2/releases/tag/mrgn-0.1.12a) published 2026-10-28 (cached) |
 | [Streamflow · Release time-based NFT locks on Solana](https://streamflow.finance/blog/nft-locks) | Release · [Evidence recorded](https://streamflow.finance/blog/nft-locks) · 2026-07-20 | Unspecified | — | [Official source](https://streamflow.finance/blog/nft-locks) · Matched the published evidence · [Related source](https://docs.streamflow.finance/en/articles/15971011-nfts-lock) |
 | [Phantom Wallet · Let users add Solana post-quantum backup keys inside Phantom](https://phantom.com/learn/blog/phantoms-plan-for-post-quantum-security) | Release · Monitoring | Unspecified | — | [Official source](https://phantom.com/learn/blog) · Monitoring for confirmation |
-| [deBridge · Release deBridge MCP for cross-chain route discovery on Solana](https://debridge.com/learn/blog/introducing-debridge-mcp-universal-api-for-ai-agents/) | Release · [Evidence recorded](https://github.com/debridge-finance/debridge-mcp/releases/tag/v0.1.0) · 2026-02-23 | Unspecified | — | [v0.1.0](https://github.com/debridge-finance/debridge-mcp/releases/tag/v0.1.0) published 2026-02-23 · [Related source](https://debridge.com/learn/guides/how-ai-agents-trade-crypto-in-2026/) |
+| [deBridge · Release deBridge MCP for cross-chain route discovery on Solana](https://debridge.com/learn/blog/introducing-debridge-mcp-universal-api-for-ai-agents/) | Release · [Evidence recorded](https://github.com/debridge-finance/debridge-mcp/releases/tag/v0.1.0) · 2026-02-23 | Unspecified | — | [v0.1.0](https://github.com/debridge-finance/debridge-mcp/releases/tag/v0.1.0) published 2026-02-23 (cached) · [Related source](https://debridge.com/learn/guides/how-ai-agents-trade-crypto-in-2026/) |
 | [DEX Screener · Publish DEX Screener 2.10.2 for iOS](https://apps.apple.com/us/app/dex-screener/id1631840457) | Release · [Evidence recorded](https://apps.apple.com/us/app/dex-screener/id1631840457) · 2026-12-03 | Unspecified | — | [Official source](https://apps.apple.com/us/app/dex-screener/id1631840457) · Matched the published evidence |
 | [Ondo Yield Assets · Add support for buying USDY on Solana through Alchemy Pay](https://ondo.finance/blog/alchemy-pay-adds-support-for-usdy) | Release · [Evidence recorded](https://ondo.finance/blog/alchemy-pay-adds-support-for-usdy) · 2025-07-22 | Unspecified | — | [Official source](https://ondo.finance/blog/alchemy-pay-adds-support-for-usdy) · Matched the published evidence · [Related source](https://ondo.finance/blog/ondo-monthly-spotlight-july-2025) |
 | [Solana Name Service · Begin activating .sol domains on Solana Record Service](https://www.sns.id/blog/migration-faq) | Mainnet · Monitoring | Unspecified | — | [Official source](https://www.sns.id/blog/migration-faq) · Monitoring for confirmation · [Related source](https://migration.sns.id/) |
@@ -75,10 +75,32 @@ Other official checks verify previously reviewed evidence. A changed or inaccess
 Rotor and post-quantum checks search the latest 20 Agave release titles and notes, including pre-releases, from each announcement date. Mentions need manual review. A missing match says nothing about deployment.
 The first scan sets a baseline. Changes use the time first observed. Cached findings could not be rechecked this time.
 
+- Solana — automated checks incomplete. The next scan will retry.
+
+- Solana — automated checks incomplete. The next scan will retry.
+
+- Solana — automated checks incomplete. The next scan will retry.
+
+- Meteora DAMM V2 — automated checks incomplete. The next scan will retry.
+
+- Jupiter Perpetual Exchange — automated checks incomplete. The next scan will retry.
+
+- pump.fun — automated checks incomplete. The next scan will retry.
+
+- Jito Liquid Staking — automated checks incomplete. The next scan will retry.
+
+- marginfi Lending — automated checks incomplete. The next scan will retry.
+
+- deBridge — automated checks incomplete. The next scan will retry.
+
 ### Automatically detected promises
 
-19/19 announcement sources checked · 0 new in the last 24 hours · 0 detected in total.
+17/19 announcement sources checked · 20/20 public X profiles checked · 0 new in the last 24 hours · 0 detected in total.
 
+
+- Jito Liquid Staking announcement check incomplete. Nalar will retry.
+
+- marginfi Lending announcement check incomplete. Nalar will retry.
 
 ---
 

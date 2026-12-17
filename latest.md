@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 17, 2026 at 22:50 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 18, 2026 at 03:35 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 6 projects revised in 24h.
 
@@ -15,7 +15,7 @@ Last full UTC day was Dec 16, 2026.
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
 - **Hylo** · The trend reversed after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
 - **Orca** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
-- **Raydium** · Data revision for Dec 16, 2026 detected Dec 17, 2026, 3:50:31 PM UTC. Previously -33.6% → -38.4%. Now -33.5% → -38.3%. Verify the earlier figures before reuse.
+- **Raydium** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 3:50:31 PM UTC. Previously -33.6% → -38.4%. Now -33.5% → -38.3%. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. Previously -16.4% → -25.1%. Now -15.7% → -25.1%. Verify the earlier figures before reuse.
 - **Sanctum Reserve** · The trend reversed after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
 - **marginfi Lending** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. Previously -6.5% → -8.8%. Now -6.4% → -8.8%. Verify the earlier figures before reuse.
@@ -56,7 +56,7 @@ Fee changes compare two weeks, then exclude the peak day and the same weekday a 
 | [Solana · Rotor to replace Turbine](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · Monitoring | Unspecified | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (20 checked) · [Related source](https://solana.com/upgrades/alpenglow) |
 | [Solana · Post-quantum asset protection](https://solana.com/news/solana-is-going-post-quantum) | Mainnet · Monitoring | 2027-03-31 | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (3 checked) |
 | [AgenC · Deploy revision 9 of the AgenC marketplace protocol on Solana mainnet](https://agenc.ag/docs/roadmap) | Mainnet · [Evidence recorded](https://agenc.ag/docs) · 2026-11-21 | Unspecified | — | [Official source](https://agenc.ag/docs) · Matched the published evidence |
-| [Hylo · Reopen xZEC minting and redemptions after the emergency pause](https://x.com/hylo_so/status/2132185322440315248) | Release · [Evidence recorded](https://x.com/hylo_so/status/2132973385911062693) · 2026-12-15 | Unspecified | — | [Official source](https://t.me/hylo_announcements/175?embed=1) · Matched the published evidence · [Related source](https://t.me/hylo_announcements/174) |
+| [Hylo · Reopen xZEC minting and redemptions after the emergency pause](https://x.com/hylo_so/status/2132185322440315248) | Release · [Evidence recorded](https://x.com/hylo_so/status/2132973385911062693) · 2026-12-15 | Unspecified | — | [Official source](https://x.com/hylo_so/status/2132973385911062693) · Matched the published evidence · [Related source](https://t.me/hylo_announcements/174) |
 | [Orca · Launch permissioned liquidity pools for regulated assets on Solana](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) | Release · [Evidence recorded](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · 2026-05-27 | Unspecified | — | [Official source](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · Matched the published evidence · [Related source](https://blog.orca.so/tag/updates/) |
 | [Raydium · Reduce the Stable AMM swap account list from 18 to 9](https://docs.raydium.io/products/stable/instructions) | Release · [Evidence recorded](https://docs.raydium.io/products/stable/instructions) · 2026-06-22 | Unspecified | — | [Official source](https://docs.raydium.io/products/stable/instructions) · Matched the published evidence |
 | [Meteora DAMM V2 · Merge a circuit breaker into the DAMM V2 codebase](https://github.com/MeteoraAg/damm-v2/pull/245) | PR merged · [Evidence recorded](https://github.com/MeteoraAg/damm-v2/pull/245) · 2026-11-30 | Unspecified | — | [PR #245](https://github.com/MeteoraAg/damm-v2/pull/245) merged 2026-11-30 |

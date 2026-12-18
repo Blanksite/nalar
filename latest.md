@@ -1,50 +1,57 @@
 # Nalar · Latest scan
 
-Checked Dec 18, 2026 at 03:35 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 18, 2026 at 07:38 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
-**Reality Check** · 19/19 current, 5 fragile claims, 6 projects revised in 24h.
+**Reality Check** · 9/19 current, 3 fragile claims, 6 projects revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 1 with changes observed in 24h
 
-Over the last 24 hours, Nalar ran 4 checks across 4 distinct hours. 4 had limited coverage.
+Over the last 24 hours, Nalar ran 5 checks across 5 distinct hours. 5 had limited coverage.
 
 ## Reality Check
 
-Last full UTC day was Dec 16, 2026.
+Last full UTC day was Dec 17, 2026.
 
-- **AgenC** · The trend reversed after adjustment. Check demand from other creators.
-- **Hylo** · The trend reversed after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
+- **AgenC** · The total at least doubled. One creator address accounts for at least 90%. The trend reversed after adjustment. Check demand from other creators.
 - **Orca** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
 - **Raydium** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 3:50:31 PM UTC. Previously -33.6% → -38.4%. Now -33.5% → -38.3%. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. Previously -16.4% → -25.1%. Now -15.7% → -25.1%. Verify the earlier figures before reuse.
-- **Sanctum Reserve** · The trend reversed after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
-- **marginfi Lending** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. Previously -6.5% → -8.8%. Now -6.4% → -8.8%. Verify the earlier figures before reuse.
-- **Streamflow** · Fewer than four other days followed the trend. Recheck on Dec 22, 2026 when the peak leaves the week.
+- **marginfi Lending** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. Previously -6.5% → -8.8%. Now -6.4% → -8.8%. Verify the earlier figures before reuse. Fewer than four other days followed the trend. Recheck on Dec 19, 2026 when the peak leaves the week.
 - **Phantom Wallet** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
 - **DEX Screener** · Earlier revision for Dec 16, 2026 detected Dec 17, 2026, 8:29:30 AM UTC. Previously +9.8% → +9.5%. Now +10.3% → +10%. Verify the earlier figures before reuse.
 - **Ondo Yield Assets** · Fewer than four other days followed the trend. Recheck on Dec 21, 2026 when the peak leaves the week.
+- Hylo — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- Jupiter Perpetual Exchange — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- pump.fun — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- Jito Liquid Staking — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- Sanctum Reserve — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- Drift Staked SOL — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- Save — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- Streamflow — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- deBridge — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
+- Solana Name Service — Late coverage. Fee data is missing for Dec 17, 2026. Showing the last complete window through Dec 16, 2026 UTC.
 
 | Project | Through (UTC) | Original → adjusted | Prior day (same test) | Concentration | Breadth | Finding |
 |---|---|---|---|---|---|---|
-| [AgenC](https://api.agenc.ag/api/settlements?limit=500) | Dec 16, 2026 | +96.3% → -82.4% | +79.3% → -82.4% | Top creator share 91% | Other creators’ tasks 204 → 13 | Fragile claim |
-| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees) | Dec 16, 2026 | +2,754.5% → -72.4% | +2,792.1% → -68.5% | Peak day share 99.3% | Days matching trend 0 of 6 | Fragile claim |
-| [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees) | Dec 16, 2026 | -58% → -55.1% | -56.6% → -62.4% | Peak day share 18.6% | Days matching trend 6 of 6 | Holds up |
-| [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Dec 16, 2026 | -33.5% → -38.3% | -34.4% → -35.3% | Peak day share 17.6% | Days matching trend 6 of 6 | Holds up |
-| [Meteora DAMM V2](https://api.llama.fi/summary/fees/meteora-damm-v2?dataType=dailyFees) | Dec 16, 2026 | -15.7% → -25.1% | -28.8% → -33.8% | Peak day share 18.6% | Days matching trend 5 of 6 | Holds up |
-| [Jupiter Perpetual Exchange](https://api.llama.fi/summary/fees/jupiter-perpetual-exchange?dataType=dailyFees) | Dec 16, 2026 | -76.6% → -79.8% | -76.1% → -79.8% | Peak day share 18% | Days matching trend 5 of 6 | Holds up |
-| [pump.fun](https://api.llama.fi/summary/fees/pump.fun?dataType=dailyFees) | Dec 16, 2026 | +4.8% → +4.6% | +7.1% → +7.4% | Peak day share 15.8% | Days matching trend 3 of 6 | Small change |
-| [Jito Liquid Staking](https://api.llama.fi/summary/fees/jito-liquid-staking?dataType=dailyFees) | Dec 16, 2026 | -21.5% → -24.3% | -19.9% → -22.3% | Peak day share 17.3% | Days matching trend 6 of 6 | Holds up |
-| [Sanctum Reserve](https://api.llama.fi/summary/fees/sanctum-reserve?dataType=dailyFees) | Dec 16, 2026 | +831.3% → -54.8% | +820.5% → -64.7% | Peak day share 96.6% | Days matching trend 4 of 6 | Fragile claim |
-| [Marinade Liquid Staking](https://api.llama.fi/summary/fees/marinade-liquid-staking?dataType=dailyFees) | Dec 16, 2026 | -6.6% → -4.9% | -6.4% → -5.5% | Peak day share 14.7% | Days matching trend 4 of 6 | Small change |
-| [Drift Staked SOL](https://api.llama.fi/summary/fees/drift-staked-sol?dataType=dailyFees) | Dec 16, 2026 | -33.2% → -34.8% | -34.8% → -36.6% | Peak day share 19.4% | Days matching trend 6 of 6 | Holds up |
-| [Save](https://api.llama.fi/summary/fees/save?dataType=dailyFees) | Dec 16, 2026 | -33.1% → -25.2% | -33.5% → -26.3% | Peak day share 51.8% | Days matching trend 6 of 6 | Holds up |
-| [marginfi Lending](https://api.llama.fi/summary/fees/marginfi-lending?dataType=dailyFees) | Dec 16, 2026 | -6.4% → -8.8% | -8.6% → -11.2% | Peak day share 20.2% | Days matching trend 2 of 6 | Small change |
-| [Streamflow](https://api.llama.fi/summary/fees/streamflow?dataType=dailyFees) | Dec 16, 2026 | -18.8% → -19.9% | -11.9% → -11.5% | Peak day share 18.1% | Days matching trend 3 of 6 | Fragile claim |
-| [Phantom Wallet](https://api.llama.fi/summary/fees/phantom-wallet?dataType=dailyFees) | Dec 16, 2026 | -22.8% → -23.3% | -25.6% → -26.6% | Peak day share 17.4% | Days matching trend 5 of 6 | Holds up |
-| [deBridge](https://api.llama.fi/summary/fees/debridge?dataType=dailyFees) | Dec 16, 2026 | -42.4% → -48.4% | -39.4% → -44.3% | Peak day share 36.7% | Days matching trend 5 of 6 | Holds up |
-| [DEX Screener](https://api.llama.fi/summary/fees/dex-screener?dataType=dailyFees) | Dec 16, 2026 | +10.3% → +10% | -5% → -7.7% | Peak day share 16% | Days matching trend 4 of 6 | Holds up |
-| [Ondo Yield Assets](https://api.llama.fi/summary/fees/ondo-yield-assets?dataType=dailyFees) | Dec 16, 2026 | +28% → +16% | +11.7% → -0.8% | Peak day share 22.2% | Days matching trend 2 of 6 | Fragile claim |
-| [Solana Name Service](https://api.llama.fi/summary/fees/solana-name-service?dataType=dailyFees) | Dec 16, 2026 | +1.6% → -29.3% | -16.8% → -46% | Peak day share 38.9% | Days matching trend 3 of 6 | Small change |
+| [AgenC](https://api.agenc.ag/api/settlements?limit=500) | Dec 17, 2026 | +131.9% → -81.5% | +96.3% → -82.4% | Top creator share 92% | Other creators’ tasks 204 → 14 | Fragile claim |
+| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees) | Dec 16, 2026 (late) | +2,754.5% → -72.4% | +2,792.1% → -68.5% | Peak day share 99.3% | Days matching trend 0 of 6 | Fragile claim |
+| [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees) | Dec 17, 2026 | -51.8% → -56.5% | -58% → -55.1% | Peak day share 19.2% | Days matching trend 6 of 6 | Holds up |
+| [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Dec 17, 2026 | -24.8% → -29.2% | -33.5% → -38.3% | Peak day share 18.1% | Days matching trend 6 of 6 | Holds up |
+| [Meteora DAMM V2](https://api.llama.fi/summary/fees/meteora-damm-v2?dataType=dailyFees) | Dec 17, 2026 | +0.3% → -9.8% | -15.7% → -25.1% | Peak day share 19.3% | Days matching trend 1 of 6 | Small change |
+| [Jupiter Perpetual Exchange](https://api.llama.fi/summary/fees/jupiter-perpetual-exchange?dataType=dailyFees) | Dec 16, 2026 (late) | -76.6% → -79.8% | -76.1% → -79.8% | Peak day share 18% | Days matching trend 5 of 6 | Holds up |
+| [pump.fun](https://api.llama.fi/summary/fees/pump.fun?dataType=dailyFees) | Dec 16, 2026 (late) | +4.8% → +4.6% | +7.1% → +7.4% | Peak day share 15.8% | Days matching trend 3 of 6 | Small change |
+| [Jito Liquid Staking](https://api.llama.fi/summary/fees/jito-liquid-staking?dataType=dailyFees) | Dec 16, 2026 (late) | -21.5% → -24.3% | -19.9% → -22.3% | Peak day share 17.3% | Days matching trend 6 of 6 | Holds up |
+| [Sanctum Reserve](https://api.llama.fi/summary/fees/sanctum-reserve?dataType=dailyFees) | Dec 16, 2026 (late) | +831.3% → -54.8% | +820.5% → -64.7% | Peak day share 96.6% | Days matching trend 4 of 6 | Fragile claim |
+| [Marinade Liquid Staking](https://api.llama.fi/summary/fees/marinade-liquid-staking?dataType=dailyFees) | Dec 17, 2026 | -4.7% → -4.7% | -6.6% → -4.9% | Peak day share 14.7% | Days matching trend 4 of 6 | Small change |
+| [Drift Staked SOL](https://api.llama.fi/summary/fees/drift-staked-sol?dataType=dailyFees) | Dec 16, 2026 (late) | -33.2% → -34.8% | -34.8% → -36.6% | Peak day share 19.4% | Days matching trend 6 of 6 | Holds up |
+| [Save](https://api.llama.fi/summary/fees/save?dataType=dailyFees) | Dec 16, 2026 (late) | -33.1% → -25.2% | -33.5% → -26.3% | Peak day share 51.8% | Days matching trend 6 of 6 | Holds up |
+| [marginfi Lending](https://api.llama.fi/summary/fees/marginfi-lending?dataType=dailyFees) | Dec 17, 2026 | -14.4% → -19.4% | -6.4% → -8.8% | Peak day share 15.9% | Days matching trend 3 of 6 | Fragile claim |
+| [Streamflow](https://api.llama.fi/summary/fees/streamflow?dataType=dailyFees) | Dec 16, 2026 (late) | -18.8% → -19.9% | -11.9% → -11.5% | Peak day share 18.1% | Days matching trend 3 of 6 | Fragile claim |
+| [Phantom Wallet](https://api.llama.fi/summary/fees/phantom-wallet?dataType=dailyFees) | Dec 17, 2026 | -13.4% → -11.7% | -22.8% → -23.3% | Peak day share 17.6% | Days matching trend 5 of 6 | Holds up |
+| [deBridge](https://api.llama.fi/summary/fees/debridge?dataType=dailyFees) | Dec 16, 2026 (late) | -42.4% → -48.4% | -39.4% → -44.3% | Peak day share 36.7% | Days matching trend 5 of 6 | Holds up |
+| [DEX Screener](https://api.llama.fi/summary/fees/dex-screener?dataType=dailyFees) | Dec 17, 2026 | +11.4% → +11.4% | +10.3% → +10% | Peak day share 15.9% | Days matching trend 5 of 6 | Holds up |
+| [Ondo Yield Assets](https://api.llama.fi/summary/fees/ondo-yield-assets?dataType=dailyFees) | Dec 17, 2026 | +28.1% → +16.1% | +28% → +16% | Peak day share 22.3% | Days matching trend 2 of 6 | Fragile claim |
+| [Solana Name Service](https://api.llama.fi/summary/fees/solana-name-service?dataType=dailyFees) | Dec 16, 2026 (late) | +1.6% → -29.3% | -16.8% → -46% | Peak day share 38.9% | Days matching trend 3 of 6 | Small change |
 
 Fee changes compare two weeks, then exclude the peak day and the same weekday a week earlier. AgenC compares two 30-day SOL settlement totals, then excludes the latest top creator from both. The prior day uses windows ending one day earlier. N/A indicates a zero baseline.
 

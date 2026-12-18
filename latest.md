@@ -1,10 +1,10 @@
 # Nalar · Latest scan
 
-Checked Dec 18, 2026 at 13:39 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 18, 2026 at 20:55 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 6 fragile claims, 6 projects revised in 24h.
 
-**Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 1 with changes observed in 24h
+**Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h
 
 Over the last 24 hours, Nalar ran 5 checks across 5 distinct hours. 5 had limited coverage.
 
@@ -14,13 +14,13 @@ Last full UTC day was Dec 17, 2026.
 
 - **AgenC** · The total at least doubled. One creator address accounts for at least 90%. The trend reversed after adjustment. Check demand from other creators.
 - **Hylo** · The trend reversed after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
-- **Orca** · Data revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously -51.8% → -56.5%. Now -51.7% → -56.4%. Verify the earlier figures before reuse.
-- **Raydium** · Data revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously -24.8% → -29.2%. Now -20.3% → -25.7%. Verify the earlier figures before reuse.
-- **Meteora DAMM V2** · Data revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously +0.3% → -9.8%. Now +0.4% → -9.7%. Verify the earlier figures before reuse.
+- **Orca** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously -51.8% → -56.5%. Now -51.7% → -56.4%. Verify the earlier figures before reuse.
+- **Raydium** · Data revision for Dec 17, 2026 detected Dec 18, 2026, 1:55:56 PM UTC. Previously -20.3% → -25.7%. Now -20.2% → -25.7%. Verify the earlier figures before reuse.
+- **Meteora DAMM V2** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously +0.3% → -9.8%. Now +0.4% → -9.7%. Verify the earlier figures before reuse.
 - **Sanctum Reserve** · Review the change since Dec 16, 2026 before quoting the earlier trend. The change fell below 10% after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
-- **marginfi Lending** · Data revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously -14.4% → -19.4%. Now -14.5% → -19.5%. Verify the earlier figures before reuse. Fewer than four other days followed the trend. Recheck on Dec 19, 2026 when the peak leaves the week.
-- **Phantom Wallet** · Data revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously -13.4% → -11.7%. Now -13.4% → -11.6%. Verify the earlier figures before reuse.
-- **DEX Screener** · Data revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously +11.4% → +11.4%. Now +10.4% → +10.2%. Verify the earlier figures before reuse.
+- **marginfi Lending** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously -14.4% → -19.4%. Now -14.5% → -19.5%. Verify the earlier figures before reuse. Fewer than four other days followed the trend. Recheck on Dec 19, 2026 when the peak leaves the week.
+- **Phantom Wallet** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously -13.4% → -11.7%. Now -13.4% → -11.6%. Verify the earlier figures before reuse.
+- **DEX Screener** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously +11.4% → +11.4%. Now +10.4% → +10.2%. Verify the earlier figures before reuse.
 - **Ondo Yield Assets** · Fewer than four other days followed the trend. Recheck on Dec 21, 2026 when the peak leaves the week.
 - **Solana Name Service** · Review the change since Dec 16, 2026 before quoting the earlier trend. The trend reversed after adjustment. Recheck on Dec 20, 2026 when the peak leaves the week.
 
@@ -29,7 +29,7 @@ Last full UTC day was Dec 17, 2026.
 | [AgenC](https://api.agenc.ag/api/settlements?limit=500) | Dec 17, 2026 | +131.9% → -81.5% | +96.3% → -82.4% | Top creator share 92% | Other creators’ tasks 204 → 14 | Fragile claim |
 | [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees) | Dec 17, 2026 | +3,362.4% → -68.6% | +2,754.5% → -72.4% | Peak day share 99.4% | Days matching trend 0 of 6 | Fragile claim |
 | [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees) | Dec 17, 2026 | -51.7% → -56.4% | -58% → -55.1% | Peak day share 19.1% | Days matching trend 6 of 6 | Holds up |
-| [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Dec 17, 2026 | -20.3% → -25.7% | -33.5% → -38.3% | Peak day share 18.3% | Days matching trend 5 of 6 | Holds up |
+| [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Dec 17, 2026 | -20.2% → -25.7% | -33.5% → -38.3% | Peak day share 18.3% | Days matching trend 5 of 6 | Holds up |
 | [Meteora DAMM V2](https://api.llama.fi/summary/fees/meteora-damm-v2?dataType=dailyFees) | Dec 17, 2026 | +0.4% → -9.7% | -15.7% → -25.1% | Peak day share 19.3% | Days matching trend 1 of 6 | Small change |
 | [Jupiter Perpetual Exchange](https://api.llama.fi/summary/fees/jupiter-perpetual-exchange?dataType=dailyFees) | Dec 17, 2026 | -66.2% → -71.2% | -76.6% → -79.8% | Peak day share 19.1% | Days matching trend 5 of 6 | Holds up |
 | [pump.fun](https://api.llama.fi/summary/fees/pump.fun?dataType=dailyFees) | Dec 17, 2026 | +2.6% → +0.2% | +4.8% → +4.6% | Peak day share 15% | Days matching trend 2 of 6 | Small change |
@@ -71,7 +71,7 @@ Fee changes compare two weeks, then exclude the peak day and the same weekday a 
 | [Streamflow · Release time-based NFT locks on Solana](https://streamflow.finance/blog/nft-locks) | Release · [Evidence recorded](https://streamflow.finance/blog/nft-locks) · 2026-07-20 | Unspecified | — | [Official source](https://streamflow.finance/blog/nft-locks) · Matched the published evidence · [Related source](https://docs.streamflow.finance/en/articles/15971011-nfts-lock) |
 | [Phantom Wallet · Let users add Solana post-quantum backup keys inside Phantom](https://phantom.com/learn/blog/phantoms-plan-for-post-quantum-security) | Release · Monitoring | Unspecified | — | [Official source](https://phantom.com/learn/blog) · Monitoring for confirmation |
 | [deBridge · Release deBridge MCP for cross-chain route discovery on Solana](https://debridge.com/learn/blog/introducing-debridge-mcp-universal-api-for-ai-agents/) | Release · [Evidence recorded](https://github.com/debridge-finance/debridge-mcp/releases/tag/v0.1.0) · 2026-02-23 | Unspecified | — | [v0.1.0](https://github.com/debridge-finance/debridge-mcp/releases/tag/v0.1.0) published 2026-02-23 · [Related source](https://debridge.com/learn/guides/how-ai-agents-trade-crypto-in-2026/) |
-| [DEX Screener · Publish DEX Screener 2.10.2 for iOS](https://apps.apple.com/us/app/dex-screener/id1631840457) | Release · [Evidence recorded](https://apps.apple.com/us/app/dex-screener/id1631840457) · 2026-12-03 | Unspecified | Sources | [Official source](https://apps.apple.com/us/app/dex-screener/id1631840457) · Matched the published evidence |
+| [DEX Screener · Publish DEX Screener 2.10.2 for iOS](https://apps.apple.com/us/app/dex-screener/id1631840457) | Release · [Evidence recorded](https://apps.apple.com/us/app/dex-screener/id1631840457) · 2026-12-03 | Unspecified | — | [Official source](https://apps.apple.com/us/app/dex-screener/id1631840457) · Matched the published evidence |
 | [Ondo Yield Assets · Add support for buying USDY on Solana through Alchemy Pay](https://ondo.finance/blog/alchemy-pay-adds-support-for-usdy) | Release · [Evidence recorded](https://ondo.finance/blog/alchemy-pay-adds-support-for-usdy) · 2025-07-22 | Unspecified | — | [Official source](https://ondo.finance/blog/alchemy-pay-adds-support-for-usdy) · Matched the published evidence · [Related source](https://ondo.finance/blog/ondo-monthly-spotlight-july-2025) |
 | [Solana Name Service · Begin activating .sol domains on Solana Record Service](https://www.sns.id/blog/migration-faq) | Mainnet · Monitoring | Unspecified | — | [Official source](https://www.sns.id/blog/migration-faq) · Monitoring for confirmation · [Related source](https://migration.sns.id/) |
 

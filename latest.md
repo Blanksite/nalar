@@ -1,8 +1,8 @@
 # Nalar · Latest scan
 
-Checked Dec 19, 2026 at 01:57 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 19, 2026 at 05:50 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
-**Reality Check** · 19/19 current, 6 fragile claims, 6 projects revised in 24h.
+**Reality Check** · 19/19 current, 5 fragile claims, 7 projects revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 1 with changes observed in 24h · 1 with incomplete checks · 1 additional auto-detected
 
@@ -13,7 +13,7 @@ Over the last 24 hours, Nalar ran 5 checks across 5 distinct hours. 5 had limite
 Last full UTC day was Dec 17, 2026.
 
 - **AgenC** · The total at least doubled. One creator address accounts for at least 90%. The trend reversed after adjustment. Check demand from other creators.
-- **Hylo** · The trend reversed after adjustment. Recheck on Dec 18, 2026 when the peak leaves the week.
+- **Hylo** · Data revision for Dec 17, 2026 detected Dec 18, 2026, 10:50:49 PM UTC. Previously +3,362.4% → -68.6%. Now -75.8% → -81.7%. Verify the earlier figures before reuse.
 - **Orca** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously -51.8% → -56.5%. Now -51.7% → -56.4%. Verify the earlier figures before reuse.
 - **Raydium** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 1:55:56 PM UTC. Previously -20.3% → -25.7%. Now -20.2% → -25.7%. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 6:39:09 AM UTC. Previously +0.3% → -9.8%. Now +0.4% → -9.7%. Verify the earlier figures before reuse.
@@ -27,7 +27,7 @@ Last full UTC day was Dec 17, 2026.
 | Project | Through (UTC) | Original → adjusted | Prior day (same test) | Concentration | Breadth | Finding |
 |---|---|---|---|---|---|---|
 | [AgenC](https://api.agenc.ag/api/settlements?limit=500) | Dec 17, 2026 | +131.9% → -81.5% | +96.3% → -82.4% | Top creator share 92% | Other creators’ tasks 204 → 14 | Fragile claim |
-| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees) | Dec 17, 2026 | +3,362.4% → -68.6% | +2,754.5% → -72.4% | Peak day share 99.4% | Days matching trend 0 of 6 | Fragile claim |
+| [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees) | Dec 17, 2026 | -75.8% → -81.7% | -77.3% → -78.8% | Peak day share 32.7% | Days matching trend 6 of 6 | Holds up |
 | [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees) | Dec 17, 2026 | -51.7% → -56.4% | -58% → -55.1% | Peak day share 19.1% | Days matching trend 6 of 6 | Holds up |
 | [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Dec 17, 2026 | -20.2% → -25.7% | -33.5% → -38.3% | Peak day share 18.3% | Days matching trend 5 of 6 | Holds up |
 | [Meteora DAMM V2](https://api.llama.fi/summary/fees/meteora-damm-v2?dataType=dailyFees) | Dec 17, 2026 | +0.4% → -9.7% | -15.7% → -25.1% | Peak day share 19.3% | Days matching trend 1 of 6 | Small change |
@@ -56,7 +56,7 @@ Fee changes compare two weeks, then exclude the peak day and the same weekday a 
 | [Solana · Rotor to replace Turbine](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · Monitoring | Unspecified | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (20 checked) · [Related source](https://solana.com/upgrades/alpenglow) |
 | [Solana · Post-quantum asset protection](https://solana.com/news/solana-is-going-post-quantum) | Mainnet · Monitoring | 2027-03-31 | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (3 checked) |
 | [AgenC · Deploy revision 9 of the AgenC marketplace protocol on Solana mainnet](https://agenc.ag/docs/roadmap) | Mainnet · [Evidence recorded](https://agenc.ag/docs) · 2026-11-21 | Unspecified | Sources | [Official source](https://agenc.ag/docs) · Source no longer matches |
-| [Hylo · Reopen xZEC minting and redemptions after the emergency pause](https://x.com/hylo_so/status/2132185322440315248) | Release · [Evidence recorded](https://x.com/hylo_so/status/2132973385911062693) · 2026-12-15 | Unspecified | — | [Official source](https://x.com/hylo_so/status/2132973385911062693) · Matched the published evidence · [Related source](https://t.me/hylo_announcements/174) |
+| [Hylo · Reopen xZEC minting and redemptions after the emergency pause](https://x.com/hylo_so/status/2132185322440315248) | Release · [Evidence recorded](https://x.com/hylo_so/status/2132973385911062693) · 2026-12-15 | Unspecified | — | [Official source](https://t.me/hylo_announcements/175?embed=1) · Matched the published evidence · [Related source](https://t.me/hylo_announcements/174) |
 | [Orca · Launch permissioned liquidity pools for regulated assets on Solana](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) | Release · [Evidence recorded](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · 2026-05-27 | Unspecified | — | [Official source](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · Matched the published evidence · [Related source](https://blog.orca.so/tag/updates/) |
 | [Raydium · Reduce the Stable AMM swap account list from 18 to 9](https://docs.raydium.io/products/stable/instructions) | Release · [Evidence recorded](https://docs.raydium.io/products/stable/instructions) · 2026-06-22 | Unspecified | — | [Official source](https://docs.raydium.io/products/stable/instructions) · Matched the published evidence |
 | [Meteora DAMM V2 · Merge a circuit breaker into the DAMM V2 codebase](https://github.com/MeteoraAg/damm-v2/pull/245) | PR merged · [Evidence recorded](https://github.com/MeteoraAg/damm-v2/pull/245) · 2026-11-30 | Unspecified | — | [PR #245](https://github.com/MeteoraAg/damm-v2/pull/245) merged 2026-11-30 |
@@ -92,7 +92,7 @@ Last successful check for 20 unavailable X profiles was at or after 2026-12-16 1
 
 These announcements are leads. Detection does not establish delivery.
 
-- X profiles unavailable for all accounts (HTTP 403). Nalar will retry.
+- X profiles unavailable for all accounts (no verifiable public posts). Nalar will retry.
 
 ---
 

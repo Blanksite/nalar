@@ -1,10 +1,10 @@
 # Nalar · Latest scan
 
-Checked Dec 20, 2026 at 01:32 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 20, 2026 at 05:12 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 2 fragile claims, 2 projects revised in 24h.
 
-**Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 1 with changes observed in 24h · 1 with incomplete checks · 1 additional auto-detected
+**Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h · 1 with incomplete checks · 1 additional auto-detected
 
 Over the last 24 hours, Nalar ran 6 checks across 6 distinct hours. 6 had limited coverage.
 
@@ -49,7 +49,7 @@ Fee changes compare two weeks, then exclude the peak day and the same weekday a 
 | [Solana · Votor activation on mainnet](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · [Evidence recorded](https://solana.com/upgrades/alpenglow) · 2026-10-21 | Unspecified | — | [PR #15657](https://github.com/anza-xyz/agave/pull/15657) merged 2026-10-08 · [v4.3.2](https://github.com/anza-xyz/agave/releases/tag/v4.3.2) published 2026-10-15 |
 | [Solana · Rotor to replace Turbine](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md) | Mainnet · Monitoring | Unspecified | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (20 checked) · [Related source](https://solana.com/upgrades/alpenglow) |
 | [Solana · Post-quantum asset protection](https://solana.com/news/solana-is-going-post-quantum) | Mainnet · Monitoring | 2027-03-31 | — | [Agave releases](https://github.com/anza-xyz/agave/releases) · No matches (3 checked) |
-| [AgenC · Deploy revision 9 of the AgenC marketplace protocol on Solana mainnet](https://agenc.ag/docs/roadmap) | Mainnet · [Evidence recorded](https://agenc.ag/docs) · 2026-11-21 | Unspecified | Sources | [Official source](https://agenc.ag/docs) · Source no longer matches |
+| [AgenC · Deploy revision 9 of the AgenC marketplace protocol on Solana mainnet](https://agenc.ag/docs/roadmap) | Mainnet · [Evidence recorded](https://agenc.ag/docs) · 2026-11-21 | Unspecified | — | [Official source](https://agenc.ag/docs) · Source no longer matches |
 | [Hylo · Reopen xZEC minting and redemptions after the emergency pause](https://x.com/hylo_so/status/2132185322440315248) | Release · [Evidence recorded](https://x.com/hylo_so/status/2132973385911062693) · 2026-12-15 | Unspecified | — | [Official source](https://t.me/hylo_announcements/175?embed=1) · Matched the published evidence · [Related source](https://t.me/hylo_announcements/174) |
 | [Orca · Launch permissioned liquidity pools for regulated assets on Solana](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) | Release · [Evidence recorded](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · 2026-05-27 | Unspecified | — | [Official source](https://blog.orca.so/orca-expands-real-world-asset-infrastructure-on-solana-streamex-inaugural-issuer/) · Matched the published evidence · [Related source](https://blog.orca.so/tag/updates/) |
 | [Raydium · Reduce the Stable AMM swap account list from 18 to 9](https://docs.raydium.io/products/stable/instructions) | Release · [Evidence recorded](https://docs.raydium.io/products/stable/instructions) · 2026-06-22 | Unspecified | — | [Official source](https://docs.raydium.io/products/stable/instructions) · Matched the published evidence |
@@ -78,11 +78,11 @@ The first scan sets a baseline. Changes use the time first observed. Cached find
 
 ### Automatically detected promises
 
-19/19 announcement sources checked · 0/20 public X profiles checked · 1 new in the last 24 hours · 1 detected in total.
+19/19 announcement sources checked · 0/20 public X profiles checked · 0 new in the last 24 hours · 1 detected in total.
 
 Last successful check for 20 unavailable X profiles was at or after 2026-12-16 11:21 UTC.
 
-- **New** · AgenC · [Building: Store packages that finish a hire: a release of create - agenc - store and store-core whose checkout lets the buyer's wallet pay for the approval](https://agenc.ag/docs/roadmap#building-the-embeddable-arc) · First seen 2026-12-18
+- AgenC · [Building: Store packages that finish a hire: a release of create - agenc - store and store-core whose checkout lets the buyer's wallet pay for the approval](https://agenc.ag/docs/roadmap#building-the-embeddable-arc) · First seen 2026-12-18
 
 These announcements are leads. Detection does not establish delivery.
 

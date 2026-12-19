@@ -1,12 +1,12 @@
 # Nalar · Latest scan
 
-Checked Dec 19, 2026 at 21:14 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 20, 2026 at 01:32 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 2 fragile claims, 2 projects revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 1 with changes observed in 24h · 1 with incomplete checks · 1 additional auto-detected
 
-Over the last 24 hours, Nalar ran 5 checks across 5 distinct hours. 5 had limited coverage.
+Over the last 24 hours, Nalar ran 6 checks across 6 distinct hours. 6 had limited coverage.
 
 ## Reality Check
 
@@ -14,7 +14,7 @@ Last full UTC day was Dec 18, 2026.
 
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
 - **Hylo** · Earlier revision for Dec 17, 2026 detected Dec 18, 2026, 10:50:49 PM UTC. Previously +3,362.4% → -68.6%. Now -75.8% → -81.7%. Verify the earlier figures before reuse.
-- **Raydium** · Data revision for Dec 18, 2026 detected Dec 19, 2026, 2:14:33 PM UTC. Previously -17.1% → -22.4%. Now -17% → -22.3%. Verify the earlier figures before reuse.
+- **Raydium** · Earlier revision for Dec 18, 2026 detected Dec 19, 2026, 2:14:33 PM UTC. Previously -17.1% → -22.4%. Now -17% → -22.3%. Verify the earlier figures before reuse.
 - **Sanctum Reserve** · Fewer than four other days followed the trend. Recheck on Dec 19, 2026 when the peak leaves the week.
 - **Solana Name Service** · Review the change since Dec 17, 2026 before quoting the earlier trend. Weekly fees still rose after adjustment.
 

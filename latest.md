@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 20, 2026 at 20:22 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 21, 2026 at 01:26 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 2 fragile claims, 4 projects revised in 24h.
 
@@ -13,11 +13,11 @@ Over the last 24 hours, Nalar ran 6 checks across 6 distinct hours. 6 had limite
 Last full UTC day was Dec 19, 2026.
 
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
-- **Raydium** · Data revision for Dec 19, 2026 detected Dec 20, 2026, 1:22:41 PM UTC. Previously -10.3% → -15%. Now -10.2% → -14.9%. Verify the earlier figures before reuse.
+- **Raydium** · Earlier revision for Dec 19, 2026 detected Dec 20, 2026, 1:22:41 PM UTC. Previously -10.3% → -15%. Now -10.2% → -14.9%. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · Earlier revision for Dec 19, 2026 detected Dec 20, 2026, 6:24:15 AM UTC. Previously +6.8% → -3.2%. Now +7.4% → -2.5%. Verify the earlier figures before reuse.
 - **Sanctum Reserve** · Review the change since Dec 18, 2026 before quoting the earlier trend. The trend reversed after adjustment. Recheck on Dec 25, 2026 when the peak leaves the week.
 - **Phantom Wallet** · Earlier revision for Dec 19, 2026 detected Dec 20, 2026, 6:24:15 AM UTC. Previously -0.4% → -7.6%. Now -0.5% → -7.6%. Verify the earlier figures before reuse.
-- **DEX Screener** · Data revision for Dec 19, 2026 detected Dec 20, 2026, 1:22:41 PM UTC. Previously +9.7% → +9.3%. Now +9.8% → +9.4%. Verify the earlier figures before reuse.
+- **DEX Screener** · Earlier revision for Dec 19, 2026 detected Dec 20, 2026, 1:22:41 PM UTC. Previously +9.7% → +9.3%. Now +9.8% → +9.4%. Verify the earlier figures before reuse.
 
 | Project | Through (UTC) | Original → adjusted | Prior day (same test) | Concentration | Breadth | Finding |
 |---|---|---|---|---|---|---|
@@ -87,7 +87,7 @@ Last successful check for 20 unavailable X profiles was at or after 2026-12-16 1
 
 These announcements are leads. Detection does not establish delivery.
 
-- X profiles unavailable for all accounts (HTTP 403). Nalar will retry.
+- X profiles unavailable for all accounts (no verifiable public posts). Nalar will retry.
 
 ---
 

@@ -1,12 +1,12 @@
 # Nalar · Latest scan
 
-Checked Dec 21, 2026 at 15:58 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 22, 2026 at 02:00 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
-**Reality Check** · 19/19 current, 6 fragile claims, 2 projects revised in 24h.
+**Reality Check** · 19/19 current, 6 fragile claims, 1 project revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h · 1 with incomplete checks · 1 additional auto-detected
 
-Over the last 24 hours, Nalar ran 5 checks across 5 distinct hours. 5 had limited coverage.
+Over the last 24 hours, Nalar ran 4 checks across 4 distinct hours. 4 had limited coverage.
 
 ## Reality Check
 
@@ -14,12 +14,11 @@ Last full UTC day was Dec 20, 2026.
 
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
 - **Hylo** · Fewer than four other days followed the trend. Recheck on Dec 23, 2026 when the peak leaves the week.
-- **Raydium** · Earlier revision for Dec 19, 2026 detected Dec 20, 2026, 1:22:41 PM UTC. Previously -10.3% → -15%. Now -10.2% → -14.9%. Verify the earlier figures before reuse.
+- **Raydium** · Data revision for Dec 20, 2026 detected Dec 21, 2026, 7:00:33 PM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · The change fell below 10% after adjustment. Recheck on Dec 23, 2026 when the peak leaves the week.
 - **Sanctum Reserve** · Review the change since Dec 19, 2026 before quoting the earlier trend. Fewer than four other days followed the trend. Recheck on Dec 25, 2026 when the peak leaves the week.
 - **Streamflow** · The change fell below 10% after adjustment. Recheck on Dec 26, 2026 when the peak leaves the week.
 - **deBridge** · Fewer than four other days followed the trend. Recheck on Dec 24, 2026 when the peak leaves the week.
-- **DEX Screener** · Earlier revision for Dec 19, 2026 detected Dec 20, 2026, 1:22:41 PM UTC. Previously +9.7% → +9.3%. Now +9.8% → +9.4%. Verify the earlier figures before reuse.
 
 | Project | Through (UTC) | Original → adjusted | Prior day (same test) | Concentration | Breadth | Finding |
 |---|---|---|---|---|---|---|

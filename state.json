@@ -1,12 +1,8 @@
 {
   "version": 1,
-  "scannedAt": "2026-12-21T02:09:50.458Z",
+  "scannedAt": "2026-12-21T08:58:54.847Z",
   "lastBrief": "2026-12-21",
   "scans": [
-    {
-      "at": "2026-12-20T06:24:15.234Z",
-      "partial": true
-    },
     {
       "at": "2026-12-20T13:22:41.398Z",
       "partial": true
@@ -21,6 +17,10 @@
     },
     {
       "at": "2026-12-21T02:09:50.458Z",
+      "partial": true
+    },
+    {
+      "at": "2026-12-21T08:58:54.847Z",
       "partial": true
     }
   ],
@@ -225,18 +225,6 @@
         "adjusted": -2.5315072377301204,
         "share": 19.09693109551898,
         "peakDate": "2026-12-16"
-      },
-      "revision": {
-        "detectedAt": "2026-12-20T06:24:15.234Z",
-        "end": "2026-12-19",
-        "before": {
-          "raw": 6.803340606583827,
-          "adjusted": -3.1573693117880044
-        },
-        "after": {
-          "raw": 7.361073458075282,
-          "adjusted": -2.5315072377301204
-        }
       }
     },
     "jupiter-perpetual-exchange": {
@@ -350,37 +338,37 @@
     "sanctum-reserve": {
       "id": "sanctum-reserve",
       "methodology": "v1",
-      "end": "2026-12-19",
-      "before": 100638.13,
-      "after": 3172.4,
-      "adjustedBefore": 1728.1300000000047,
-      "adjustedAfter": 2038.4,
-      "latest": 5.4,
-      "nextNeeded": 98612.73000000001,
-      "carried": 2574.4,
-      "nextBase": 101187.13,
-      "raw": -96.8477156719824,
-      "adjusted": 17.9540891020927,
-      "share": 35.745807590467784,
+      "end": "2026-12-20",
+      "before": 101187.13,
+      "after": 2577.98,
+      "adjustedBefore": 2277.1300000000047,
+      "adjustedAfter": 1443.98,
+      "latest": 3.58,
+      "nextNeeded": 98666.02,
+      "carried": 2545.98,
+      "nextBase": 101212,
+      "raw": -97.45226492736774,
+      "adjusted": -36.58772226442948,
+      "share": 43.98792853319266,
       "peakDate": "2026-12-18",
       "verdict": "fragile",
-      "breadth": "1 of 6",
+      "breadth": "2 of 6",
       "baseline": {
         "id": "sanctum-reserve",
         "methodology": "v1",
-        "end": "2026-12-18",
-        "before": 102221.13,
-        "after": 4649,
-        "adjustedBefore": 99156.13,
-        "adjustedAfter": 3167,
-        "latest": 1134,
-        "nextNeeded": 97471.13,
-        "carried": 3167,
-        "nextBase": 100638.13,
-        "raw": -95.45201662317761,
-        "adjusted": -96.80604719042584,
-        "share": 31.87782318778232,
-        "peakDate": "2026-12-12"
+        "end": "2026-12-19",
+        "before": 100638.13,
+        "after": 3172.4,
+        "adjustedBefore": 1728.1300000000047,
+        "adjustedAfter": 2038.4,
+        "latest": 5.4,
+        "nextNeeded": 98612.73000000001,
+        "carried": 2574.4,
+        "nextBase": 101187.13,
+        "raw": -96.8477156719824,
+        "adjusted": 17.9540891020927,
+        "share": 35.745807590467784,
+        "peakDate": "2026-12-18"
       }
     },
     "marinade-liquid-staking": {
@@ -422,72 +410,72 @@
     "drift-staked-sol": {
       "id": "drift-staked-sol",
       "methodology": "v1",
-      "end": "2026-12-19",
-      "before": 115965,
-      "after": 106600,
-      "adjustedBefore": 94690,
-      "adjustedAfter": 90270,
-      "latest": 15368,
-      "nextNeeded": 20750,
-      "carried": 90270,
-      "nextBase": 111020,
-      "raw": -8.075712499461044,
-      "adjusted": -4.667863554757631,
-      "share": 15.318949343339588,
-      "peakDate": "2026-12-13",
+      "end": "2026-12-20",
+      "before": 111020,
+      "after": 105072,
+      "adjustedBefore": 91540,
+      "adjustedAfter": 89160,
+      "latest": 14802,
+      "nextNeeded": 18292,
+      "carried": 89160,
+      "nextBase": 107452,
+      "raw": -5.357593226445686,
+      "adjusted": -2.5999563032554076,
+      "share": 15.143901324805848,
+      "peakDate": "2026-12-14",
       "verdict": "flat",
       "breadth": "5 of 6",
       "baseline": {
         "id": "drift-staked-sol",
         "methodology": "v1",
-        "end": "2026-12-18",
-        "before": 136405,
-        "after": 91330,
-        "adjustedBefore": 115130,
-        "adjustedAfter": 75000,
-        "latest": 14989,
-        "nextNeeded": 24733,
-        "carried": 91232,
-        "nextBase": 115965,
-        "raw": -33.044976357171656,
-        "adjusted": -34.85624945713541,
-        "share": 17.880214606372498,
+        "end": "2026-12-19",
+        "before": 115965,
+        "after": 106600,
+        "adjustedBefore": 94690,
+        "adjustedAfter": 90270,
+        "latest": 15368,
+        "nextNeeded": 20750,
+        "carried": 90270,
+        "nextBase": 111020,
+        "raw": -8.075712499461044,
+        "adjusted": -4.667863554757631,
+        "share": 15.318949343339588,
         "peakDate": "2026-12-13"
       }
     },
     "save": {
       "id": "save",
       "methodology": "v1",
-      "end": "2026-12-19",
-      "before": 46330,
-      "after": 25288,
-      "adjustedBefore": 42439,
-      "adjustedAfter": 21518,
-      "latest": 3384,
-      "nextNeeded": 24210,
-      "carried": 21756,
-      "nextBase": 45966,
-      "raw": -45.41765594647097,
-      "adjusted": -49.296637526803174,
-      "share": 14.908256880733944,
+      "end": "2026-12-20",
+      "before": 45966,
+      "after": 25341,
+      "adjustedBefore": 42075,
+      "adjustedAfter": 21571,
+      "latest": 3585,
+      "nextNeeded": 23962,
+      "carried": 21672,
+      "nextBase": 45634,
+      "raw": -44.870121394073884,
+      "adjusted": -48.73202614379085,
+      "share": 14.877076674164396,
       "peakDate": "2026-12-16",
       "verdict": "holds",
-      "breadth": "6 of 6",
+      "breadth": "5 of 6",
       "baseline": {
         "id": "save",
         "methodology": "v1",
-        "end": "2026-12-18",
-        "before": 48156,
-        "after": 25398,
-        "adjustedBefore": 44265,
-        "adjustedAfter": 21628,
-        "latest": 3706,
-        "nextNeeded": 24426,
-        "carried": 21904,
-        "nextBase": 46330,
-        "raw": -47.25890854722153,
-        "adjusted": -51.13972664633457,
-        "share": 14.843688479407827,
+        "end": "2026-12-19",
+        "before": 46330,
+        "after": 25288,
+        "adjustedBefore": 42439,
+        "adjustedAfter": 21518,
+        "latest": 3384,
+        "nextNeeded": 24210,
+        "carried": 21756,
+        "nextBase": 45966,
+        "raw": -45.41765594647097,
+        "adjusted": -49.296637526803174,
+        "share": 14.908256880733944,
         "peakDate": "2026-12-16"
       }
     },
@@ -597,18 +585,6 @@
         "adjusted": -7.592482490068995,
         "share": 18.575571563244363,
         "peakDate": "2026-12-19"
-      },
-      "revision": {
-        "detectedAt": "2026-12-20T06:24:15.234Z",
-        "end": "2026-12-19",
-        "before": {
-          "raw": -0.37928974843406904,
-          "adjusted": -7.592482490068995
-        },
-        "after": {
-          "raw": -0.4786957474571974,
-          "adjusted": -7.592482490068995
-        }
       }
     },
     "debridge": {
@@ -734,36 +710,36 @@
     "solana-name-service": {
       "id": "solana-name-service",
       "methodology": "v1",
-      "end": "2026-12-19",
-      "before": 559,
-      "after": 1141,
-      "adjustedBefore": 460,
-      "adjustedAfter": 821,
-      "latest": 98,
+      "end": "2026-12-20",
+      "before": 780,
+      "after": 1050,
+      "adjustedBefore": 720,
+      "adjustedAfter": 806,
+      "latest": 229,
       "nextNeeded": 0,
-      "carried": 821,
-      "nextBase": 780,
-      "raw": 104.11449016100178,
-      "adjusted": 78.47826086956522,
-      "share": 28.045574057843996,
-      "peakDate": "2026-12-13",
+      "carried": 930,
+      "nextBase": 900,
+      "raw": 34.61538461538461,
+      "adjusted": 11.944444444444445,
+      "share": 23.238095238095237,
+      "peakDate": "2026-12-18",
       "verdict": "holds",
-      "breadth": "5 of 6",
+      "breadth": "4 of 6",
       "baseline": {
         "id": "solana-name-service",
         "methodology": "v1",
-        "end": "2026-12-18",
-        "before": 541,
-        "after": 1083,
-        "adjustedBefore": 442,
-        "adjustedAfter": 763,
-        "latest": 244,
+        "end": "2026-12-19",
+        "before": 559,
+        "after": 1141,
+        "adjustedBefore": 460,
+        "adjustedAfter": 821,
+        "latest": 98,
         "nextNeeded": 0,
-        "carried": 1043,
-        "nextBase": 559,
-        "raw": 100.18484288354898,
-        "adjusted": 72.62443438914028,
-        "share": 29.547553093259467,
+        "carried": 821,
+        "nextBase": 780,
+        "raw": 104.11449016100178,
+        "adjusted": 78.47826086956522,
+        "share": 28.045574057843996,
         "peakDate": "2026-12-13"
       }
     }
@@ -1069,7 +1045,7 @@
       "agenc": {
         "key": "dab613a6330cbcb5db73",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "1a57b5da8173d8ca0a49",
           "e6be4f59cfbb876e0b39",
@@ -1086,7 +1062,7 @@
       "hylo": {
         "key": "e784627dcdfd230d8614",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "818da24009a29bf0ac04",
           "6bb83ea4eb2afebf0394",
@@ -1116,7 +1092,7 @@
       "orca": {
         "key": "ba0ee97a5380f97cf7a2",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "18f00155430ff1ed127f",
           "3b3c2cd3adf6058006de",
@@ -1131,7 +1107,7 @@
       "raydium": {
         "key": "3bc42e727c4468bf2c05",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "ad17af3e34193caacc5e",
           "7ba7abedccb36a24fe84",
@@ -1159,7 +1135,7 @@
       "meteora-damm-v2": {
         "key": "674a703e9db2317cd5bc",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "c6ab1bb3a39b2c843daa",
           "3ad546691061671214bf",
@@ -1172,7 +1148,7 @@
       "jupiter-perpetual-exchange": {
         "key": "9c8af19cea0b79de38d9",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "4eabd3682841e1af238a",
           "5295e8b3acabb1af8b64",
@@ -1183,7 +1159,7 @@
       "pumpfun": {
         "key": "cc0d6f8088883b6f204f",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "0c8170c79bd763fed54b",
           "5e0db5055f15311a68e4",
@@ -1193,7 +1169,7 @@
       "jito-liquid-staking": {
         "key": "a833db30b7922ccfa187",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-20T22:26:36.720Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "8533d9973820ddaaf0e6",
           "cec08827543deebd0b8f",
@@ -1210,7 +1186,7 @@
       "sanctum-reserve": {
         "key": "77471182381afb0e04c6",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "8bc526d93a96e314131e",
           "4dcf1ff2e6afa897627d",
@@ -1278,7 +1254,7 @@
       "marinade-liquid-staking": {
         "key": "7f9983d79810d06494c1",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "5e91d9125855d8d47e42",
           "146ebdb3b6e21bd8155a",
@@ -1346,7 +1322,7 @@
       "drift-staked-sol": {
         "key": "1576aff2559f51552018",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "5290dc70bffcb4c53533",
           "e10bd6726e01944b1944",
@@ -1413,7 +1389,7 @@
       "save": {
         "key": "11230aa17d4c068fac31",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "452e98a9b47ef2b0548a",
           "b972a1f017d18fcd405a",
@@ -1432,7 +1408,7 @@
       "marginfi-lending": {
         "key": "b0b3ffa3338d60a34c85",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-20T22:26:36.720Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "1fc598321f11a5ef0b80",
           "9c2a4413a8b2368cad57",
@@ -1450,7 +1426,7 @@
       "streamflow": {
         "key": "f46e26eafa4c175a4b18",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "b61d6ca7f68d54fb6280",
           "5e75b226abd6dab5910e",
@@ -1463,7 +1439,7 @@
       "phantom-wallet": {
         "key": "481be9f1524cd3717cef",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "b80d29fd1911186b7793",
           "cbfaeba798c98de17aea",
@@ -1531,7 +1507,7 @@
       "debridge": {
         "key": "03a0257e29a9416742b0",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "fbfe3054b63d35523af4",
           "66af95cb27f04f668475",
@@ -1553,7 +1529,7 @@
       "dex-screener": {
         "key": "7fecd7f6b7afa811e758",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "9c66fec3a15b711ee865",
           "9fee06797f12bc51ebf7",
@@ -1586,7 +1562,7 @@
       "ondo-yield-assets": {
         "key": "5f93810d35b933d736e3",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "d549197adb9cf998eebf",
           "119340caaccb7b82089c",
@@ -1605,7 +1581,7 @@
       "solana-name-service": {
         "key": "6b9000ece57941a03efa",
         "since": "2026-12-16T10:54:50.684Z",
-        "checkedAt": "2026-12-21T02:09:50.458Z",
+        "checkedAt": "2026-12-21T08:58:54.847Z",
         "seen": [
           "419c7aaafcd1f6166e0e",
           "15585a1e2a52d7e1281b",

@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 24, 2026 at 00:21 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 24, 2026 at 05:59 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 2 projects revised in 24h.
 
@@ -15,7 +15,7 @@ Last full UTC day was Dec 22, 2026.
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
 - **Hylo** · Earlier revision for Dec 21, 2026 detected Dec 23, 2026, 2:25:15 AM UTC. Previously +102.3% → -12.8%. Now +97.9% → -14.1%. Verify the earlier figures before reuse. Review the change since Dec 21, 2026 before quoting the earlier trend. Weekly fees still rose after adjustment.
 - **Orca** · Fewer than four other days followed the trend. Recheck on Dec 29, 2026 when the peak leaves the week.
-- **Raydium** · Data revision for Dec 22, 2026 detected Dec 23, 2026, 5:21:30 PM UTC. Previously +6.8% → +1.6%. Now +6.9% → +1.6%. Verify the earlier figures before reuse.
+- **Raydium** · Earlier revision for Dec 22, 2026 detected Dec 23, 2026, 5:21:30 PM UTC. Previously +6.8% → +1.6%. Now +6.9% → +1.6%. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · The change fell below 10% after adjustment. Recheck on Dec 23, 2026 when the peak leaves the week.
 - **Jito Liquid Staking** · The trend reversed after adjustment. Recheck on Dec 26, 2026 when the peak leaves the week.
 - **Phantom Wallet** · The change fell below 10% after adjustment. Recheck on Dec 26, 2026 when the peak leaves the week.

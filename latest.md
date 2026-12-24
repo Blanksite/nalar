@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 25, 2026 at 01:46 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 25, 2026 at 06:29 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 1 project revised in 24h.
 
@@ -13,7 +13,7 @@ Over the last 24 hours, Nalar ran 4 checks across 4 distinct hours. 4 had limite
 Last full UTC day was Dec 23, 2026.
 
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
-- **Raydium** · Data revision for Dec 23, 2026 detected Dec 24, 2026, 6:46:46 PM UTC. Previously +16.7% → +13.2%. Now +16.7% → +13.3%. Verify the earlier figures before reuse.
+- **Raydium** · Earlier revision for Dec 23, 2026 detected Dec 24, 2026, 6:46:46 PM UTC. Previously +16.7% → +13.2%. Now +16.7% → +13.3%. Verify the earlier figures before reuse.
 - **Jito Liquid Staking** · The trend reversed after adjustment. Recheck on Dec 26, 2026 when the peak leaves the week.
 - **Save** · The change fell below 10% after adjustment. Recheck on Dec 25, 2026 when the peak leaves the week.
 - **Phantom Wallet** · The change fell below 10% after adjustment. Recheck on Dec 26, 2026 when the peak leaves the week.
@@ -87,7 +87,7 @@ Last successful check for 20 unavailable X profiles was at or after 2026-12-16 1
 
 These announcements are leads. Detection does not establish delivery.
 
-- X profiles unavailable for all accounts (HTTP 403). Nalar will retry.
+- X profiles unavailable for all accounts (no verifiable public posts). Nalar will retry.
 
 ---
 

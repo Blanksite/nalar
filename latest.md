@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 24, 2026 at 18:31 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 25, 2026 at 01:46 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 1 project revised in 24h.
 
@@ -13,7 +13,7 @@ Over the last 24 hours, Nalar ran 4 checks across 4 distinct hours. 4 had limite
 Last full UTC day was Dec 23, 2026.
 
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
-- **Raydium** · Earlier revision for Dec 22, 2026 detected Dec 23, 2026, 5:21:30 PM UTC. Previously +6.8% → +1.6%. Now +6.9% → +1.6%. Verify the earlier figures before reuse.
+- **Raydium** · Data revision for Dec 23, 2026 detected Dec 24, 2026, 6:46:46 PM UTC. Previously +16.7% → +13.2%. Now +16.7% → +13.3%. Verify the earlier figures before reuse.
 - **Jito Liquid Staking** · The trend reversed after adjustment. Recheck on Dec 26, 2026 when the peak leaves the week.
 - **Save** · The change fell below 10% after adjustment. Recheck on Dec 25, 2026 when the peak leaves the week.
 - **Phantom Wallet** · The change fell below 10% after adjustment. Recheck on Dec 26, 2026 when the peak leaves the week.
@@ -24,7 +24,7 @@ Last full UTC day was Dec 23, 2026.
 | [AgenC](https://api.agenc.ag/api/settlements?limit=500) | Dec 23, 2026 | +136.7% → -56.7% | +178.7% → -56.7% | Top creator share 83.7% | Other creators’ tasks 209 → 21 | Fragile claim |
 | [Hylo](https://api.llama.fi/summary/fees/hylo?dataType=dailyFees) | Dec 23, 2026 | +179.9% → +42.2% | +153.3% → +27.8% | Peak day share 53.6% | Days matching trend 4 of 6 | Holds up |
 | [Orca](https://api.llama.fi/summary/fees/orca?dataType=dailyFees) | Dec 23, 2026 | +31% → +23.2% | +25.6% → +17.2% | Peak day share 19.1% | Days matching trend 4 of 6 | Holds up |
-| [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Dec 23, 2026 | +16.7% → +13.2% | +6.9% → +1.6% | Peak day share 20.1% | Days matching trend 5 of 6 | Holds up |
+| [Raydium](https://api.llama.fi/summary/fees/raydium?dataType=dailyFees) | Dec 23, 2026 | +16.7% → +13.3% | +6.9% → +1.6% | Peak day share 20.1% | Days matching trend 5 of 6 | Holds up |
 | [Meteora DAMM V2](https://api.llama.fi/summary/fees/meteora-damm-v2?dataType=dailyFees) | Dec 23, 2026 | +0.6% → +3% | +12.2% → +3% | Peak day share 16.7% | Days matching trend 4 of 6 | Small change |
 | [Jupiter Perpetual Exchange](https://api.llama.fi/summary/fees/jupiter-perpetual-exchange?dataType=dailyFees) | Dec 23, 2026 | +37.2% → +30% | +37.1% → +30% | Peak day share 21.2% | Days matching trend 4 of 6 | Holds up |
 | [pump.fun](https://api.llama.fi/summary/fees/pump.fun?dataType=dailyFees) | Dec 23, 2026 | -5.9% → -5.6% | -7.8% → -7.8% | Peak day share 15.5% | Days matching trend 5 of 6 | Small change |

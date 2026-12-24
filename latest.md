@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 24, 2026 at 10:18 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 24, 2026 at 18:31 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 5 fragile claims, 1 project revised in 24h.
 

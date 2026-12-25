@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 25, 2026 at 20:52 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 26, 2026 at 02:51 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 6 fragile claims, 1 project revised in 24h.
 
@@ -13,7 +13,7 @@ Over the last 24 hours, Nalar ran 4 checks across 4 distinct hours. 4 had limite
 Last full UTC day was Dec 24, 2026.
 
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
-- **Raydium** · Data revision for Dec 24, 2026 detected Dec 25, 2026, 1:52:36 PM UTC. Previously +11.3% → +6.8%. Now +11.3% → +6.9%. Verify the earlier figures before reuse. The change fell below 10% after adjustment. Recheck on Dec 29, 2026 when the peak leaves the week.
+- **Raydium** · Earlier revision for Dec 24, 2026 detected Dec 25, 2026, 1:52:36 PM UTC. Previously +11.3% → +6.8%. Now +11.3% → +6.9%. Verify the earlier figures before reuse. The change fell below 10% after adjustment. Recheck on Dec 29, 2026 when the peak leaves the week.
 - **Jupiter Perpetual Exchange** · Fewer than four other days followed the trend. Recheck on Dec 29, 2026 when the peak leaves the week.
 - **Jito Liquid Staking** · The trend reversed after adjustment. Recheck on Dec 26, 2026 when the peak leaves the week.
 - **Save** · The change fell below 10% after adjustment. Recheck on Dec 25, 2026 when the peak leaves the week.

@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 26, 2026 at 20:10 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 27, 2026 at 01:07 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 2 fragile claims, 7 projects revised in 24h.
 
@@ -14,7 +14,7 @@ Last full UTC day was Dec 25, 2026.
 
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
 - **Orca** · Earlier revision for Dec 25, 2026 detected Dec 26, 2026, 5:56:58 AM UTC. Previously +21.8% → +13%. Now +20.3% → +11.3%. Verify the earlier figures before reuse.
-- **Raydium** · Data revision for Dec 25, 2026 detected Dec 26, 2026, 1:10:37 PM UTC. Previously +8.6% → +3.5%. Now +8.6% → +3.6%. Verify the earlier figures before reuse.
+- **Raydium** · Earlier revision for Dec 25, 2026 detected Dec 26, 2026, 1:10:37 PM UTC. Previously +8.6% → +3.5%. Now +8.6% → +3.6%. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · Earlier revision for Dec 25, 2026 detected Dec 26, 2026, 5:56:58 AM UTC. Previously -0.4% → +1.8%. Now -0.2% → +2%. Verify the earlier figures before reuse.
 - **Marinade Liquid Staking** · Earlier revision for Dec 25, 2026 detected Dec 26, 2026, 5:56:58 AM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
 - **marginfi Lending** · Earlier revision for Dec 25, 2026 detected Dec 26, 2026, 5:56:58 AM UTC. Previously +6.1% → +4.7%. Now +6.4% → +4.7%. Verify the earlier figures before reuse.

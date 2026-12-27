@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 27, 2026 at 23:14 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 28, 2026 at 03:43 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 4 fragile claims, 3 projects revised in 24h.
 
@@ -15,7 +15,7 @@ Last full UTC day was Dec 26, 2026.
 - **AgenC** · The trend reversed after adjustment. Check demand from other creators.
 - **Hylo** · Earlier revision for Dec 26, 2026 detected Dec 27, 2026, 8:52:25 AM UTC. Previously +153.6% → +23.6%. Now +171.1% → +42.7%. Verify the earlier figures before reuse.
 - **Orca** · The change fell below 10% after adjustment. Recheck on Dec 29, 2026 when the peak leaves the week.
-- **Raydium** · Data revision for Dec 26, 2026 detected Dec 27, 2026, 4:14:20 PM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
+- **Raydium** · Earlier revision for Dec 26, 2026 detected Dec 27, 2026, 4:14:20 PM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · Earlier revision for Dec 26, 2026 detected Dec 27, 2026, 8:52:25 AM UTC. Previously -0.3% → +1.9%. Now -0.1% → +2.1%. Verify the earlier figures before reuse.
 - **Phantom Wallet** · The change fell below 10% after adjustment. Recheck on Dec 30, 2026 when the peak leaves the week.
 - **deBridge** · Fewer than four other days followed the trend. Recheck on Dec 31, 2026 when the peak leaves the week.
@@ -60,7 +60,7 @@ Fee changes compare two weeks, then exclude the peak day and the same weekday a 
 | [pump.fun · Switch the bonding curve to eight new standard protocol fee recipients](https://github.com/pump-fun/pump-public-docs/pull/67) | Mainnet · Overdue | 2026-11-25 | — | [PR #67](https://github.com/pump-fun/pump-public-docs/pull/67) merged 2026-11-20 · [Related source](https://github.com/pump-fun/pump-public-docs/blob/main/docs/FEE_RECIPIENT_ROTATION.md) |
 | [Jito Liquid Staking · JitoSOL holders direct stake to eligible validators](https://forum.jito.network/t/jip-27-introduce-directed-staking-to-the-jito-stake-pool/903) | Feature usage · [Evidence recorded](https://www.jito.network/blog/when-will-i-get-stake-how-jitosol-delegation-actually-works/) · 2026-08-06 | Unspecified | — | [PR #185](https://github.com/jito-foundation/stakenet/pull/185) merged 2025-11-10 |
 | [Sanctum Reserve · A holder uses the Reserve to unstake without waiting for cooldown](https://sanctum.so/blog/beginners-guide-to-liquid-staking-crypto) | Feature usage · [Evidence recorded](https://files.sanctum.so/2026q3.pdf#page=11) · 2026-07-10 | Unspecified | — | [Official source](https://files.sanctum.so/2026q3.pdf) · Matched the published evidence |
-| [Marinade Liquid Staking · Deploy the audited mSOL contract upgrade to mainnet](https://marinade.finance/learn/marinade-q2-2026-quarterly-report/) | Mainnet · [Evidence recorded](https://github.com/marinade-finance/liquid-staking-program#deployments) · 2026-07-16 | 2026-09-30 | — | [Official source](https://raw.githubusercontent.com/marinade-finance/liquid-staking-program/main/README.md) · Matched the published evidence · [Related source](https://marinade.finance/learn/marinade-q3-2026-quarterly-report/) |
+| [Marinade Liquid Staking · Deploy the audited mSOL contract upgrade to mainnet](https://marinade.finance/learn/marinade-q2-2026-quarterly-report/) | Mainnet · [Evidence recorded](https://github.com/marinade-finance/liquid-staking-program#deployments) · 2026-07-16 | 2026-09-30 | — | [Official source](https://marinade.finance/learn/marinade-q3-2026-quarterly-report/) · Matched the published evidence · [Related source](https://marinade.finance/learn/marinade-q3-2026-quarterly-report/) |
 | [Drift Staked SOL · Accept dSOL as collateral on Drift](https://sanctum.so/blog/introducing-dsol-drift-protocol-liquid-staking-token) | Release · [Evidence recorded](https://www.drift.trade/updates/drift-in-2024-a-year-in-review) · 2024-12-31 | Unspecified | — | [Official source](https://www.drift.trade/updates/drift-in-2024-a-year-in-review) · Matched the published evidence |
 | [Save · Accept saveSOL as collateral for SUSD](https://blog.save.finance/solend-is-now-save-c8a204ce5ea5) | Release · Monitoring | Unspecified | — | [Official source](https://api.solend.fi/v1/markets/configs?scope=all&deployment=production) · Monitoring for confirmation |
 | [marginfi Lending · Report whether a stop-loss or take-profit order triggered](https://github.com/0dotxyz/marginfi-v2/pull/714) | Release · [Evidence recorded](https://github.com/0dotxyz/marginfi-v2/releases/tag/mrgn-0.1.12a) · 2026-10-28 | Unspecified | — | [PR #714](https://github.com/0dotxyz/marginfi-v2/pull/714) merged 2026-10-26 · [mrgn-0.1.12a](https://github.com/0dotxyz/marginfi-v2/releases/tag/mrgn-0.1.12a) published 2026-10-28 |
@@ -88,7 +88,7 @@ Last successful check for 20 unavailable X profiles was at or after 2026-12-16 1
 
 These announcements are leads. Detection does not establish delivery.
 
-- X profiles unavailable for all accounts (no verifiable public posts). Nalar will retry.
+- X profiles unavailable for all accounts (HTTP 403). Nalar will retry.
 
 ---
 

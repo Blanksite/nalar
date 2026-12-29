@@ -1,8 +1,8 @@
 # Nalar · Latest scan
 
-Checked Dec 29, 2026 at 09:26 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 29, 2026 at 18:03 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
-**Reality Check** · 17/19 current, 5 fragile claims, 3 projects revised in 24h.
+**Reality Check** · 17/19 current, 5 fragile claims, 2 projects revised in 24h.
 
 **Promise Tracker** · Overdue — pump.fun · Switch the bonding curve to eight new standard protocol fee recipients (2026-11-25) · 22 promises tracked · 16 with reviewed evidence · 0 with changes observed in 24h · 1 with incomplete checks · 1 additional auto-detected
 
@@ -17,7 +17,6 @@ Last full UTC day was Dec 28, 2026.
 - **Raydium** · Earlier revision for Dec 27, 2026 detected Dec 28, 2026, 7:05:20 PM UTC. Previously +10.7% → +6.1%. Now +10.7% → +6.2%. Verify the earlier figures before reuse. The change fell below 10% after adjustment. Recheck on Dec 29, 2026 when the peak leaves the week.
 - **Meteora DAMM V2** · Fewer than four other days followed the trend. Recheck on Dec 30, 2026 when the peak leaves the week.
 - **deBridge** · Fewer than four other days followed the trend. Recheck on Dec 31, 2026 when the peak leaves the week.
-- **DEX Screener** · Earlier revision for Dec 27, 2026 detected Dec 28, 2026, 8:11:15 AM UTC. Previously -5.6% → -7.5%. Now -5.3% → -7.1%. Verify the earlier figures before reuse.
 - Jito Liquid Staking — Late coverage. Fee data is missing for Dec 28, 2026. Showing the last complete window through Dec 27, 2026 UTC.
 - Drift Staked SOL — Late coverage. Fee data is missing for Dec 28, 2026. Showing the last complete window through Dec 27, 2026 UTC.
 

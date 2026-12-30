@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Dec 30, 2026 at 23:09 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Dec 31, 2026 at 05:08 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 4 fragile claims, 7 projects revised in 24h.
 
@@ -13,9 +13,9 @@ Over the last 24 hours, Nalar ran 4 checks across 4 distinct hours. 4 had limite
 Last full UTC day was Dec 29, 2026.
 
 - **AgenC** · The task count for other creators did not follow the trend. Check demand from other creators.
-- **Hylo** · Data revision for Dec 29, 2026 detected Dec 30, 2026, 4:09:47 PM UTC. Previously -44.8% → -52.8%. Now -42.9% → -50.7%. Verify the earlier figures before reuse.
+- **Hylo** · Earlier revision for Dec 29, 2026 detected Dec 30, 2026, 4:09:47 PM UTC. Previously -44.8% → -52.8%. Now -42.9% → -50.7%. Verify the earlier figures before reuse.
 - **Orca** · Earlier revision for Dec 29, 2026 detected Dec 30, 2026, 7:56:32 AM UTC. Previously -4.4% → -7.3%. Now -5.6% → -8.7%. Verify the earlier figures before reuse.
-- **Raydium** · Data revision for Dec 29, 2026 detected Dec 30, 2026, 4:09:47 PM UTC. Previously +2.1% → -2.4%. Now +2.2% → -2.4%. Verify the earlier figures before reuse.
+- **Raydium** · Earlier revision for Dec 29, 2026 detected Dec 30, 2026, 4:09:47 PM UTC. Previously +2.1% → -2.4%. Now +2.2% → -2.4%. Verify the earlier figures before reuse.
 - **Meteora DAMM V2** · Earlier revision for Dec 29, 2026 detected Dec 30, 2026, 7:56:32 AM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
 - **Jito Liquid Staking** · Fewer than four other days followed the trend. Recheck on Dec 31, 2026 when the peak leaves the week.
 - **Sanctum Reserve** · Fewer than four other days followed the trend. Recheck on Jan 5, 2027 when the peak leaves the week.
@@ -94,7 +94,7 @@ Last successful check for 20 unavailable X profiles was at or after 2026-12-16 1
 
 These announcements are leads. Detection does not establish delivery.
 
-- X profiles unavailable for all accounts (no verifiable public posts). Nalar will retry.
+- X profiles unavailable for all accounts (HTTP 403). Nalar will retry.
 
 ---
 

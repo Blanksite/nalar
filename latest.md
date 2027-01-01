@@ -1,6 +1,6 @@
 # Nalar · Latest scan
 
-Checked Jan 2, 2027 at 00:28 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
+Checked Jan 2, 2027 at 06:42 WIB (Asia/Jakarta). **Partial coverage.** Check the source notes below.
 
 **Reality Check** · 19/19 current, 2 fragile claims, 4 projects revised in 24h.
 
@@ -12,8 +12,8 @@ Over the last 24 hours, Nalar ran 4 checks across 4 distinct hours. 4 had limite
 
 Last full UTC day was Dec 31, 2026.
 
-- **Hylo** · Data revision for Dec 31, 2026 detected Jan 1, 2027, 5:28:10 PM UTC. Previously -44.2% → -50.5%. Now -42.4% → -48.8%. Verify the earlier figures before reuse. Fewer than four other days followed the trend. Recheck on Jan 7, 2027 when the peak leaves the week.
-- **Raydium** · Data revision for Dec 31, 2026 detected Jan 1, 2027, 5:28:10 PM UTC. Previously -5.4% → -3.6%. Now -5.3% → -3.5%. Verify the earlier figures before reuse.
+- **Hylo** · Earlier revision for Dec 31, 2026 detected Jan 1, 2027, 5:28:10 PM UTC. Previously -44.2% → -50.5%. Now -42.4% → -48.8%. Verify the earlier figures before reuse. Fewer than four other days followed the trend. Recheck on Jan 7, 2027 when the peak leaves the week.
+- **Raydium** · Earlier revision for Dec 31, 2026 detected Jan 1, 2027, 5:28:10 PM UTC. Previously -5.4% → -3.6%. Now -5.3% → -3.5%. Verify the earlier figures before reuse.
 - **Jupiter Perpetual Exchange** · Fewer than four other days followed the trend. Recheck on Jan 7, 2027 when the peak leaves the week.
 - **Phantom Wallet** · Earlier revision for Dec 31, 2026 detected Jan 1, 2027, 8:24:55 AM UTC. The displayed percentages are unchanged. Verify the earlier figures before reuse.
 - **DEX Screener** · Earlier revision for Dec 31, 2026 detected Jan 1, 2027, 8:24:55 AM UTC. Previously -10.6% → -13%. Now -10.5% → -12.9%. Verify the earlier figures before reuse.
